@@ -71,7 +71,6 @@
       let-parameter="parameter"
       let-filterCategoryId="filterCategoryId"
       let-fieldIdPrefix="idPrefix"
-      let-showAllOptionsFromXl="showAllOptionsFromXl"
       let-compactFromXl="compactFromXl"
     >
       @if (
@@ -111,7 +110,6 @@
           [complianceFrameworks]="complianceFrameworks()"
           [vendors]="vendors()"
           [storageIds]="storageIds()"
-          [showAllOptionsFromXl]="!!showAllOptionsFromXl"
           [compactFromXl]="!!compactFromXl"
           [warning]="parameterWarnings()[parameter.name]"
           (valueChanged)="valueChanged()"
@@ -227,7 +225,6 @@
                   parameter: parameter,
                   filterCategoryId: activeFilter.category_id,
                   idPrefix: idPrefix(),
-                  showAllOptionsFromXl: activeFilter.modalShowAllOptions,
                   compactFromXl: true,
                 }"
               ></ng-container>

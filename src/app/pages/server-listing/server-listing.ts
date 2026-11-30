@@ -198,7 +198,6 @@ export class ServerListing implements OnInit, OnDestroy {
       name: "Accelerator",
       icon: "cpu",
       collapsed: true,
-      modalShowAllOptions: true,
     },
     { category_id: "gpu", name: "GPU", icon: "gpu", collapsed: true },
     { category_id: "asic", name: "ASIC", icon: "cpu-ai", collapsed: true },
@@ -219,7 +218,6 @@ export class ServerListing implements OnInit, OnDestroy {
       name: "Vendor",
       icon: "home",
       collapsed: true,
-      modalShowAllOptions: true,
     },
     { category_id: "region", name: "Region", icon: "hotel", collapsed: true },
   ];

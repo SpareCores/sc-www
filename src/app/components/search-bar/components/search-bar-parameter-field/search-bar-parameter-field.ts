@@ -55,7 +55,6 @@ import { TooltipTrigger } from "../../../../directives/tooltip-trigger";
 import { Button } from "../../../button/button";
 
 const COLLAPSED_ENUM_OPTION_COUNT = 4;
-const COMPACT_ENUM_CELL_COUNT = 12;
 
 function responsiveDisplayClass(
   visibleBelowXl: boolean,
@@ -106,7 +105,6 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
   storageIds = input<StorageMetadata[]>([]);
   warning = input<string | undefined>(undefined);
   idPrefix = input("");
-  showAllOptionsFromXl = input(false);
   compactFromXl = input(false);
 
   readonly enumOptionsExpanded = signal(false);
@@ -358,11 +356,7 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
       ),
       !(
         this.collapsesFromXl(parameter) &&
-        hiddenBeyond(
-          this.compactFromXl()
-            ? COMPACT_ENUM_CELL_COUNT - 1
-            : COLLAPSED_ENUM_OPTION_COUNT,
-        )
+        hiddenBeyond(COLLAPSED_ENUM_OPTION_COUNT)
       ),
     );
   }
@@ -375,13 +369,7 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
   }
 
   private collapsesFromXl(parameter: SearchBarParameter): boolean {
-    if (this.showAllOptionsFromXl()) {
-      return false;
-    }
-
-    return this.compactFromXl()
-      ? (parameter.schema.enum?.length ?? 0) > COMPACT_ENUM_CELL_COUNT
-      : this.hasCollapsibleEnumOptions(parameter);
+    return !this.compactFromXl() && this.hasCollapsibleEnumOptions(parameter);
   }
 
   toggleEnumOptions() {

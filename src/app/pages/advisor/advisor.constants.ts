@@ -49,7 +49,6 @@ export const ADVISOR_FILTER_CATEGORIES: SearchBarFilterCategory[] = [
     name: "Vendor",
     icon: "home",
     collapsed: true,
-    modalShowAllOptions: true,
   },
   { category_id: "region", name: "Region", icon: "hotel", collapsed: true },
 ];

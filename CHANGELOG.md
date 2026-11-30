@@ -42,8 +42,9 @@ New features:
 Improvements:
 
 - Long checkbox filter lists (e.g. Vendors) show the first 4 options and a "See all"
-  link, and selected options always stay visible; on wide screens the Filters dialog lays
-  the options out in a grid and shows every Vendor (#351)
+  link, and selected options always stay visible; on wide screens the Filters dialog lists
+  every option in wrapping rows, shows Vendor and region and Countries in a narrower
+  column, and the CPU flags input spans the full width and grows as flags are added (#351)
 - The Advisor's Clear filters button is outlined in red and disabled while no filter is
   set (#351)
 - Faster initial page load: the sign-in and analytics libraries are loaded on demand,

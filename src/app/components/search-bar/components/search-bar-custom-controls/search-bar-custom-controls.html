@@ -84,7 +84,7 @@
     @if (control.type === "checkboxGroup") {
       <div
         class="flex flex-col gap-2 mb-4 mt-4"
-        [class.search_bar_options--grid]="compactFromXl()"
+        [class.search_bar_options--wrap]="compactFromXl()"
       >
         @for (option of control.checkboxOptions || []; track option.name) {
           <div class="flex items-center gap-1">

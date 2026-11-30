@@ -108,7 +108,6 @@ export type SearchBarFilterCategory = {
   collapsed: boolean;
   alwaysExpanded?: boolean;
   hideHeader?: boolean;
-  modalShowAllOptions?: boolean;
 };
 
 export type SearchBarParameterPlacement = {

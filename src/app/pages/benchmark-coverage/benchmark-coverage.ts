@@ -203,7 +203,6 @@ export class BenchmarkCoverage implements OnInit {
       name: "Vendors",
       icon: "home",
       collapsed: false,
-      modalShowAllOptions: true,
     },
     {
       category_id: "status",

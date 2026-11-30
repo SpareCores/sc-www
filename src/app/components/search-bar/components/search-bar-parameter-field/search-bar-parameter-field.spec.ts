@@ -211,20 +211,7 @@ describe("SearchBarParameterField", () => {
       expect(optionIds().length).toBe(5);
     });
 
-    it("lays the options out in a grid from xl when compact", () => {
-      fixture.componentRef.setInput("parameter", createEnumParameter([]));
-      fixture.componentRef.setInput("filterCategoryId", "processor");
-      fixture.componentRef.setInput("compactFromXl", true);
-      fixture.detectChanges();
-
-      const list = (fixture.nativeElement as HTMLElement).querySelector(
-        "#filter_enum_architecture_arm64",
-      )?.parentElement?.parentElement;
-
-      expect(list?.classList).toContain("search_bar_options--grid");
-    });
-
-    it("shows up to 12 options from xl without See all", () => {
+    it("wraps every option into rows without See all from xl when compact", () => {
       fixture.componentRef.setInput("parameter", createEnumParameter([]));
       fixture.componentRef.setInput("filterCategoryId", "processor");
       fixture.componentRef.setInput("compactFromXl", true);
@@ -234,21 +221,9 @@ describe("SearchBarParameterField", () => {
         "#filter_enum_architecture_x86_64_mac",
       )?.parentElement;
 
-      expect(toggleButton().closest("div")?.classList).toContain("xl:hidden");
-      expect(lastOption?.classList).toContain("xl:flex");
-    });
-
-    it("shows every option and hides See all from xl when requested", () => {
-      fixture.componentRef.setInput("parameter", createEnumParameter([]));
-      fixture.componentRef.setInput("filterCategoryId", "processor");
-      fixture.componentRef.setInput("showAllOptionsFromXl", true);
-      fixture.detectChanges();
-
-      const host = fixture.nativeElement as HTMLElement;
-      const lastOption = host.querySelector(
-        "#filter_enum_architecture_x86_64_mac",
-      )?.parentElement;
-
+      expect(lastOption?.parentElement?.classList).toContain(
+        "search_bar_options--wrap",
+      );
       expect(lastOption?.classList).toContain("xl:flex");
       expect(toggleButton().closest("div")?.classList).toContain("xl:hidden");
     });

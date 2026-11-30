@@ -353,7 +353,7 @@
       </div>
     }
     @if (parameterType === "enumArraySearch") {
-      <div class="mb-4 mt-4 search_bar_field">
+      <div class="mb-4 mt-4">
         <sc-search-bar-multi-select
           [options]="getEnumArraySearchOptions(parameter)"
           [selected]="getEnumArraySearchSelected(parameter)"
@@ -374,7 +374,7 @@
     ) {
       <div
         class="flex flex-col gap-2 mb-4 mt-4"
-        [class.search_bar_options--grid]="compactFromXl()"
+        [class.search_bar_options--wrap]="compactFromXl()"
       >
         @for (
           enum of parameter.schema.enum ?? [];

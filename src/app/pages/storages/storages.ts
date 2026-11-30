@@ -115,7 +115,6 @@ export class Storages implements OnInit, OnDestroy {
       name: "Vendor",
       icon: "home",
       collapsed: true,
-      modalShowAllOptions: true,
     },
     { category_id: "region", name: "Region", icon: "hotel", collapsed: true },
   ];
