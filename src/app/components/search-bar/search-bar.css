@@ -285,6 +285,10 @@
   }
 }
 
+.search-bar-geo-filters__row-toggle {
+  @apply flex flex-1 cursor-pointer items-center justify-between gap-2 rounded-xs text-left text-sm text-white outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400;
+}
+
 .search-bar--borderless .search_bar_content .filters {
   border-right: 0;
 }
