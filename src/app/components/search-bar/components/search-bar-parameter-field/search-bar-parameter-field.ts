@@ -339,6 +339,13 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
     return (parameter.schema.enum?.length ?? 0) > COLLAPSED_ENUM_OPTION_COUNT;
   }
 
+  getHiddenEnumOptionCount(parameter: SearchBarParameter): number {
+    return (parameter.schema.enum ?? []).filter(
+      (option, index) =>
+        index >= COLLAPSED_ENUM_OPTION_COUNT && !this.isEnumSelected(option),
+    ).length;
+  }
+
   getEnumOptionClass(
     parameter: SearchBarParameter,
     option: BenchmarkFilterOption,
@@ -362,9 +369,13 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
   }
 
   getEnumToggleClass(parameter: SearchBarParameter): string {
+    const hasToggle =
+      this.enumOptionsExpanded() ||
+      this.getHiddenEnumOptionCount(parameter) > 0;
+
     return responsiveDisplayClass(
-      this.hasCollapsibleEnumOptions(parameter),
-      this.collapsesFromXl(parameter),
+      this.hasCollapsibleEnumOptions(parameter) && hasToggle,
+      this.collapsesFromXl(parameter) && hasToggle,
     );
   }
 

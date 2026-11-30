@@ -190,7 +190,7 @@ describe("SearchBarParameterField", () => {
       fixture.detectChanges();
 
       expect(optionIds().length).toBe(4);
-      expect(toggleButton().textContent).toContain("See all (5)");
+      expect(toggleButton().textContent).toContain("See 1 more");
 
       toggleButton().click();
       fixture.detectChanges();
@@ -209,6 +209,21 @@ describe("SearchBarParameterField", () => {
 
       expect(optionIds()).toContain("filter_enum_architecture_x86_64_mac");
       expect(optionIds().length).toBe(5);
+      expect(toggleButton().closest("div")?.classList).toContain("hidden");
+    });
+
+    it("counts only the hidden options in the toggle label", () => {
+      fixture.componentRef.setInput("filterCategoryId", "processor");
+      fixture.componentRef.setInput("parameter", {
+        ...createEnumParameter(["x86_64_mac"]),
+        schema: {
+          ...createEnumParameter([]).schema,
+          enum: ["arm64", "arm64_mac", "i386", "x86_64", "x86_64_mac", "s390x"],
+        },
+      });
+      fixture.detectChanges();
+
+      expect(toggleButton().textContent).toContain("See 1 more");
     });
 
     it("wraps every option into rows without See all from xl when compact", () => {

@@ -410,17 +410,14 @@
             </div>
           </div>
         }
-        <div
-          class="-ml-3 self-start xl:-my-2 xl:self-center"
-          [class]="getEnumToggleClass(parameter)"
-        >
+        <div class="-ml-3 self-start" [class]="getEnumToggleClass(parameter)">
           <sc-button
             variant="link"
             size="small"
             [label]="
               enumOptionsExpanded()
                 ? 'See less'
-                : 'See all (' + (parameter.schema.enum?.length ?? 0) + ')'
+                : 'See ' + getHiddenEnumOptionCount(parameter) + ' more'
             "
             [icon]="enumOptionsExpanded() ? 'chevron-up' : 'chevron-down'"
             [ariaExpanded]="enumOptionsExpanded()"

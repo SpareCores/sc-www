@@ -42,8 +42,8 @@ New features:
 
 Improvements:
 
-- Long checkbox filter lists (e.g. Vendors) show the first 4 options and a "See all"
-  link, and selected options always stay visible; on wide screens the Filters dialog lists
+- Long checkbox filter lists (e.g. Vendors) show the first 4 options and a "See N more"
+  link with the number of hidden options, and selected options always stay visible; on wide screens the Filters dialog lists
   every option in wrapping rows, shows Vendor and region and Countries in a narrower
   column, and the CPU flags input spans the full width and grows as flags are added (#351)
 - Clicking anywhere on a vendor or continent row of the Vendor and region and Countries
