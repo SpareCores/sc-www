@@ -232,6 +232,7 @@ export function registerVisualSuites(prefix: VisualSizePrefix): void {
 
     cy.contains("No matches yet").should("be.visible");
     cy.get("#serverSearchBar").should("exist");
+    E2EEvent.hideListingFloatingActionsForScreenshot();
 
     compare("advisor-page");
   });
