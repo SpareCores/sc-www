@@ -11,6 +11,8 @@ import { sharedTestingProviders } from "../../../../testing/testbed.providers";
       size="3xl"
       closeCaptureEvent="test close"
       [closeDisabled]="closeDisabled()"
+      [interceptClose]="interceptClose()"
+      (closeRequested)="closeRequests = closeRequests + 1"
     >
       @if (withSidebar()) {
         <nav modalSidebar id="sidebar">Sidebar</nav>
@@ -25,6 +27,8 @@ import { sharedTestingProviders } from "../../../../testing/testbed.providers";
 })
 class HostComponent {
   closeDisabled = signal(false);
+  interceptClose = signal(false);
+  closeRequests = 0;
   withSidebar = signal(true);
   withFooter = signal(true);
 }
@@ -93,6 +97,16 @@ describe("Modal", () => {
     closeButton().click();
 
     expect(close).toHaveBeenCalled();
+  });
+
+  it("emits closeRequested instead of closing when close is intercepted", () => {
+    fixture.componentInstance.interceptClose.set(true);
+    fixture.detectChanges();
+
+    closeButton().click();
+
+    expect(close).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.closeRequests).toBe(1);
   });
 
   it("disables the close button when closing is disabled", () => {
