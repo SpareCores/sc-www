@@ -29,7 +29,7 @@ New features:
   (#344)
 - Floating Filters button on the Servers, Server prices, Storages, Traffic prices,
   Databases, Benchmark Coverage and Advisor pages, with the number of active filters and a
-  red Clear button (icons only on phones), shown on the listings once their table has
+  red Clear button, shown on the listings once their table has
   loaded; it replaces the floating Compare and Clear buttons, and comparisons open from
   the header's Compare menu; on desktops the buttons are translucent until hovered, so
   the table stays visible behind them (#351)
