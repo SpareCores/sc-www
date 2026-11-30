@@ -33,6 +33,9 @@
   ></sc-search-bar>
 
   <div modalFooter class="flex flex-wrap items-center justify-end gap-3 p-4">
+    @if (applyDisabledReason(); as reason) {
+      <p class="w-full text-xs text-gray-200">{{ reason }}</p>
+    }
     @if (showTopSection() && !useTopSearchInput()) {
       <sc-button
         class="mr-auto"
@@ -44,9 +47,6 @@
         data-ph-capture-attribute-server-listing-search-prompt-action="open"
         (buttonClick)="openSearchPrompt()"
       ></sc-button>
-    }
-    @if (applyDisabledReason(); as reason) {
-      <p class="mr-auto text-xs text-gray-200">{{ reason }}</p>
     }
     <sc-button
       label="Clear all"
