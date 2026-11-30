@@ -190,6 +190,7 @@ export class SearchBar implements OnInit, OnDestroy {
   private readonly valueChangeDebouncer = new Subject<number>();
   private valueChangeGeneration = 0;
   private hasDraftChange = false;
+  private appliedDraftKey: string | null = null;
   private readonly subscription = new Subscription();
   private lastAppliedCountries: CountryMetadata[] | null = null;
   private lastSelectedCountryIdsKey: string | null = null;
@@ -212,6 +213,7 @@ export class SearchBar implements OnInit, OnDestroy {
         extraParameters,
         this.filterCategories(),
       );
+      untracked(() => this.snapshotAppliedDraft());
     });
 
     effect(() => {
@@ -236,6 +238,7 @@ export class SearchBar implements OnInit, OnDestroy {
           this.filterCategories(),
         ),
       );
+      untracked(() => this.snapshotAppliedDraft());
     });
 
     effect(() => {
@@ -271,7 +274,10 @@ export class SearchBar implements OnInit, OnDestroy {
             )
           : [];
     const countryRows = this.filterMetadata.countries();
-    untracked(() => this.applyCountries(countryRows, selectedCountries));
+    untracked(() => {
+      this.applyCountries(countryRows, selectedCountries);
+      this.snapshotAppliedDraft();
+    });
 
     if (selectedCountries.length) {
       const regionCategory = this.filterCategories().find(
@@ -481,10 +487,38 @@ export class SearchBar implements OnInit, OnDestroy {
 
   hasDraftChanges(): boolean {
     return (
-      this.hasDraftChange ||
+      (this.hasDraftChange && this.draftKey() !== this.appliedDraftKey) ||
       this.searchParameters().some((parameter) =>
         this.isParameterDraftDirty(parameter),
       )
+    );
+  }
+
+  private snapshotAppliedDraft() {
+    if (this.deferChanges() && !this.hasDraftChange) {
+      this.appliedDraftKey = this.draftKey();
+    }
+  }
+
+  private draftKey(): string {
+    const toKey = (value: unknown) =>
+      JSON.stringify(value, (_key, item) =>
+        Array.isArray(item) ? [...item].sort() : item,
+      );
+    const defaults = new Map(
+      this.searchParameters().map((parameter) => [
+        parameter.name,
+        toKey(parameter.schema.default ?? null),
+      ]),
+    );
+
+    return toKey(
+      Object.entries(this.getQueryWithCountries())
+        .map(([name, value]) => [name, toKey(value)])
+        .filter(
+          ([name, key]) =>
+            key !== "[]" && key !== "{}" && key !== defaults.get(name),
+        ),
     );
   }
 

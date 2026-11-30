@@ -35,8 +35,9 @@ New features:
 - Filters dialog with collapsible categories on phones and category tabs on larger
   screens, the search box on Benchmark Coverage, and Search Prompt, Clear all and Apply
   buttons; changes take effect only on Apply or on confirming a Search Prompt, closing the
-  dialog discards them, it reopens on the last viewed category, and Apply on the Advisor
-  stays disabled until every required field is filled in (#351)
+  dialog with unapplied changes (clicking outside it, Esc or the close button) asks whether
+  to apply or discard them, it reopens on the last viewed category, and Apply on the
+  Advisor stays disabled until every required field is filled in (#351)
 
 Improvements:
 
