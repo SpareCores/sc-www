@@ -1,9 +1,9 @@
 ---
 # ~50 chars
-title: "From Cron Jobs to a Nine-Cloud Kubernetes Cluster"
+title: "From Cron to Multi-Cloud Kubernetes Cluster"
 date: 2026-11-26
 # ~100 character
-teaser: "How we moved our benchmark runner from GitHub Actions and Pulumi to a multi-cloud Kubernetes cluster."
+teaser: "How we moved our benchmark runner from GitHub Actions and Pulumi to a nine-cloud Kubernetes cluster."
 # 320x220
 image: /assets/images/blog/thumbnails/inspector-journey.webp
 image_alt: "Text card: Pulumi and GitHub Actions, with an arrow down to Kubernetes and SCarpenter, above 9 clouds, 195 regions and 3,657 instance types."
