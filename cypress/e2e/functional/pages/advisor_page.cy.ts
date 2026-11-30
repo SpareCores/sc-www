@@ -158,7 +158,7 @@ describe("Advisor filter modal", () => {
 
     cy.get(FILTER_MODAL).find(APPLY_FILTERS_BUTTON).should("be.disabled");
     cy.get(FILTER_MODAL)
-      .find(".custom-slider__input")
+      .find(".custom-slider__input:visible")
       .invoke("val", 50)
       .trigger("input");
     cy.get(FILTER_MODAL).find(APPLY_FILTERS_BUTTON).should("be.enabled");
