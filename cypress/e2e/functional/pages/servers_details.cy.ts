@@ -16,7 +16,7 @@ describe("Server Details", () => {
     E2EEvent.isVisibleAndNotEmpty(`[id="availability"]`);
     E2EEvent.isVisibleAndNotEmpty(`.availability_line`);
 
-    E2EEvent.isNotFound("details_more_button");
+    E2EEvent.isVisible(`[id="details_more_button"]`);
     E2EEvent.isVisible(`[id="processor_more_button"]`);
     E2EEvent.isVisible(`[id="system_resources_more_button"]`);
 
