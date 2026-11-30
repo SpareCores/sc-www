@@ -31,7 +31,8 @@ New features:
   Databases, Benchmark Coverage and Advisor pages, with the number of active filters and a
   red Clear button (icons only on phones), shown on the listings once their table has
   loaded; it replaces the floating Compare and Clear buttons, and comparisons open from
-  the header's Compare menu (#351)
+  the header's Compare menu; on desktops the buttons are translucent until hovered, so
+  the table stays visible behind them (#351)
 - Filters dialog with collapsible categories on phones and category tabs on larger
   screens, the search box on Benchmark Coverage, and Search Prompt, Clear all and Apply
   buttons; changes take effect only on Apply or on confirming a Search Prompt, closing the
