@@ -63,6 +63,8 @@ describe("ServerSpecCards", () => {
 
     expect(regions.map((region) => region.region_id)).toEqual(["us", "eu"]);
     expect(regions[1].ondemand.price).toBe(3);
+    expect(regions[1].ondemand.min).toBe(2);
+    expect(regions[1].ondemand.max).toBe(4);
     expect(regions[0].spot.price).toBe(0.5);
   });
 
@@ -74,13 +76,60 @@ describe("ServerSpecCards", () => {
         display_name: "US East",
         api_reference: "us-east-1",
         inactive: true,
-        spot: { price: 0, unit: PriceUnit.Hour, count: 0, currency: "USD" },
-        ondemand: { price: 1, unit: PriceUnit.Hour, count: 1, currency: "USD" },
+        spot: {
+          price: 0,
+          min: 0,
+          max: 0,
+          unit: PriceUnit.Hour,
+          count: 0,
+          currency: "USD",
+        },
+        ondemand: {
+          price: 1,
+          min: 1,
+          max: 1,
+          unit: PriceUnit.Hour,
+          count: 1,
+          currency: "USD",
+        },
       },
     ]);
 
     expect(section.columns).toEqual(["Region / ID", "Spot", "Ondemand"]);
     expect(section.rows[0].values).toEqual(["-", "1 USD/h"]);
     expect(section.rows[0].warning).toContain("not currently orderable");
+  });
+
+  it("shows zone price ranges rounded to 4 significant digits", () => {
+    const [section] = service.buildAvailabilitySections([
+      {
+        vendor_id: "aws",
+        region_id: "us",
+        display_name: "US East",
+        api_reference: "us-east-1",
+        inactive: false,
+        spot: {
+          price: 18.256867,
+          min: 5.123456,
+          max: 35.32109,
+          unit: PriceUnit.Hour,
+          count: 3,
+          currency: "USD",
+        },
+        ondemand: {
+          price: 45.0182,
+          min: 45.0182,
+          max: 45.0182,
+          unit: PriceUnit.Hour,
+          count: 3,
+          currency: "USD",
+        },
+      },
+    ]);
+
+    expect(section.rows[0].values).toEqual([
+      "5.123 — 35.32 USD/h",
+      "45.02 USD/h",
+    ]);
   });
 });

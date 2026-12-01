@@ -14,6 +14,8 @@ export interface ServerSpecSections {
 
 export interface AvailabilityPrice {
   price: number;
+  min: number;
+  max: number;
   unit: PriceUnit;
   count: number;
   currency?: string;
