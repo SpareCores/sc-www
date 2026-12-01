@@ -906,7 +906,7 @@ export class ServerListing implements OnInit, OnDestroy {
     if (this.hasCustomColumns) {
       let columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       queryParams.columns = columns;
     }
 
@@ -1088,7 +1088,7 @@ export class ServerListing implements OnInit, OnDestroy {
     if (this.hasCustomColumns) {
       let columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       paramObject.columns = columns;
     }
 
@@ -1120,7 +1120,7 @@ export class ServerListing implements OnInit, OnDestroy {
       this.hasCustomColumns = true;
       const columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       this.updateQueryParams({ columns });
     }
   }
@@ -1403,7 +1403,7 @@ export class ServerListing implements OnInit, OnDestroy {
     if (enableBenchmarkColumn && this.hasCustomColumns) {
       query.columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
     }
     this.updateQueryParams(query);
   }
