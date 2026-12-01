@@ -137,11 +137,13 @@ export enum VendorRegions {
   AzureSouthafricawest = "azure~southafricawest",
   AzureSouthcentralus = "azure~southcentralus",
   AzureSoutheastasia = "azure~southeastasia",
+  AzureSoutheastasia3 = "azure~southeastasia3",
   AzureSouthindia = "azure~southindia",
   AzureSpaincentral = "azure~spaincentral",
   AzureSwedencentral = "azure~swedencentral",
   AzureSwitzerlandnorth = "azure~switzerlandnorth",
   AzureSwitzerlandwest = "azure~switzerlandwest",
+  AzureTaiwannorth = "azure~taiwannorth",
   AzureUaecentral = "azure~uaecentral",
   AzureUaenorth = "azure~uaenorth",
   AzureUksouth = "azure~uksouth",
@@ -312,7 +314,8 @@ export enum StorageType {
  *   or defined are set to `INACTIVE` by `pull`, as well as records missing
  *   from the source by `sync`.
  * - `PLANNED_FOR_RETIREMENT` and `RETIRED` are only valid for Server and
- *   Database, and are set only from explicit vendor signals.
+ *   Database, and are set only from explicit vendor signals. These are kept
+ *   by `pull` when the record is no longer returned by the vendor.
  * - `ARCHIVED` is valid for all tables. It is set only from the
  *   [archive rules][sc_crawler.archive_rules] by `pull` and `sync`, also for
  *   child records (e.g. prices of a region), and archived records are not
@@ -377,6 +380,10 @@ export enum ServerColumns {
   StorageSize = "storage_size",
   StorageType = "storage_type",
   Storages = "storages",
+  StorageReadIopsMax = "storage_read_iops_max",
+  StorageWriteIopsMax = "storage_write_iops_max",
+  StorageReadThroughputMax = "storage_read_throughput_max",
+  StorageWriteThroughputMax = "storage_write_throughput_max",
   CompatibleStorageIds = "compatible_storage_ids",
   NetworkSpeedBaseline = "network_speed_baseline",
   NetworkSpeedMax = "network_speed_max",
@@ -386,6 +393,7 @@ export enum ServerColumns {
   OutboundTraffic = "outbound_traffic",
   Ipv4 = "ipv4",
   AverageTimeToStart = "average_time_to_start",
+  RetirementDate = "retirement_date",
   Status = "status",
   ObservedAt = "observed_at",
 }
@@ -604,6 +612,7 @@ export enum Regions {
   Southafricawest = "southafricawest",
   Southcentralus = "southcentralus",
   Southeastasia = "southeastasia",
+  Southeastasia3 = "southeastasia3",
   Southindia = "southindia",
   Spaincentral = "spaincentral",
   Sto = "sto",
@@ -613,6 +622,7 @@ export enum Regions {
   Syd = "syd",
   SYD = "SYD",
   SYD1 = "SYD1",
+  Taiwannorth = "taiwannorth",
   Tlv = "tlv",
   Uaecentral = "uaecentral",
   Uaenorth = "uaenorth",
@@ -655,7 +665,10 @@ export enum PriceUnit {
   GBMonth = "GB/month",
 }
 
-/** OrderDir */
+/**
+ * OrderDir
+ * Sort direction of the results.
+ */
 export enum OrderDir {
   Asc = "asc",
   Desc = "desc",
@@ -666,6 +679,8 @@ export enum GpuModels {
   A10 = "A10",
   A100 = "A100",
   A10G = "A10G",
+  A16 = "A16",
+  A40 = "A40",
   B200 = "B200",
   B300 = "B300",
   G59 = "G59",
@@ -685,6 +700,7 @@ export enum GpuModels {
   RTXPRO6000 = "RTX PRO 6000",
   T4 = "T4",
   T4G = "T4G",
+  Trainium3 = "Trainium3",
   V100 = "V100",
   V100S = "V100S",
   V620 = "V620",
@@ -694,6 +710,7 @@ export enum GpuModels {
 /** GpuManufacturers */
 export enum GpuManufacturers {
   AMD = "AMD",
+  Annapurna = "Annapurna",
   NVIDIA = "NVIDIA",
 }
 
@@ -1990,6 +2007,33 @@ export interface Cpu {
 }
 
 /**
+ * Currency
+ * Currency symbol pairs exchange rates.
+ *
+ * Attributes:
+ *     base (str): Base currency, e.g. USD.
+ *     quote (str): Quote currency, e.g. HUF.
+ *     rate (float): Exchange rate of base and quote currencies.
+ */
+export interface Currency {
+  /**
+   * Base
+   * Base currency, e.g. USD.
+   */
+  base: string;
+  /**
+   * Quote
+   * Quote currency, e.g. HUF.
+   */
+  quote: string;
+  /**
+   * Rate
+   * Exchange rate of base and quote currencies.
+   */
+  rate: number;
+}
+
+/**
  * CurrencySnapshot
  * Columnar snapshot of the `currency` table.
  */
@@ -2052,6 +2096,7 @@ export interface CurrencySnapshot {
  *     autotuning_apply (typing.Optional[bool]): System automatically executes performance fixes (e.g., index creation, parameter tuning) without operator intervention.
  *     sla (typing.Optional[float]): Service level agreement as a percentage, e.g. 99.95.
  *     security_features (typing.List[sc_crawler.table_fields.DatabaseSecurityFeature]): Security capabilities supported by DBaaS providers.
+ *     retirement_date (typing.Optional[datetime.date]): Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
  *     status (Status): Status of the resource (active or inactive).
  *     observed_at (datetime): Timestamp of the last observation.
  */
@@ -2234,6 +2279,11 @@ export interface Database {
    * @default []
    */
   security_features?: DatabaseSecurityFeature[];
+  /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date?: string | null;
   /**
    * Status of the resource (active or inactive).
    * @default "active"
@@ -2428,6 +2478,11 @@ export interface DatabaseBase {
    */
   security_features?: DatabaseSecurityFeature[];
   /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date?: string | null;
+  /**
    * Status of the resource (active or inactive).
    * @default "active"
    */
@@ -2620,6 +2675,11 @@ export interface DatabasePKs {
    * @default []
    */
   security_features?: DatabaseSecurityFeature[];
+  /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date?: string | null;
   /**
    * Status of the resource (active or inactive).
    * @default "active"
@@ -3005,6 +3065,11 @@ export interface DatabaseSnapshot {
    */
   security_features: DatabaseSecurityFeature[][];
   /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date: (string | null)[];
+  /**
    * Status
    * Status of the resource (active or inactive).
    */
@@ -3360,6 +3425,14 @@ export interface Disk {
   storage_type: StorageType;
   /** Description */
   description?: string | null;
+  /** Read Iops Max */
+  read_iops_max?: number | null;
+  /** Write Iops Max */
+  write_iops_max?: number | null;
+  /** Read Throughput Max */
+  read_throughput_max?: number | null;
+  /** Write Throughput Max */
+  write_throughput_max?: number | null;
 }
 
 /**
@@ -4019,6 +4092,10 @@ export interface ScoreComponent {
  *     storage_size (int): Overall size (GB) of the disk(s).
  *     storage_type (typing.Optional[sc_crawler.table_fields.StorageType]): Primary disk type, e.g. HDD, SSD, or NVMe SSD.
  *     storages (typing.List[sc_crawler.table_fields.Disk]): JSON array of disks attached to the server, including the size (GB) and type of each disk.
+ *     storage_read_iops_max (typing.Optional[int]): The vendor-published maximum read IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+ *     storage_write_iops_max (typing.Optional[int]): The vendor-published maximum write IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+ *     storage_read_throughput_max (typing.Optional[int]): The vendor-published maximum read throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+ *     storage_write_throughput_max (typing.Optional[int]): The vendor-published maximum write throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
  *     compatible_storage_ids (typing.Optional[typing.List[str]]): List of storage_ids that can be attached to the server as extra storage.
  *     network_speed_baseline (typing.Optional[float]): The baseline network performance (Gbps) of the server, aggregated over all network cards.
  *     network_speed_max (typing.Optional[float]): The maximum network performance (Gbps) of the server, aggregated over all network cards.
@@ -4028,6 +4105,7 @@ export interface ScoreComponent {
  *     outbound_traffic (float): Amount of complimentary outbound traffic (GB) per month.
  *     ipv4 (int): Number of complimentary IPv4 address(es).
  *     average_time_to_start (typing.Optional[float]): Average time to start the server (seconds).
+ *     retirement_date (typing.Optional[datetime.date]): Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
  *     status (Status): Status of the resource (active or inactive).
  *     observed_at (datetime): Timestamp of the last observation.
  */
@@ -4259,6 +4337,26 @@ export interface Server {
    */
   storages?: Disk[];
   /**
+   * Storage Read Iops Max
+   * The vendor-published maximum read IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_iops_max?: number | null;
+  /**
+   * Storage Write Iops Max
+   * The vendor-published maximum write IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_iops_max?: number | null;
+  /**
+   * Storage Read Throughput Max
+   * The vendor-published maximum read throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_throughput_max?: number | null;
+  /**
+   * Storage Write Throughput Max
+   * The vendor-published maximum write throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_throughput_max?: number | null;
+  /**
    * Compatible Storage Ids
    * List of storage_ids that can be attached to the server as extra storage.
    */
@@ -4306,6 +4404,11 @@ export interface Server {
    * Average time to start the server (seconds).
    */
   average_time_to_start?: number | null;
+  /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date?: string | null;
   /**
    * Status of the resource (active or inactive).
    * @default "active"
@@ -4548,6 +4651,26 @@ export interface ServerBase {
    */
   storages?: Disk[];
   /**
+   * Storage Read Iops Max
+   * The vendor-published maximum read IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_iops_max?: number | null;
+  /**
+   * Storage Write Iops Max
+   * The vendor-published maximum write IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_iops_max?: number | null;
+  /**
+   * Storage Read Throughput Max
+   * The vendor-published maximum read throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_throughput_max?: number | null;
+  /**
+   * Storage Write Throughput Max
+   * The vendor-published maximum write throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_throughput_max?: number | null;
+  /**
    * Compatible Storage Ids
    * List of storage_ids that can be attached to the server as extra storage.
    */
@@ -4595,6 +4718,11 @@ export interface ServerBase {
    * Average time to start the server (seconds).
    */
   average_time_to_start?: number | null;
+  /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date?: string | null;
   /**
    * Status of the resource (active or inactive).
    * @default "active"
@@ -5017,6 +5145,26 @@ export interface ServerPKs {
    */
   storages?: Disk[];
   /**
+   * Storage Read Iops Max
+   * The vendor-published maximum read IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_iops_max?: number | null;
+  /**
+   * Storage Write Iops Max
+   * The vendor-published maximum write IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_iops_max?: number | null;
+  /**
+   * Storage Read Throughput Max
+   * The vendor-published maximum read throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_throughput_max?: number | null;
+  /**
+   * Storage Write Throughput Max
+   * The vendor-published maximum write throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_throughput_max?: number | null;
+  /**
    * Compatible Storage Ids
    * List of storage_ids that can be attached to the server as extra storage.
    */
@@ -5064,6 +5212,11 @@ export interface ServerPKs {
    * Average time to start the server (seconds).
    */
   average_time_to_start?: number | null;
+  /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date?: string | null;
   /**
    * Status of the resource (active or inactive).
    * @default "active"
@@ -5572,6 +5725,26 @@ export interface ServerSnapshot {
    */
   storages: Disk[][];
   /**
+   * Storage Read Iops Max
+   * The vendor-published maximum read IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_iops_max: (number | null)[];
+  /**
+   * Storage Write Iops Max
+   * The vendor-published maximum write IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_iops_max: (number | null)[];
+  /**
+   * Storage Read Throughput Max
+   * The vendor-published maximum read throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_throughput_max: (number | null)[];
+  /**
+   * Storage Write Throughput Max
+   * The vendor-published maximum write throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_throughput_max: (number | null)[];
+  /**
    * Compatible Storage Ids
    * List of storage_ids that can be attached to the server as extra storage.
    */
@@ -5616,6 +5789,11 @@ export interface ServerSnapshot {
    * Average time to start the server (seconds).
    */
   average_time_to_start: (number | null)[];
+  /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date: (string | null)[];
   /**
    * Status
    * Status of the resource (active or inactive).
@@ -5859,6 +6037,26 @@ export interface ServerWithScore {
    */
   storages?: Disk[];
   /**
+   * Storage Read Iops Max
+   * The vendor-published maximum read IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_iops_max?: number | null;
+  /**
+   * Storage Write Iops Max
+   * The vendor-published maximum write IOPS of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_iops_max?: number | null;
+  /**
+   * Storage Read Throughput Max
+   * The vendor-published maximum read throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_read_throughput_max?: number | null;
+  /**
+   * Storage Write Throughput Max
+   * The vendor-published maximum write throughput (MB/s) of the bundled disk(s), summed over all disks, also of different types (e.g. temp disk and NVMe), so a theoretical total. Per-disk values are in storages.
+   */
+  storage_write_throughput_max?: number | null;
+  /**
    * Compatible Storage Ids
    * List of storage_ids that can be attached to the server as extra storage.
    */
@@ -5907,6 +6105,11 @@ export interface ServerWithScore {
    */
   average_time_to_start?: number | null;
   /**
+   * Retirement Date
+   * Retirement date announced by the vendor for PLANNED_FOR_RETIREMENT and RETIRED records: the end of support (shutdown) if published, otherwise the end of sale. Empty when not announced or not known.
+   */
+  retirement_date?: string | null;
+  /**
    * Status of the resource (active or inactive).
    * @default "active"
    */
@@ -5935,6 +6138,23 @@ export interface ServerWithScore {
   selected_benchmark_score?: number | null;
   /** Selected Benchmark Score Per Price */
   selected_benchmark_score_per_price?: number | null;
+}
+
+/**
+ * SnapshotList
+ * Database hashes with snapshots, newest first.
+ */
+export interface SnapshotList {
+  /**
+   * Hash
+   * Database hash, for `/snapshot/{hash}/...`.
+   */
+  hash: string[];
+  /**
+   * Created At
+   * When the hash's snapshots became available, as RFC 3339 in UTC, to whole seconds.
+   */
+  created_at: string[];
 }
 
 /**
@@ -7075,6 +7295,10 @@ export interface TableServerSelectTableServerSelectGetParams {
     | "storage_size"
     | "storage_type"
     | "storages"
+    | "storage_read_iops_max"
+    | "storage_write_iops_max"
+    | "storage_read_throughput_max"
+    | "storage_write_throughput_max"
     | "compatible_storage_ids"
     | "network_speed_baseline"
     | "network_speed_max"
@@ -7084,6 +7308,7 @@ export interface TableServerSelectTableServerSelectGetParams {
     | "outbound_traffic"
     | "ipv4"
     | "average_time_to_start"
+    | "retirement_date"
     | "status"
     | "observed_at";
 }
@@ -7314,6 +7539,7 @@ export interface TableServerPricesTableServerPricesGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -7323,6 +7549,7 @@ export interface TableServerPricesTableServerPricesGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -7467,11 +7694,13 @@ export interface TableServerPricesTableServerPricesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -7858,6 +8087,7 @@ export interface TableDatabasePriceTableDatabasePriceGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -7867,6 +8097,7 @@ export interface TableDatabasePriceTableDatabasePriceGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -8011,11 +8242,13 @@ export interface TableDatabasePriceTableDatabasePriceGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -8176,7 +8409,12 @@ export type TableDatabasePriceTableDatabasePriceGetData = DatabasePrice[];
 /** Response Table Database Storage Table Database Storage Get */
 export type TableDatabaseStorageTableDatabaseStorageGetData = DatabaseStorage[];
 
+/** Response Table Currency Table Currency Get */
+export type TableCurrencyTableCurrencyGetData = Currency[];
+
 export type TableMetadataServerTableServerMetaGetData = ServerTableMetaData;
+
+export type SnapshotListSnapshotsGetData = SnapshotList;
 
 export interface SnapshotManifestSnapshotHashGetParams {
   /**
@@ -8704,6 +8942,7 @@ export interface GetSimilarServersServerVendorServerSimilarServersByNumGetParams
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -8713,6 +8952,7 @@ export interface GetSimilarServersServerVendorServerSimilarServersByNumGetParams
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -8903,11 +9143,13 @@ export interface GetSimilarServersServerVendorServerSimilarServersByNumGetParams
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -9263,11 +9505,13 @@ export interface GetServerPricesServerVendorServerPricesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -9644,11 +9888,13 @@ export interface GetDatabasePricesDatabaseVendorDatabasePricesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -10533,6 +10779,11 @@ export interface SearchServersServersGetParams {
    */
   only_orderable?: boolean | null;
   /**
+   * Status
+   * Filter for resources with any of the selected statuses. Combined with only_active and only_orderable, so e.g. retired resources are returned only if only_orderable is disabled.
+   */
+  status?: "active" | "planned-for-retirement" | "retired" | "inactive";
+  /**
    * Vendor
    * Identifier of the cloud provider vendor.
    */
@@ -10759,6 +11010,7 @@ export interface SearchServersServersGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -10768,6 +11020,7 @@ export interface SearchServersServersGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -10912,11 +11165,13 @@ export interface SearchServersServersGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -11204,7 +11459,7 @@ export interface SearchServersServersGetParams {
    */
   gpu_memory_total?: number | null;
   /** GPU manufacturer */
-  gpu_manufacturer?: "AMD" | "NVIDIA";
+  gpu_manufacturer?: "AMD" | "Annapurna" | "NVIDIA";
   /** GPU family */
   gpu_family?:
     | "Ada Lovelace"
@@ -11219,6 +11474,8 @@ export interface SearchServersServersGetParams {
     | "A10"
     | "A100"
     | "A10G"
+    | "A16"
+    | "A40"
     | "B200"
     | "B300"
     | "G59"
@@ -11238,6 +11495,7 @@ export interface SearchServersServersGetParams {
     | "RTX PRO 6000"
     | "T4"
     | "T4G"
+    | "Trainium3"
     | "V100"
     | "V100S"
     | "V620"
@@ -11616,6 +11874,11 @@ export interface SearchDatabasesDatabasesGetParams {
    */
   only_orderable?: boolean | null;
   /**
+   * Status
+   * Filter for resources with any of the selected statuses. Combined with only_active and only_orderable, so e.g. retired resources are returned only if only_orderable is disabled.
+   */
+  status?: "active" | "planned-for-retirement" | "retired" | "inactive";
+  /**
    * Vendor
    * Identifier of the cloud provider vendor.
    */
@@ -11837,6 +12100,7 @@ export interface SearchDatabasesDatabasesGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -11846,6 +12110,7 @@ export interface SearchDatabasesDatabasesGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -11990,11 +12255,13 @@ export interface SearchDatabasesDatabasesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -12546,6 +12813,7 @@ export interface SearchServerPricesServerPricesGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -12555,6 +12823,7 @@ export interface SearchServerPricesServerPricesGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -12699,11 +12968,13 @@ export interface SearchServerPricesServerPricesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -12917,7 +13188,7 @@ export interface SearchServerPricesServerPricesGetParams {
    */
   gpu_memory_total?: number | null;
   /** GPU manufacturer */
-  gpu_manufacturer?: "AMD" | "NVIDIA";
+  gpu_manufacturer?: "AMD" | "Annapurna" | "NVIDIA";
   /** GPU family */
   gpu_family?:
     | "Ada Lovelace"
@@ -12932,6 +13203,8 @@ export interface SearchServerPricesServerPricesGetParams {
     | "A10"
     | "A100"
     | "A10G"
+    | "A16"
+    | "A40"
     | "B200"
     | "B300"
     | "G59"
@@ -12951,6 +13224,7 @@ export interface SearchServerPricesServerPricesGetParams {
     | "RTX PRO 6000"
     | "T4"
     | "T4G"
+    | "Trainium3"
     | "V100"
     | "V100S"
     | "V620"
@@ -13238,6 +13512,7 @@ export interface SearchStoragePricesStoragePricesGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -13247,6 +13522,7 @@ export interface SearchStoragePricesStoragePricesGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -13391,11 +13667,13 @@ export interface SearchStoragePricesStoragePricesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -13855,6 +14133,7 @@ export interface SearchDatabaseStoragePricesDatabaseStoragePricesGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -13864,6 +14143,7 @@ export interface SearchDatabaseStoragePricesDatabaseStoragePricesGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -14008,11 +14288,13 @@ export interface SearchDatabaseStoragePricesDatabaseStoragePricesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"
@@ -14468,6 +14750,7 @@ export interface SearchTrafficPricesTrafficPricesGetParams {
     | "southafricawest"
     | "southcentralus"
     | "southeastasia"
+    | "southeastasia3"
     | "southindia"
     | "spaincentral"
     | "sto"
@@ -14477,6 +14760,7 @@ export interface SearchTrafficPricesTrafficPricesGetParams {
     | "syd"
     | "SYD"
     | "SYD1"
+    | "taiwannorth"
     | "tlv"
     | "uaecentral"
     | "uaenorth"
@@ -14621,11 +14905,13 @@ export interface SearchTrafficPricesTrafficPricesGetParams {
     | "azure~southafricawest"
     | "azure~southcentralus"
     | "azure~southeastasia"
+    | "azure~southeastasia3"
     | "azure~southindia"
     | "azure~spaincentral"
     | "azure~swedencentral"
     | "azure~switzerlandnorth"
     | "azure~switzerlandwest"
+    | "azure~taiwannorth"
     | "azure~uaecentral"
     | "azure~uaenorth"
     | "azure~uksouth"

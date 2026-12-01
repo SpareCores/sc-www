@@ -17,7 +17,7 @@ import {
 
 export namespace TrafficPrices {
   /**
-   * No description
+   * @description Internet traffic prices per region, with the total cost of the given monthly traffic. Returns the (possibly tiered) per-GB prices of each region, and `price_monthly_traffic`, the cost of `monthly_traffic` GBs (1 by default) calculated from the price tiers. Filter by `direction` (outbound by default), `green_energy`, `vendor`, `regions`, `vendor_regions`, `countries` and `compliance_framework`. Prices are converted to the requested `currency` (USD by default). Results are ordered by `price` ascending by default, and 10 results are returned by default (see `limit` and `page`).
    * @tags Query Resources
    * @name SearchTrafficPricesTrafficPricesGet
    * @summary Search Traffic Prices
@@ -258,6 +258,7 @@ export namespace TrafficPrices {
         | "southafricawest"
         | "southcentralus"
         | "southeastasia"
+        | "southeastasia3"
         | "southindia"
         | "spaincentral"
         | "sto"
@@ -267,6 +268,7 @@ export namespace TrafficPrices {
         | "syd"
         | "SYD"
         | "SYD1"
+        | "taiwannorth"
         | "tlv"
         | "uaecentral"
         | "uaenorth"
@@ -411,11 +413,13 @@ export namespace TrafficPrices {
         | "azure~southafricawest"
         | "azure~southcentralus"
         | "azure~southeastasia"
+        | "azure~southeastasia3"
         | "azure~southindia"
         | "azure~spaincentral"
         | "azure~swedencentral"
         | "azure~switzerlandnorth"
         | "azure~switzerlandwest"
+        | "azure~taiwannorth"
         | "azure~uaecentral"
         | "azure~uaenorth"
         | "azure~uksouth"
