@@ -147,7 +147,7 @@ describe("ServerDetails route reloads", () => {
     component = fixture.componentInstance;
   });
 
-  it("shows the retirement banner with the retirement date and an advisor link", fakeAsync(() => {
+  it("links the retirement banner to similar servers without benchmark data", fakeAsync(() => {
     fixture.detectChanges();
     tick();
     fixture.detectChanges();
@@ -156,9 +156,8 @@ describe("ServerDetails route reloads", () => {
       fixture.nativeElement.querySelector("[role='alert']");
     expect(banner.textContent).toContain("planned for retirement");
     expect(banner.textContent).toContain("2027-03-31");
-    expect(
-      banner.querySelector("a[href*='baseline_server=old']"),
-    ).not.toBeNull();
+    expect(banner.querySelector("a[href*='#similar_servers']")).not.toBeNull();
+    expect(banner.querySelector("a[href*='/advisor']")).toBeNull();
   }));
 
   it("clears stale server details before showing a failed route load", fakeAsync(() => {

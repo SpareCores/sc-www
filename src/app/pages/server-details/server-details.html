@@ -80,19 +80,32 @@
               by the vendor.
             }
           </span>
-          Use the
-          <a
-            class="underline font-semibold"
-            routerLink="/advisor"
-            [queryParams]="{
-              baseline_vendor: serverDetails.vendor_id,
-              baseline_server: serverDetails.api_reference,
-            }"
-            data-ph-capture-attribute-sc-event="server details route to advisor from retirement banner"
-          >
-            Advisor
-          </a>
-          to find a modern replacement.
+          @if (getBenchmark(true) === "-") {
+            See
+            <a
+              class="underline font-semibold"
+              [routerLink]="[]"
+              fragment="similar_servers"
+              queryParamsHandling="preserve"
+              data-ph-capture-attribute-sc-event="server details scroll to similar servers from retirement banner"
+            >
+              alternative options using similar vCPU and memory sizes</a
+            >.
+          } @else {
+            Use the
+            <a
+              class="underline font-semibold"
+              routerLink="/advisor"
+              [queryParams]="{
+                baseline_vendor: serverDetails.vendor_id,
+                baseline_server: serverDetails.api_reference,
+              }"
+              data-ph-capture-attribute-sc-event="server details route to advisor from retirement banner"
+            >
+              Advisor
+            </a>
+            to find a modern replacement.
+          }
         </div>
       </div>
     }
