@@ -1,3 +1,11 @@
+## December 2026
+
+Improvements:
+
+- The Availability card of the Server details page shows the range of zone prices in
+  each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
+  significant digits
+
 ## November 2026
 
 New features:
@@ -54,6 +62,7 @@ New content:
 - Slides:
   - [Data-Driven Instance Selection](https://sparecores.com/assets/slides/sreday-amsterdam-2026.html) (SREday Amsterdam 2026)
 - Articles:
+  - [From Cron Jobs to a Nine-Cloud Kubernetes Cluster](https://sparecores.com/article/inspector-journey)
   - [Link Straight to Any Section or Chart](https://sparecores.com/article/section-links)
 
 ## October 2026

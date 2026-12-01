@@ -97,12 +97,16 @@ export class ServerSpecCards {
           inactiveObservedAt,
           spot: {
             price: 0,
+            min: 0,
+            max: 0,
             unit: price.unit,
             count: 0,
             currency: price.currency,
           },
           ondemand: {
             price: 0,
+            min: 0,
+            max: 0,
             unit: price.unit,
             count: 0,
             currency: price.currency,
@@ -120,8 +124,13 @@ export class ServerSpecCards {
         }
       }
 
-      region[allocation].price += price.price;
-      region[allocation].count++;
+      const allocationPrice = region[allocation];
+      allocationPrice.min = allocationPrice.count
+        ? Math.min(allocationPrice.min, price.price)
+        : price.price;
+      allocationPrice.max = Math.max(allocationPrice.max, price.price);
+      allocationPrice.price += price.price;
+      allocationPrice.count++;
     });
 
     availabilityRegions.forEach((region) => {
@@ -167,9 +176,15 @@ export class ServerSpecCards {
   }
 
   private formatAvailabilityPrice(price: AvailabilityPrice): string {
-    return price.price
-      ? `${price.price} ${price.currency}/${reduceUnitName(price.unit)}`
-      : "-";
+    if (!price.price) {
+      return "-";
+    }
+
+    const unit = `${price.currency}/${reduceUnitName(price.unit)}`;
+    const min = Number(price.min.toPrecision(4));
+    const max = Number(price.max.toPrecision(4));
+
+    return min === max ? `${min} ${unit}` : `${min} — ${max} ${unit}`;
   }
 
   getInactivePriceNote(observedAt: string | undefined): string {
