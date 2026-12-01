@@ -50,6 +50,9 @@ Improvements:
   filters expands or collapses its regions or countries, not only the arrow (#351)
 - The Advisor's Clear filters button is outlined in red and disabled while no filter is
   set (#351)
+- On wide screens the Advisor filters in the Filters dialog grow with their content, so
+  the baseline server and workload names, the workload list and the "Limit search for
+  matching" checkboxes fit on one line (#351)
 - Faster initial page load: the sign-in and analytics libraries are loaded on demand,
   halving the initial download (1.19 MB to 602 kB transferred), and sign in / sign up
   buttons open the modal at once (#319)
@@ -90,6 +93,9 @@ Fixes:
 - The button that reopens the collapsed filter sidebar on the Servers, Server prices,
   Storages, Traffic prices and Databases pages points right instead of left, as it already
   did on Benchmark Coverage (#351)
+- The listing pagination always shows the first and last page links, also on phones and
+  near the end of the list (#351)
+- Applying the filters before the country list loads keeps the selected countries (#351)
 - The "Active only" and "Orderable only" filters of the Databases listing are checkboxes
   again instead of Any/True/False radios, where "Any" still filtered to orderable
   databases (#323)
