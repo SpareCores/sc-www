@@ -38,7 +38,8 @@ export type TableColumnType =
   | "ipv4"
   | "list"
   | "boolean"
-  | "sla";
+  | "sla"
+  | "advisor_link";
 
 export type TableColumn = {
   name: string;
@@ -207,6 +208,13 @@ const COLUMNS = {
     orderField: "average_time_to_start",
   },
   status: { name: "STATUS", type: "text", key: "status" },
+  retirementDate: {
+    name: "RETIREMENT DATE",
+    type: "text",
+    key: "retirement_date",
+    orderField: "retirement_date",
+  },
+  advisorLink: { name: "ADVISOR LINK", type: "advisor_link" },
   storage: { name: "STORAGE", type: "storage", orderField: "storage_size" },
   storageMax: { name: "MAX", type: "storage", key: "storage.max_size" },
   storageMin: { name: "MIN", type: "storage", key: "storage.min_size" },
@@ -351,6 +359,8 @@ export function buildServerListingColumns(): TableColumn[] {
     { ...COLUMNS.bestOndemandMonthlyPrice, show: false },
     { ...COLUMNS.bestSpotPrice, show: false },
     { ...COLUMNS.status, show: false },
+    { ...COLUMNS.retirementDate, show: false },
+    { ...COLUMNS.advisorLink, show: false },
   ];
 }
 

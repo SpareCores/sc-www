@@ -39,6 +39,7 @@ import { SeoHandler } from "../../services/seo-handler";
 import { FormsModule } from "@angular/forms";
 import {
   LucideDynamicIcon,
+  LucideBot,
   LucideCheck,
   LucideChevronLeft,
   LucideChevronRight,
@@ -108,6 +109,7 @@ import {
     FormsModule,
     Breadcrumbs,
     LucideDynamicIcon,
+    LucideBot,
     LucideCheck,
     LucideChevronLeft,
     LucideChevronRight,
