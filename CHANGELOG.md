@@ -32,7 +32,10 @@ New features:
   red Clear button, shown on the listings once their table has
   loaded; it replaces the floating Compare and Clear buttons, and comparisons open from
   the header's Compare menu; on desktops the buttons are translucent until hovered, so
-  the table stays visible behind them (#351)
+  the table stays visible behind them; on the Advisor the button reads "Get started" with
+  a robot icon until the required fields are filled in and "Fine-tune" afterwards, its
+  Clear button and the Filters dialog's Clear all and Apply buttons use robot icons too,
+  and on phones and tablets the "Please select ..." message opens the filters (#351)
 - Filters dialog with collapsible categories on phones and category tabs on larger
   screens, the search box on Benchmark Coverage, and Search Prompt, Clear all and Apply
   buttons; changes take effect only on Apply or on confirming a Search Prompt, closing the
