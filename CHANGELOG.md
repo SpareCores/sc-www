@@ -6,7 +6,8 @@ New features:
   retirement date of servers planned for retirement, sort by it, and open the Advisor
   with a server preselected as the baseline to find its replacement
 - Retirement banner on the Server details page for retired and planned-for-retirement
-  servers, with the retirement date and a link to the Advisor to find a replacement
+  servers, with the retirement date and a link to find a replacement: the Advisor, or the
+  Similar Servers section for servers without benchmark data
 
 ## November 2026
 
