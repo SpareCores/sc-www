@@ -9,6 +9,8 @@ import {
   LucideBookmarkPlus,
   LucideBookText,
   LucideBot,
+  LucideBotCheck,
+  LucideBotX,
   LucideBox,
   LucideBoxes,
   LucideBuilding,
@@ -208,6 +210,8 @@ const LucideYoutube = {
 export const lucideIcons = [
   LucideRefreshCcwDot,
   LucideBot,
+  LucideBotCheck,
+  LucideBotX,
   LucideBoxes,
   LucideEarthLock,
   LucideDatabaseZap,

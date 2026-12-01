@@ -100,6 +100,8 @@
         [extraCategoryCounts]="advisorFilterCategoryCounts()"
         [applyDisabledReason]="filterModalApplyDisabledReason()"
         [showTopSection]="false"
+        clearIcon="bot-x"
+        applyIcon="bot-check"
         (searchChanged)="onSearchChanged($event)"
         (customControlChanged)="onCustomControlChanged($event)"
         (clearAll)="clearFilters()"
@@ -1378,23 +1380,40 @@
                           <strong>{{ emptyBaselineWorkloadMessage }}</strong>
                           {{ emptyBaselineWorkloadActionMessage }}
                         } @else if (missingInputs.length) {
-                          Please select
-                          @for (
-                            missingInput of missingInputs;
-                            track missingInput;
-                            let isFirst = $first;
-                            let isLast = $last
-                          ) {
-                            @if (!isFirst) {
-                              @if (isLast) {
-                                <span> and </span>
-                              } @else {
-                                <span>, </span>
+                          <ng-template #missingInputsMessage>
+                            Please select
+                            @for (
+                              missingInput of missingInputs;
+                              track missingInput;
+                              let isFirst = $first;
+                              let isLast = $last
+                            ) {
+                              @if (!isFirst) {
+                                @if (isLast) {
+                                  <span> and </span>
+                                } @else {
+                                  <span>, </span>
+                                }
                               }
+                              <strong>{{ missingInput }}</strong>
                             }
-                            <strong>{{ missingInput }}</strong>
-                          }
-                          to get started.
+                            to get started.
+                          </ng-template>
+                          <button
+                            type="button"
+                            class="sc-link cursor-pointer xl:hidden"
+                            data-ph-capture-attribute-sc-event="advisor empty state get started"
+                            (click)="openFilterModal()"
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="missingInputsMessage"
+                            ></ng-container>
+                          </button>
+                          <span class="hidden xl:inline">
+                            <ng-container
+                              [ngTemplateOutlet]="missingInputsMessage"
+                            ></ng-container>
+                          </span>
                         } @else {
                           {{ recommendationEmptyStateMessage() }}
                         }
@@ -1436,9 +1455,15 @@
   </div>
 </div>
 
+@let filterButtonLabel =
+  missingRequiredInputs().length ? "Get started" : "Fine-tune";
 <sc-listing-floating-actions
   [filterCount]="activeFilterCount()"
   [sidebarCollapsed]="isCollapsed()"
+  [label]="filterButtonLabel"
+  [ariaLabel]="filterButtonLabel"
+  icon="bot"
+  clearIcon="bot-x"
   (openFilters)="openFilterModal()"
   (clearFilters)="clearFilters()"
 ></sc-listing-floating-actions>

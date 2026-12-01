@@ -59,6 +59,13 @@ describe("ListingFloatingActions", () => {
     expect(button("listing filters clear")).not.toBeNull();
   });
 
+  it("labels the filters button Filters by default", () => {
+    expect(button("listing filters open")?.textContent).toContain("Filters");
+    expect(button("listing filters open")?.getAttribute("aria-label")).toBe(
+      "Open filters",
+    );
+  });
+
   it("emits openFilters and clearFilters", () => {
     host.filterCount.set(1);
     fixture.detectChanges();

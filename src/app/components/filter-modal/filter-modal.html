@@ -50,7 +50,7 @@
     }
     <sc-button
       label="Clear all"
-      icon="funnel-x"
+      [icon]="clearIcon()"
       iconPosition="start"
       variant="outline"
       color="danger"
@@ -60,7 +60,7 @@
     ></sc-button>
     <sc-button
       label="Apply"
-      icon="check"
+      [icon]="applyIcon()"
       iconPosition="start"
       data-ph-capture-attribute-sc-event="filter modal apply"
       [disabled]="!!applyDisabledReason()"
@@ -103,7 +103,7 @@
       ></sc-button>
       <sc-button
         label="Apply"
-        icon="check"
+        [icon]="applyIcon()"
         iconPosition="start"
         data-ph-capture-attribute-sc-event="filter modal unapplied apply"
         [disabled]="!!applyDisabledReason()"

@@ -590,8 +590,8 @@ describe("Advisor", () => {
     fixture.detectChanges();
 
     const emptyStateCell = fixture.nativeElement.querySelector(
-      "#advisor_results_table tbody td",
-    ) as HTMLTableCellElement | null;
+      "#advisor_results_table tbody td button",
+    ) as HTMLButtonElement | null;
     const emphasizedLabels = Array.from(
       emptyStateCell?.querySelectorAll("strong") || [],
     ).map((element) => element.textContent?.trim());
@@ -2492,6 +2492,28 @@ describe("Advisor", () => {
     component.openFilterModal();
 
     expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it("labels the floating filters button Get started and opens the filter modal from the empty state", () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const open = spyOn(TestBed.inject(ModalDialog), "open").and.returnValue({
+      closed: new Subject<unknown>(),
+      close: jasmine.createSpy("close"),
+    } as unknown as DialogRef);
+
+    expect(
+      host.querySelector(
+        '.sc-floating-actions sc-button[data-ph-capture-attribute-sc-event="listing filters open"]',
+      )?.textContent,
+    ).toContain("Get started");
+
+    host
+      .querySelector<HTMLButtonElement>(
+        'button[data-ph-capture-attribute-sc-event="advisor empty state get started"]',
+      )
+      ?.click();
+
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it("requires average utilization before the filter modal can apply", fakeAsync(() => {

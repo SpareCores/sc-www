@@ -9,6 +9,10 @@ import { Button } from "../button/button";
 export class ListingFloatingActions {
   filterCount = input(0);
   sidebarCollapsed = input(false);
+  label = input("Filters");
+  icon = input("funnel");
+  ariaLabel = input("Open filters");
+  clearIcon = input("funnel-x");
 
   openFilters = output<void>();
   clearFilters = output<void>();

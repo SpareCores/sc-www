@@ -6,14 +6,14 @@
     <sc-button
       labelClass="sc-button__label--fit"
       buttonClass="sc-button--floating"
-      label="Filters"
-      icon="funnel"
+      [label]="label()"
+      [icon]="icon()"
       iconPosition="start"
       [badge]="filterCount() > 0 ? filterCount() : null"
       [ariaLabel]="
         filterCount() > 0
-          ? 'Open filters, ' + filterCount() + ' active'
-          : 'Open filters'
+          ? ariaLabel() + ', ' + filterCount() + ' active'
+          : ariaLabel()
       "
       data-ph-capture-attribute-sc-event="listing filters open"
       (buttonClick)="openFilters.emit()"
@@ -23,7 +23,7 @@
         labelClass="sc-button__label--fit"
         buttonClass="sc-button--floating"
         label="Clear"
-        icon="funnel-x"
+        [icon]="clearIcon()"
         iconPosition="start"
         color="danger"
         ariaLabel="Clear filters"

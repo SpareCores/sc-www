@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from "@angular/common";
+import { NgTemplateOutlet, isPlatformBrowser } from "@angular/common";
 import {
   AfterViewInit,
   Component,
@@ -394,6 +394,7 @@ type AdvisorComparableResourceKey =
 @Component({
   selector: "sc-advisor",
   imports: [
+    NgTemplateOutlet,
     TooltipTrigger,
     Button,
     Breadcrumbs,

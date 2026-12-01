@@ -66,6 +66,8 @@ export class FilterModal implements OnInit {
   AIAssistantType = input("servers");
   useTopSearchInput = input(false);
   topSearchPlaceholder = input("Search vendor or API reference");
+  clearIcon = input("funnel-x");
+  applyIcon = input("check");
 
   searchChanged = output<SearchBarQuery>();
   customControlChanged = output<SearchBarCustomControlChange>();
