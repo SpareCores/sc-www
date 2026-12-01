@@ -91,6 +91,8 @@ describe("ServerDetails route reloads", () => {
             memory_amount: 8192,
             storage_size: 100,
             server_id: "aws.old",
+            status: "planned-for-retirement",
+            retirement_date: "2027-03-31",
           },
         });
       }
@@ -144,6 +146,20 @@ describe("ServerDetails route reloads", () => {
     fixture = TestBed.createComponent(ServerDetails);
     component = fixture.componentInstance;
   });
+
+  it("shows the retirement banner with the retirement date and an advisor link", fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    const banner: HTMLElement =
+      fixture.nativeElement.querySelector("[role='alert']");
+    expect(banner.textContent).toContain("planned for retirement");
+    expect(banner.textContent).toContain("2027-03-31");
+    expect(
+      banner.querySelector("a[href*='baseline_server=old']"),
+    ).not.toBeNull();
+  }));
 
   it("clears stale server details before showing a failed route load", fakeAsync(() => {
     const toastService = TestBed.inject(Toast);

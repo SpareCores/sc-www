@@ -54,6 +54,49 @@
       </sc-details-header>
     }
 
+    @if (
+      serverDetails &&
+      (serverDetails.status === Status.Retired ||
+        serverDetails.status === Status.PlannedForRetirement)
+    ) {
+      <div
+        class="mx-2 xl:mx-0 mt-8 bg-yellow-500 text-sm text-gray-900 rounded-lg p-4 flex gap-3 items-center"
+        role="alert"
+      >
+        <svg lucideOctagonMinus class="h-6 w-6 bounce-3"></svg>
+        <div>
+          <span class="font-bold">
+            @if (serverDetails.status === Status.Retired) {
+              This server has been retired by the vendor
+              @if (serverDetails.retirement_date) {
+                (since {{ serverDetails.retirement_date }})
+              }
+              and can no longer be ordered.
+            } @else {
+              This server is planned for retirement
+              @if (serverDetails.retirement_date) {
+                on {{ serverDetails.retirement_date }}
+              }
+              by the vendor.
+            }
+          </span>
+          Use the
+          <a
+            class="underline font-semibold"
+            routerLink="/advisor"
+            [queryParams]="{
+              baseline_vendor: serverDetails.vendor_id,
+              baseline_server: serverDetails.api_reference,
+            }"
+            data-ph-capture-attribute-sc-event="server details route to advisor from retirement banner"
+          >
+            Advisor
+          </a>
+          to find a modern replacement.
+        </div>
+      </div>
+    }
+
     @if (serverDetails && getBenchmark(true) === "-") {
       <div
         class="mx-2 xl:mx-0 mt-8 bg-yellow-500 text-sm text-gray-900 rounded-lg p-4 flex gap-3 items-center"
