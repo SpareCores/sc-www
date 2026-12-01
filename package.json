@@ -35,7 +35,7 @@
     "@angular/ssr": "^21.2.27",
     "@clerk/clerk-js": "^6.30.2",
     "@clerk/shared": "^4.30.2",
-    "@lucide/angular": "1.59.0",
+    "@lucide/angular": "1.74.0",
     "@ngrx/operators": "^21.1.1",
     "@ngrx/signals": "^21.1.1",
     "@preline/combobox": "^2.5.2",
