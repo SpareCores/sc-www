@@ -531,6 +531,16 @@ export class SearchBar implements OnInit, OnDestroy {
 
   private getQueryWithCountries(): SearchBarQuery {
     const queryObject = this.getQueryObject();
+    if (!this.countryMetadata().length) {
+      const appliedCountries = this.query().countries;
+      if (appliedCountries) {
+        queryObject.countries = appliedCountries;
+      } else {
+        delete queryObject.countries;
+      }
+      return queryObject;
+    }
+
     const selectedCountryIds = this.countryMetadata()
       .filter((country) => country.selected)
       .map((country) => country.country_id);

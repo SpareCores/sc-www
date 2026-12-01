@@ -31,6 +31,14 @@ describe("SearchBar", () => {
     expect(component).toBeTruthy();
   });
 
+  it("keeps the applied countries while country metadata is unavailable", () => {
+    fixture.componentRef.setInput("query", { countries: "DE,FR" });
+    fixture.detectChanges();
+
+    expect(component.countryMetadata()).toEqual([]);
+    expect(component.buildQuery()).toEqual({ countries: "DE,FR" });
+  });
+
   it("uses the shared tooltip service for parameter descriptions", () => {
     const tooltipService = TestBed.inject(UiTooltip);
     const showSpy = spyOn(tooltipService, "show");
