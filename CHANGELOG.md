@@ -1,3 +1,11 @@
+## December 2026
+
+New features:
+
+- Retirement date and advisor link columns in the Servers listing: show the announced
+  retirement date of servers planned for retirement, sort by it, and open the Advisor
+  with a server preselected as the baseline to find its replacement
+
 ## November 2026
 
 New features:
