@@ -357,7 +357,7 @@
     @if (control.type === "powerOfTwoStepper") {
       <sc-stepper
         class="mt-4 search_bar_field"
-        [controls]="'custom_control_numeric_' + control.name"
+        [controls]="idPrefix() + 'custom_control_numeric_' + control.name"
         [decreaseLabel]="'Decrease ' + control.title"
         [increaseLabel]="'Increase ' + control.title"
         [canDecrement]="canDecrementPowerOfTwoValue(control)"

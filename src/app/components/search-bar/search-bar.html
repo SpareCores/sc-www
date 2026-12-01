@@ -148,6 +148,10 @@
             [attr.aria-controls]="idPrefix() + 'filter_tabpanel'"
             [attr.tabindex]="isActive ? 0 : -1"
             [attr.data-category-id]="filter.category_id"
+            data-ph-capture-attribute-sc-event="filter modal select category"
+            [attr.data-ph-capture-attribute-filter-category]="
+              filter.category_id
+            "
             (click)="selectCategory(filter)"
             (keydown)="onCategoryTabKeydown($event, index)"
           >

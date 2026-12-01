@@ -50,6 +50,9 @@
                   [ngModel]="continent.selected"
                   (click)="selectContinent(continent)"
                   [disabled]="isContinentCheckboxDisabled(continent)"
+                  [attr.aria-label]="
+                    'Select all countries in ' + continent.continent
+                  "
                   class="checkbox"
                 />
               }
@@ -117,6 +120,10 @@
                   [ngModel]="areAllVendorRegionsSelected(parameter, vendorId)"
                   (click)="toggleAllVendorRegions(parameter, vendorId)"
                   [disabled]="isVendorSelectAllDisabled(parameter, vendorId)"
+                  [attr.aria-label]="
+                    'Select all regions for ' +
+                    getVendorDisplayNameById(vendorId)
+                  "
                   class="focus:ring-emerald-400 accent-emerald-400 text-emerald-400 outline-hidden disabled:accent-gray-400 disabled:text-gray-400 disabled:bg-gray-400"
                 />
               }
