@@ -13,20 +13,25 @@
       data-ph-capture-attribute-pagination-target="prev"
     ></sc-button>
   }
-  @if (currentPage > 2) {
+  @if (totalPages > 0) {
     <sc-button
       label="1"
-      variant="ghost"
-      color="inverse"
+      [variant]="currentPage === 1 ? 'solid' : 'ghost'"
+      [color]="currentPage === 1 ? 'brand' : 'inverse'"
       buttonClass="sc-button--pagination"
       [routerLink]="baseURL"
       [queryParams]="getQueryObjectForPage(1)"
       data-ph-capture-attribute-sc-event="server listing paginate"
       data-ph-capture-attribute-pagination-target="first"
     ></sc-button>
-    @if (currentPage > 3) {
-      <span class="text-white font-bold text-base" aria-hidden="true">...</span>
-    }
+  }
+  @if (currentPage > 2) {
+    <span
+      class="text-white font-bold text-base"
+      [class.sc-pagination__gap--mobile]="currentPage === 3"
+      aria-hidden="true"
+      >...</span
+    >
   }
   @for (page of possiblePages(); track page; let i = $index) {
     <sc-button
@@ -41,12 +46,19 @@
       [attr.data-ph-capture-attribute-pagination-target]="i"
     ></sc-button>
   }
-  @if (totalPages > currentPage + 3) {
-    <span class="text-white font-bold text-base" aria-hidden="true">...</span>
+  @if (currentPage < totalPages - 1) {
+    <span
+      class="text-white font-bold text-base"
+      [class.sc-pagination__gap--mobile]="currentPage === totalPages - 2"
+      aria-hidden="true"
+      >...</span
+    >
+  }
+  @if (totalPages > 1) {
     <sc-button
       [label]="'' + totalPages"
-      variant="ghost"
-      color="inverse"
+      [variant]="currentPage === totalPages ? 'solid' : 'ghost'"
+      [color]="currentPage === totalPages ? 'brand' : 'inverse'"
       buttonClass="sc-button--pagination"
       [routerLink]="baseURL"
       [queryParams]="getQueryObjectForPage(totalPages)"
