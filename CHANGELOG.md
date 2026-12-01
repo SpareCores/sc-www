@@ -9,6 +9,12 @@ New features:
   servers, with the retirement date and a link to find a replacement: the Advisor, or the
   Similar Servers section for servers without benchmark data (#355)
 
+Improvements:
+
+- The Availability card of the Server details page shows the range of zone prices in
+  each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
+  significant digits
+
 ## November 2026
 
 New features:
