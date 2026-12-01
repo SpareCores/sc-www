@@ -65,6 +65,7 @@ export type SearchBarCustomControl = {
   valueSummary?: string | null;
   showUnitInTicks?: boolean;
   nested?: boolean;
+  hiddenBelowXl?: boolean;
   checked?: boolean;
   disabled?: boolean;
   loading?: boolean;

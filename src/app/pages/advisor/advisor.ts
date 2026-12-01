@@ -1241,21 +1241,21 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
     ];
 
-    if (this.isPriceAllocationEnabled()) {
-      controls.push({
-        name: "price_allocation",
-        category_id: "advisor",
-        type: "singleSelect",
-        title: "Price allocation type",
-        nested: true,
-        hideTitle: true,
-        selectedValue: this.bestPriceAllocation().slug,
-        selectOptions: this.bestPriceAllocationTypes.map((allocation) => ({
-          value: allocation.slug,
-          label: allocation.name,
-        })),
-      });
-    }
+    controls.push({
+      name: "price_allocation",
+      category_id: "advisor",
+      type: "singleSelect",
+      title: "Price allocation type",
+      nested: true,
+      hideTitle: true,
+      hiddenBelowXl: !this.isPriceAllocationEnabled(),
+      selectedValue: this.bestPriceAllocation().slug,
+      selectOptions: this.bestPriceAllocationTypes.map((allocation) => ({
+        value: allocation.slug,
+        label: allocation.name,
+      })),
+      disabled: !this.isPriceAllocationEnabled(),
+    });
 
     controls.push({
       name: "baseline_region_enabled",
@@ -1268,26 +1268,28 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       descriptionDisplay: "tooltip",
     });
 
-    if (this.isBaselineRegionEnabled()) {
-      controls.push({
-        name: "baseline_region",
-        category_id: "advisor",
-        type: "singleSelect",
-        title: "Available region",
-        nested: true,
-        hideTitle: true,
-        placeholder: this.isLoadingBaselineRegions()
+    controls.push({
+      name: "baseline_region",
+      category_id: "advisor",
+      type: "singleSelect",
+      title: "Available region",
+      nested: true,
+      hideTitle: true,
+      hiddenBelowXl: !this.isBaselineRegionEnabled(),
+      placeholder: !this.isBaselineRegionEnabled()
+        ? "Select region"
+        : this.isLoadingBaselineRegions()
           ? "Loading regions..."
           : this.baselineRegionOptions().length > 0
             ? "Select region"
             : "No baseline regions available",
-        selectedValue: this.selectedBaselineVendorRegion(),
-        selectOptions: this.baselineRegionOptions(),
-        disabled:
-          this.isLoadingBaselineRegions() ||
-          this.baselineRegionOptions().length === 0,
-      });
-    }
+      selectedValue: this.selectedBaselineVendorRegion(),
+      selectOptions: this.baselineRegionOptions(),
+      disabled:
+        !this.isBaselineRegionEnabled() ||
+        this.isLoadingBaselineRegions() ||
+        this.baselineRegionOptions().length === 0,
+    });
 
     return controls;
   });

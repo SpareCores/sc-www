@@ -42,6 +42,9 @@ New features:
 
 Improvements:
 
+- On wide screens, the Advisor's "Limit search for matching" filters always show the
+  Price allocation and Region dropdowns below the checkboxes, disabled until their
+  checkbox is ticked
 - Long checkbox filter lists (e.g. Vendors) show the first 4 options and a "See N more"
   link with the number of hidden options, and selected options always stay visible; on wide screens the Filters dialog lists
   every option in wrapping rows, shows Vendor and region and Countries in a narrower

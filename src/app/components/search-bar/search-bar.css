@@ -422,4 +422,8 @@
   .search_bar_tabs__grid .custom-control--inline {
     @apply basis-auto self-center;
   }
+
+  .search_bar_tabs__grid .custom-control--nested {
+    order: 1;
+  }
 }
