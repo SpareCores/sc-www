@@ -404,6 +404,23 @@ export abstract class E2EEvent {
   public static hideListingTableResultsForScreenshot(tableId: string) {
     cy.get(`#${tableId} tbody`).invoke("css", "display", "none");
     cy.get("sc-pagination").invoke("css", "visibility", "hidden");
+    E2EEvent.hideListingFloatingActionsForScreenshot();
+  }
+
+  public static hideListingFloatingActionsForScreenshot() {
+    cy.document().then((doc) => {
+      doc.getElementById("e2e-hide-floating-actions")?.remove();
+
+      const style = doc.createElement("style");
+      style.id = "e2e-hide-floating-actions";
+      style.textContent = `
+        sc-listing-floating-actions {
+          display: none !important;
+        }
+      `;
+
+      doc.head.appendChild(style);
+    });
   }
 
   public static hideWorkloadProfileChartsForScreenshot() {

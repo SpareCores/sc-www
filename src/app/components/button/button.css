@@ -580,3 +580,17 @@
     @apply hidden;
   }
 }
+
+@media (hover: hover) {
+  .sc-button--floating.sc-button--brand:not(:hover, :focus-visible) {
+    @apply bg-emerald-400/80;
+  }
+
+  .sc-button--floating.sc-button--brand:is(:hover, :focus-visible) {
+    @apply bg-emerald-400;
+  }
+
+  .sc-button--floating.sc-button--danger:not(:hover, :focus-visible) {
+    @apply bg-red-500/80;
+  }
+}
