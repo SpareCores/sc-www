@@ -162,6 +162,10 @@
     padding-right: 2.5rem;
   }
 
+  .custom-autocomplete__input--no-clear {
+    @apply pr-4;
+  }
+
   .custom-autocomplete__input.custom-autocomplete__input--loading:disabled {
     cursor: wait;
   }
@@ -386,7 +390,7 @@
 
 @media (width >= theme(--breakpoint-xl)) {
   .search_bar_tabs__grid {
-    @apply grid grid-cols-6 gap-x-4;
+    @apply flex flex-wrap gap-x-6;
   }
 
   .search_bar_options--wrap {
@@ -394,23 +398,28 @@
   }
 
   .search_bar_tabs__panel .search_bar_field {
-    @apply w-1/4;
+    @apply w-fit max-w-full;
+    min-width: 25%;
+  }
+
+  .search_bar_tabs__panel .custom-autocomplete__input {
+    field-sizing: content;
   }
 
   .search_bar_tabs__grid > *,
   .search_bar_tabs__grid > sc-search-bar-custom-controls > * {
-    grid-column: 1 / -1;
+    @apply min-w-0 basis-full;
   }
 
-  .search_bar_tabs__grid > sc-search-bar-geo-filters,
+  .search_bar_tabs__grid > sc-search-bar-geo-filters > div,
   .search_bar_tabs__grid
     > sc-search-bar-custom-controls
-    > sc-search-bar-geo-filters {
-    grid-column: 1 / span 2;
+    > sc-search-bar-geo-filters
+    > div {
+    max-width: calc((100% - 3rem) / 3);
   }
 
   .search_bar_tabs__grid .custom-control--inline {
-    grid-column: auto;
-    align-self: center;
+    @apply basis-auto self-center;
   }
 }

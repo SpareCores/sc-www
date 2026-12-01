@@ -176,6 +176,10 @@
             [placeholder]="control.placeholder || ''"
             [disabled]="control.disabled"
             [class.custom-autocomplete__input--loading]="control.loading"
+            [class.custom-autocomplete__input--no-clear]="
+              control.disabled ||
+              !(control.inputValue || control.selectedBenchmarkConfig)
+            "
             [attr.aria-busy]="control.loading ? 'true' : null"
             (input)="onCustomControlInput(control, $event)"
             (focus)="handleBenchmarkConfigInputFocus(control)"
