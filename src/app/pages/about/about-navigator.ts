@@ -190,7 +190,6 @@ export class AboutNavigator implements OnInit, AfterViewInit {
       description: "Raw hardware information and benchmark results.",
       github: "sc-inspector-data",
       license: "CC BY-SA 4.0",
-      docs: "https://docs.sparecores.com/data",
     },
     {
       component: "Crawler",
