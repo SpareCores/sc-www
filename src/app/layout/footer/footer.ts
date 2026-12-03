@@ -1,10 +1,6 @@
 import { Component } from "@angular/core";
 import { ThemeText } from "../../components/theme-text/theme-text";
-import {
-  LucideBookText,
-  LucideDynamicIcon,
-  LucideMail,
-} from "@lucide/angular";
+import { LucideBookText, LucideDynamicIcon, LucideMail } from "@lucide/angular";
 import { RouterLink } from "@angular/router";
 
 @Component({
