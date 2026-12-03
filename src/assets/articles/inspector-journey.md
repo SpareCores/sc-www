@@ -6,9 +6,9 @@ date: 2026-11-26
 teaser: "How we moved our benchmark runner from GitHub Actions and Pulumi to a nine-cloud Kubernetes cluster."
 # 320x220
 image: /assets/images/blog/thumbnails/inspector-journey.webp
-image_alt: "Text card: Pulumi and GitHub Actions, with an arrow down to Kubernetes and SCarpenter, above 9 clouds, 195 regions and 3,657 instance types."
+image_alt: "SCarpenter, master of the clouds: a pirate at the helm in front of ships and floating castles labeled with the logos of nine cloud vendors."
 author: Attila Nagy
-tags: [benchmark, open-source, kubernetes, spot, aws, gcp, azure]
+tags: [benchmark, open-source, kubernetes, spot, aws, gcp, azure, featured]
 ---
 
 Spare Cores helps you find the right cloud server. Our
@@ -66,8 +66,8 @@ What the new pipeline brings:
   call, compared with \~4 minutes before inspection could start in the old
   pipeline. A node is gone about 1.5 minutes after its last benchmark ends.
 - **Spot first**: in the first week, spot capacity cut the bill for the spot
-  node-hours by 77.6%, and spot interruptions are retried, then fall back to
-  on-demand automatically.
+  node-hours by 77.6% (84% after two weeks), and spot interruptions are retried,
+  then fall back to on-demand automatically.
 
 ## The Original Pipeline: GitHub Actions and Pulumi
 
@@ -499,6 +499,12 @@ In the first week, nodes ran 122 hours on spot. For the spot hours we could
 match with a list price, we paid \$76.61 instead of \$341.98, which is a 77.6%
 saving. Only eight attempts were interrupted.
 
+**Update on December 4, 2026:** after two weeks, the cluster has completed about
+1,150 spot runs. We paid about \$2,100 for them instead of \$13,000 at
+on-demand prices, a net saving of about \$10,900 (84%). The interruption rate is
+16.6%, mostly on AWS, with a median of 31 minutes from node start to
+interruption. The work lost to interruptions cost \$75.
+
 ### Retries with Reasons
 
 SCarpenter records why a launch failed on the NodeClaim, and the controller
@@ -507,6 +513,12 @@ and retried, while a rejected launch request is permanent. A machine that fails
 to boot gets one retry a day later. Failed tasks back off for 2, 6 and then 24
 hours. A run also has a launch budget in CPU-minutes (or GPU-hours) before it
 gives up.
+
+**Update on December 4, 2026:** two weeks in, capacity errors are the norm rather
+than the exception: more than half of the launch attempts at AWS and three
+quarters at OCI ended with one. This is partly because the smaller and more
+available instance types were benchmarked early on, so the queue now mostly
+holds the hard-to-get ones, many of them retries of earlier failed launches.
 
 ### Results
 
@@ -609,9 +621,10 @@ API call to Ready node, spot first, with automatic on-demand fallback. In its
 first week the new pipeline ran 352 runs (181 server and 171 managed-database
 benchmark runs) on 130 instance types in 37 regions of all nine vendors. It
 published 3,653 task results using 280 node-hours, and saved 77.6% on its spot
-hours. The old pipeline started at most four servers per vendor per hour. On
-November 26, the new one ran more than a dozen in parallel, from Malaysia to
-Stockholm.
+hours. By December 4, it had completed about 1,150 spot runs and saved about
+\$10,900 (84%) compared with on-demand prices. The old pipeline started at most
+four servers per vendor per hour. On November 26, the new one ran more than a
+dozen in parallel, from Malaysia to Stockholm.
 
 ## Feedback
 
