@@ -6,7 +6,8 @@ Improvements:
   each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
   significant digits
 - The [From Cron to Multi-Cloud Kubernetes Cluster](https://sparecores.com/article/inspector-journey)
-  article shows spot savings after two weeks and is featured on the landing page
+  article shows spot savings after two weeks and replaces the 2026 conferences article
+  among the featured articles on the landing page (#356)
 
 ## November 2026
 
