@@ -32,7 +32,7 @@ Manual testing:
 - [ ] If the change works differently for guests and signed-in users (e.g. bookmarks, guest limits, the profile modal): checked both
 - [ ] If the change affects a component with an embeddable widget: checked the widget on its `/embed/…` route and in the embed dialog's preview
 - [ ] If an article or slides were added or changed: checked the rendered page (`/article/<id>` or `/assets/slides/…`), its images and links, and its card on the `/articles` or `/talks` page
-- [ ] If the visual regression tests report differences: checked every diff in the `cypress-screenshots` artifact (against the branch's baselines) and, if the baselines changed, in the `visual-regression-vs-main` artifact (against `main`), confirmed that all of them are intended, and listed them in the description
+- [ ] If the visual baselines changed: checked every diff in the `visual-regression-vs-main` artifact of the latest Tests run, confirmed that all of them are intended, and listed them in the description
 
 Tests and documentation:
 
