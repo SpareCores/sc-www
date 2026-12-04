@@ -23,7 +23,7 @@ AI review:
 
 Manual testing:
 
-- If the change is visible on the site, ran it locally and checked the affected pages and components, including the pages that reuse them, at:
+- If the change can affect what the site shows, ran it locally and checked the affected pages and components, including the pages that reuse them, at:
   - [ ] desktop width
   - [ ] tablet width
   - [ ] mobile width (e.g. in the browser's device toolbar)
