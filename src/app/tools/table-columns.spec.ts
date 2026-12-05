@@ -179,6 +179,14 @@ const EXPECTED_SERVER_LISTING_COLUMNS: TableColumn[] = [
     orderField: "min_price_spot",
   },
   { name: "STATUS", show: false, type: "text", key: "status" },
+  {
+    name: "RETIREMENT DATE",
+    show: false,
+    type: "text",
+    key: "retirement_date",
+    orderField: "retirement_date",
+  },
+  { name: "ADVISOR LINK", show: false, type: "advisor_link" },
 ];
 
 const EXPECTED_SERVER_PRICES_COLUMNS: TableColumn[] = [

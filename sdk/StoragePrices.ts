@@ -25,7 +25,7 @@ export class StoragePrices<SecurityDataType = unknown> {
   }
 
   /**
-   * No description
+   * @description Prices of block storage types per region, with storage, vendor and region details. Prices are per GB per month. Key filters: `storage_min` (minimum size), `storage_type`, `green_energy`, `vendor`, `regions`, `vendor_regions`, `countries` and `compliance_framework`. Prices are converted to the requested `currency` (USD by default). Results are ordered by `price` ascending by default, and 10 results are returned by default (see `limit` and `page`).
    *
    * @tags Query Resources
    * @name SearchStoragePricesStoragePricesGet

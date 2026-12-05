@@ -14,7 +14,7 @@ import { OrderDir, SearchDatabasesDatabasesGetData } from "./data-contracts";
 
 export namespace Databases {
   /**
-   * No description
+   * @description Managed database types matching the filters, with their best price and benchmark scores. Returns one item per database type, with its lowest price (`min_price`) found across the selected regions, along with the on-demand hourly and monthly minimums and a `price_breakdown`. The best price can include the cost of `extra_storage_size`, and prices are converted to the requested `currency` (USD by default). Key filters: `partial_name_or_id`, `engine_version`, `vcpus_min` (1 by default), `memory_min`, `ha`, the backup, monitoring and security feature filters, `vendor`, `regions`, `vendor_regions` and `countries`. Only orderable databases are returned by default (`only_orderable`); set it to false to filter for other statuses via `status`. To filter or sort by a specific benchmark, set `benchmark_id` (and optionally `benchmark_config`, see `/benchmark_configs`). Results are ordered by `min_price` ascending by default, and 25 results are returned by default (see `limit` and `page`).
    * @tags Query Resources
    * @name SearchDatabasesDatabasesGet
    * @summary Search Databases
@@ -273,6 +273,11 @@ export namespace Databases {
        */
       only_orderable?: boolean | null;
       /**
+       * Status
+       * Filter for resources with any of the selected statuses. Combined with only_active and only_orderable, so e.g. retired resources are returned only if only_orderable is disabled.
+       */
+      status?: "active" | "planned-for-retirement" | "retired" | "inactive";
+      /**
        * Vendor
        * Identifier of the cloud provider vendor.
        */
@@ -494,6 +499,7 @@ export namespace Databases {
         | "southafricawest"
         | "southcentralus"
         | "southeastasia"
+        | "southeastasia3"
         | "southindia"
         | "spaincentral"
         | "sto"
@@ -503,6 +509,7 @@ export namespace Databases {
         | "syd"
         | "SYD"
         | "SYD1"
+        | "taiwannorth"
         | "tlv"
         | "uaecentral"
         | "uaenorth"
@@ -647,11 +654,13 @@ export namespace Databases {
         | "azure~southafricawest"
         | "azure~southcentralus"
         | "azure~southeastasia"
+        | "azure~southeastasia3"
         | "azure~southindia"
         | "azure~spaincentral"
         | "azure~swedencentral"
         | "azure~switzerlandnorth"
         | "azure~switzerlandwest"
+        | "azure~taiwannorth"
         | "azure~uaecentral"
         | "azure~uaenorth"
         | "azure~uksouth"

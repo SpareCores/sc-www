@@ -448,7 +448,7 @@ describe("ServerListing query param handling", () => {
 
     const columns = component.possibleColumns
       .map((column) => (column.type === "benchmark" ? 0 : column.show ? 1 : 0))
-      .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+      .reduce((acc: number, bit) => acc * 2 + bit, 0);
     queryParams.next({ columns: String(columns) });
     tick();
 

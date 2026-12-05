@@ -25,7 +25,7 @@ export class Regions<SecurityDataType = unknown> {
   }
 
   /**
-   * No description
+   * @description Regions of the vendors, with their location and vendor details. Archived regions are excluded. Filter by `vendor` to list the regions of specific vendors. Returns all matching regions in a single response, without pagination. Use the returned IDs in the `regions` or `vendor_regions` filters of the other search endpoints.
    *
    * @tags Query Resources
    * @name SearchRegionsRegionsGet

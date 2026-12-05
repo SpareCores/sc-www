@@ -625,6 +625,39 @@
                             }
                           </td>
                         }
+                        @if (column.type === "advisor_link") {
+                          <td>
+                            <div
+                              class="flex items-center justify-center"
+                              (click)="$event.stopPropagation()"
+                            >
+                              <a
+                                routerLink="/advisor"
+                                [queryParams]="{
+                                  baseline_vendor: item.vendor_id,
+                                  baseline_server: item.api_reference,
+                                }"
+                                [attr.aria-label]="
+                                  'Find alternatives to ' +
+                                  item.display_name +
+                                  ' in the advisor'
+                                "
+                                data-ph-capture-attribute-sc-event="server listing route to advisor"
+                                [attr.data-ph-capture-attribute-server-listing-row-vendor]="
+                                  item.vendor_id
+                                "
+                                [attr.data-ph-capture-attribute-server-listing-row-index]="
+                                  i + 1
+                                "
+                              >
+                                <svg
+                                  lucideBot
+                                  class="h-4 w-4 text-emerald-400"
+                                ></svg>
+                              </a>
+                            </div>
+                          </td>
+                        }
                       }
                       <td>
                         <div (click)="$event.stopPropagation()">

@@ -17,7 +17,7 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, RouterModule } from "@angular/router";
-import { LucideTriangleAlert } from "@lucide/angular";
+import { LucideOctagonMinus, LucideTriangleAlert } from "@lucide/angular";
 import { Chart, ChartConfiguration, ChartData } from "chart.js";
 import { BaseChartDirective } from "ng2-charts";
 import { Subscription } from "rxjs";
@@ -26,6 +26,7 @@ import {
   GetSimilarServersServerVendorServerSimilarServersByNumGetData,
   ServerDescription,
   ServerPKs,
+  Status,
 } from "../../../../sdk/data-contracts";
 import type { RequestParams } from "../../../../sdk/http-client";
 import { Accordion, AccordionItem } from "../../components/accordion/accordion";
@@ -99,6 +100,7 @@ function createEmptyBarChartData(): ChartData<"bar"> {
   imports: [
     Button,
     Breadcrumbs,
+    LucideOctagonMinus,
     LucideTriangleAlert,
     Accordion,
     FormsModule,
@@ -143,6 +145,8 @@ export class ServerDetails implements OnInit, OnDestroy {
 
   readonly burstableInstanceWarningTitle = BURSTABLE_INSTANCE_WARNING_TITLE;
   readonly burstableInstanceWarningBody = BURSTABLE_INSTANCE_WARNING_BODY;
+
+  readonly Status = Status;
 
   serverDetails!: ExtendedServerDetails;
   lstopoSvgExists: boolean | null = null;
