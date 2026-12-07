@@ -469,19 +469,7 @@ export class ServerListing implements OnInit, OnDestroy {
 
         this.setSpecialList();
 
-        const tableColumns: string = query.columns || this.specialList?.columns;
-        if (tableColumns && parseInt(tableColumns)) {
-          const tableColumnsArray: number[] = Number(tableColumns)
-            .toString(2)
-            .split("")
-            .map(Number);
-          if (tableColumnsArray.length === this.possibleColumns.length) {
-            this.hasCustomColumns = query.columns !== undefined;
-            this.possibleColumns.forEach((column, index) => {
-              column.show = tableColumnsArray[index] === 1;
-            });
-          }
-        }
+        this.applyColumnMask(query.columns);
 
         if (this.specialList?.order_by && this.specialList?.order_dir) {
           this.orderBy = this.specialList.order_by;
@@ -1164,6 +1152,33 @@ export class ServerListing implements OnInit, OnDestroy {
       params: "merge",
       history: "replace",
     });
+  }
+
+  private applyColumnMask(queryColumns: string | undefined) {
+    const queryMask = this.parseColumnMask(queryColumns);
+    const mask = queryMask ?? this.parseColumnMask(this.specialList?.columns);
+
+    if (mask) {
+      this.hasCustomColumns = queryMask !== null;
+      this.possibleColumns.forEach((column, index) => {
+        column.show = mask[index] === 1;
+      });
+    } else if (queryColumns !== undefined || this.specialList?.columns) {
+      this.hasCustomColumns = false;
+      const defaults = buildServerListingColumns();
+      this.possibleColumns.forEach((column, index) => {
+        column.show = defaults[index].show;
+      });
+    }
+  }
+
+  private parseColumnMask(value: string | undefined): number[] | null {
+    if (!value || !parseInt(value)) {
+      return null;
+    }
+
+    const mask = Number(value).toString(2).split("").map(Number);
+    return mask.length === this.possibleColumns.length ? mask : null;
   }
 
   setColumnVisibility(columnName: string, show: boolean) {
