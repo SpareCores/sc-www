@@ -44,7 +44,6 @@ export class ServerEmbedData {
       regions,
       zones,
       description,
-      storages,
     ] = (
       await Promise.all([
         needsBenchmarks ? this.keeperAPI.getServerBenchmarkMeta() : skipped,
@@ -63,9 +62,6 @@ export class ServerEmbedData {
               .getServerDescriptions(vendor, id)
               .catch(() => skipped)
           : skipped,
-        widgetId === "compatible_storage"
-          ? this.keeperAPI.getStorages().catch(() => skipped)
-          : skipped,
       ])
     ).map((response) => response?.body);
 
@@ -74,6 +70,10 @@ export class ServerEmbedData {
     }
 
     const server = JSON.parse(JSON.stringify(serverBody)) as ServerBody;
+    const storages =
+      widgetId === "compatible_storage" && server.compatible_storage_ids?.length
+        ? (await this.keeperAPI.getStorages().catch(() => undefined))?.body
+        : [];
     const model: DetailsEmbedModel = {
       path: `/server/${server.vendor_id}/${server.server_id}`,
       linkLabel: server.display_name,

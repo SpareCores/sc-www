@@ -83,6 +83,16 @@ describe("ServerEmbedData", () => {
     expect(keeperAPI.getServerBenchmark).not.toHaveBeenCalled();
   });
 
+  it("skips the storages request without compatible storage", async () => {
+    keeperAPI.getServerV2.and.resolveTo({
+      body: { ...server, compatible_storage_ids: [] },
+    });
+
+    await service.load("aws", "m5.large", "compatible_storage");
+
+    expect(keeperAPI.getStorages).not.toHaveBeenCalled();
+  });
+
   it("returns null when the storages request fails", async () => {
     keeperAPI.getServerV2.and.resolveTo({
       body: { ...server, compatible_storage_ids: ["gp3"] },

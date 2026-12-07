@@ -814,9 +814,6 @@ export class ServerDetails implements OnInit, OnDestroy {
           })
           .finally(() => {
             if (!this.destroyRef.destroyed && loadId === this.serverLoadId) {
-              if (this.loadAbortController === loadAbortController) {
-                this.loadAbortController = null;
-              }
               this.isLoading = false;
             }
           });
