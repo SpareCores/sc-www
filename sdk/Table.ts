@@ -15,6 +15,7 @@ import {
   TableBenchmarkTableBenchmarkGetData,
   TableComplianceFrameworksTableComplianceFrameworkGetData,
   TableCountryTableCountryGetData,
+  TableCurrencyTableCurrencyGetData,
   TableDatabasePriceTableDatabasePriceGetData,
   TableDatabasePriceTableDatabasePriceGetParams,
   TableDatabaseStorageTableDatabaseStorageGetData,
@@ -281,6 +282,21 @@ export class Table<SecurityDataType = unknown> {
   tableDatabaseStorageTableDatabaseStorageGet = (params: RequestParams = {}) =>
     this.http.request<TableDatabaseStorageTableDatabaseStorageGetData, any>({
       path: `/table/database_storage`,
+      method: "GET",
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Return the Currency table without filtering options or relationships resolved.
+   *
+   * @tags Table Dumps
+   * @name TableCurrencyTableCurrencyGet
+   * @summary Table Currency
+   * @request GET:/table/currency
+   */
+  tableCurrencyTableCurrencyGet = (params: RequestParams = {}) =>
+    this.http.request<TableCurrencyTableCurrencyGetData, any>({
+      path: `/table/currency`,
       method: "GET",
       format: "json",
       ...params,

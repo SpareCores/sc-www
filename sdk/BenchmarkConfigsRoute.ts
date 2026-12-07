@@ -14,7 +14,7 @@ import { SearchBenchmarkConfigsBenchmarkConfigsGetData } from "./data-contracts"
 
 export namespace BenchmarkConfigs {
   /**
-   * No description
+   * @description Benchmark IDs and configs with active scores, with their category and subcategory. Returns all pairs of `benchmark_id` and `config` (as a JSON string) that have active benchmark scores, ordered by category, subcategory, benchmark and config. From the stress-ng benchmarks, only the `stress_ng:best*` scores are included. Use the returned values in the `benchmark_id` and `benchmark_config` parameters of `/servers` and `/databases` to filter or sort by a benchmark score.
    * @tags Query Resources
    * @name SearchBenchmarkConfigsBenchmarkConfigsGet
    * @summary Search Benchmark Configs

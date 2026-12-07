@@ -14,6 +14,7 @@ import {
   TableBenchmarkTableBenchmarkGetData,
   TableComplianceFrameworksTableComplianceFrameworkGetData,
   TableCountryTableCountryGetData,
+  TableCurrencyTableCurrencyGetData,
   TableDatabasePriceTableDatabasePriceGetData,
   TableDatabaseStorageTableDatabaseStorageGetData,
   TableDatabaseTableDatabaseGetData,
@@ -213,7 +214,12 @@ export namespace Table {
         | "storage_size"
         | "storage_type"
         | "storages"
+        | "storage_read_iops_max"
+        | "storage_write_iops_max"
+        | "storage_read_throughput_max"
+        | "storage_write_throughput_max"
         | "compatible_storage_ids"
+        | "bootable_storage_ids"
         | "network_speed_baseline"
         | "network_speed_max"
         | "network_storage_speed_baseline"
@@ -222,6 +228,7 @@ export namespace Table {
         | "outbound_traffic"
         | "ipv4"
         | "average_time_to_start"
+        | "retirement_date"
         | "status"
         | "observed_at";
     };
@@ -349,13 +356,11 @@ export namespace Table {
         | "chilecentral"
         | "cn-beijing"
         | "cn-chengdu"
-        | "cn-fuzhou"
         | "cn-guangzhou"
         | "cn-hangzhou"
         | "cn-heyuan"
         | "cn-hongkong"
         | "cn-huhehaote"
-        | "cn-nanjing"
         | "cn-qingdao"
         | "cn-shanghai"
         | "cn-shenzhen"
@@ -463,6 +468,7 @@ export namespace Table {
         | "southafricawest"
         | "southcentralus"
         | "southeastasia"
+        | "southeastasia3"
         | "southindia"
         | "spaincentral"
         | "sto"
@@ -472,6 +478,7 @@ export namespace Table {
         | "syd"
         | "SYD"
         | "SYD1"
+        | "taiwannorth"
         | "tlv"
         | "uaecentral"
         | "uaenorth"
@@ -514,13 +521,11 @@ export namespace Table {
         | "alicloud~ap-southeast-8"
         | "alicloud~cn-beijing"
         | "alicloud~cn-chengdu"
-        | "alicloud~cn-fuzhou"
         | "alicloud~cn-guangzhou"
         | "alicloud~cn-hangzhou"
         | "alicloud~cn-heyuan"
         | "alicloud~cn-hongkong"
         | "alicloud~cn-huhehaote"
-        | "alicloud~cn-nanjing"
         | "alicloud~cn-qingdao"
         | "alicloud~cn-shanghai"
         | "alicloud~cn-shenzhen"
@@ -531,6 +536,7 @@ export namespace Table {
         | "alicloud~eu-central-1"
         | "alicloud~eu-west-1"
         | "alicloud~eu-west-2"
+        | "alicloud~eu-west-3"
         | "alicloud~me-central-1"
         | "alicloud~me-east-1"
         | "alicloud~na-south-1"
@@ -616,11 +622,13 @@ export namespace Table {
         | "azure~southafricawest"
         | "azure~southcentralus"
         | "azure~southeastasia"
+        | "azure~southeastasia3"
         | "azure~southindia"
         | "azure~spaincentral"
         | "azure~swedencentral"
         | "azure~switzerlandnorth"
         | "azure~switzerlandwest"
+        | "azure~taiwannorth"
         | "azure~uaecentral"
         | "azure~uaenorth"
         | "azure~uksouth"
@@ -928,13 +936,11 @@ export namespace Table {
         | "chilecentral"
         | "cn-beijing"
         | "cn-chengdu"
-        | "cn-fuzhou"
         | "cn-guangzhou"
         | "cn-hangzhou"
         | "cn-heyuan"
         | "cn-hongkong"
         | "cn-huhehaote"
-        | "cn-nanjing"
         | "cn-qingdao"
         | "cn-shanghai"
         | "cn-shenzhen"
@@ -1042,6 +1048,7 @@ export namespace Table {
         | "southafricawest"
         | "southcentralus"
         | "southeastasia"
+        | "southeastasia3"
         | "southindia"
         | "spaincentral"
         | "sto"
@@ -1051,6 +1058,7 @@ export namespace Table {
         | "syd"
         | "SYD"
         | "SYD1"
+        | "taiwannorth"
         | "tlv"
         | "uaecentral"
         | "uaenorth"
@@ -1093,13 +1101,11 @@ export namespace Table {
         | "alicloud~ap-southeast-8"
         | "alicloud~cn-beijing"
         | "alicloud~cn-chengdu"
-        | "alicloud~cn-fuzhou"
         | "alicloud~cn-guangzhou"
         | "alicloud~cn-hangzhou"
         | "alicloud~cn-heyuan"
         | "alicloud~cn-hongkong"
         | "alicloud~cn-huhehaote"
-        | "alicloud~cn-nanjing"
         | "alicloud~cn-qingdao"
         | "alicloud~cn-shanghai"
         | "alicloud~cn-shenzhen"
@@ -1110,6 +1116,7 @@ export namespace Table {
         | "alicloud~eu-central-1"
         | "alicloud~eu-west-1"
         | "alicloud~eu-west-2"
+        | "alicloud~eu-west-3"
         | "alicloud~me-central-1"
         | "alicloud~me-east-1"
         | "alicloud~na-south-1"
@@ -1195,11 +1202,13 @@ export namespace Table {
         | "azure~southafricawest"
         | "azure~southcentralus"
         | "azure~southeastasia"
+        | "azure~southeastasia3"
         | "azure~southindia"
         | "azure~spaincentral"
         | "azure~swedencentral"
         | "azure~switzerlandnorth"
         | "azure~switzerlandwest"
+        | "azure~taiwannorth"
         | "azure~uaecentral"
         | "azure~uaenorth"
         | "azure~uksouth"
@@ -1371,6 +1380,21 @@ export namespace Table {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = TableDatabaseStorageTableDatabaseStorageGetData;
+  }
+
+  /**
+   * @description Return the Currency table without filtering options or relationships resolved.
+   * @tags Table Dumps
+   * @name TableCurrencyTableCurrencyGet
+   * @summary Table Currency
+   * @request GET:/table/currency
+   */
+  export namespace TableCurrencyTableCurrencyGet {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = TableCurrencyTableCurrencyGetData;
   }
 
   /**
