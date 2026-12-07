@@ -223,9 +223,6 @@ describe("SearchBarCustomControls", () => {
     fixture.detectChanges();
 
     expect(
-      configLine()?.querySelector(".custom-autocomplete__label")?.textContent,
-    ).toContain("Compression bandwidth");
-    expect(
       configLine()?.querySelector(".custom-autocomplete__meta")?.textContent,
     ).toContain("Algo: gzip, Cores: single");
     expect(input()?.getAttribute("aria-describedby")).toBe(

@@ -2634,6 +2634,11 @@ describe("Advisor", () => {
     component.baselineServerInput.set("aws");
 
     expect(component.filterModalApplyDisabledReason()).toBe(required);
+
+    component.baselineServerInput.set("");
+    component.benchmarkConfigInput.set("gzip");
+
+    expect(component.filterModalApplyDisabledReason()).toBe(required);
   }));
 
   it("keeps the filter modal's Apply disabled on a fresh page", () => {

@@ -1025,13 +1025,14 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     advisor: this.advisorControlChangeCount(),
   }));
 
-  private readonly isClearedInFilterModal = signal(false);
+  private readonly areRequiredControlsCleared = signal(false);
 
   readonly filterModalApplyDisabledReason = computed(() => {
     const isFullyCleared =
-      this.isClearedInFilterModal() &&
+      this.areRequiredControlsCleared() &&
       this.requiredControlChangeCount() === 0 &&
-      !this.baselineServerInput().trim();
+      !this.baselineServerInput().trim() &&
+      !this.benchmarkConfigInput().trim();
 
     return this.missingRequiredInputs().length === 0 || isFullyCleared
       ? null
@@ -2243,7 +2244,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       const value = state();
       return () => state.set(value);
     });
-    this.isClearedInFilterModal.set(false);
+    this.areRequiredControlsCleared.set(false);
     this.isFilterModalOpen.set(true);
 
     this.filterModalRef = this.modalDialog.open(this.filterModalTemplate());
@@ -2412,7 +2413,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     this.optimizationGoal.set(ADVISOR_DEFAULT_OPTIMIZATION_GOAL);
     this.averageCpuUtilization.set(null);
     this.baselineServerPrices.set([]);
-    this.isClearedInFilterModal.set(true);
+    this.areRequiredControlsCleared.set(true);
     this.clearFilterControls();
   }
 
