@@ -4,6 +4,7 @@ export type ServerCardDefinition = {
   cardId: string;
   cardTitle: string;
   fixedRows: boolean;
+  fullWidth?: boolean;
 };
 
 export type ServerBody = Record<string, unknown> & {
@@ -13,6 +14,8 @@ export type ServerBody = Record<string, unknown> & {
   display_name: string;
   status?: Status;
   min_price?: number;
+  compatible_storage_ids?: string[] | null;
+  bootable_storage_ids?: string[] | null;
 };
 
 export type BenchmarkScoreBody = { benchmark_id: string; score?: number };

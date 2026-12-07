@@ -5,24 +5,31 @@ import {
   Region,
   ServerPrice,
   Status,
+  Storage,
   Zone,
 } from "../../../sdk/data-contracts";
-import { formatBooleanIconHtml } from "../components/charts/shared/server-compare-table.utils";
+import {
+  formatBooleanIconHtml,
+  formatNumberWithCommas,
+} from "../components/charts/shared/server-compare-table.utils";
 import {
   DetailsCardRow,
   DetailsCardSection,
 } from "../components/details-card/details-card.types";
 import { dedupeIdentityRows } from "../components/details-card/details-card.utils";
-import { reduceUnitName } from "../pipes/pipe-utils";
+import { formatStorageSize, reduceUnitName } from "../pipes/pipe-utils";
 import type { ExtendedServerPrice } from "../pages/server-details/server-details.types";
 import { HIDDEN_SERVER_PROPERTY_IDS } from "../pages/server-details/server-details.constants";
 import {
   AvailabilityPrice,
   AvailabilityRegion,
+  CompatibleStorageServer,
   ServerPropertyColumn,
   ServerSpecSections,
 } from "./server-spec-cards.types";
 import {
+  COMPATIBLE_STORAGE_CENTERED_COLUMNS,
+  COMPATIBLE_STORAGE_COLUMNS,
   PROPERTY_CATEGORY_DEFINITIONS,
   RESOURCE_CATEGORIES,
   SERVER_IDENTITY_ROW_IDS,
@@ -221,7 +228,12 @@ export class ServerSpecCards {
       }
     }
 
-    if (prop === undefined || prop === null || typeof prop === "boolean") {
+    if (
+      prop === undefined ||
+      prop === null ||
+      typeof prop === "boolean" ||
+      (Array.isArray(prop) && !prop.length)
+    ) {
       return undefined;
     }
 
@@ -299,6 +311,105 @@ export class ServerSpecCards {
 
     const i = Math.floor(Math.log(bytes) / Math.log(1024));
     return (bytes / Math.pow(1024, i)).toFixed(0) + " " + sizes[i + idx];
+  }
+
+  buildStorageLookup(
+    storages: Storage[],
+    vendorId: string,
+  ): Map<string, Storage> {
+    return new Map(
+      storages
+        .filter((storage) => storage.vendor_id === vendorId)
+        .map((storage) => [storage.storage_id, storage]),
+    );
+  }
+
+  buildCompatibleStorageSections(
+    server: CompatibleStorageServer,
+    storages: Map<string, Storage>,
+  ): DetailsCardSection[] {
+    const storageIds = server.compatible_storage_ids ?? [];
+    if (!storageIds.length) {
+      return [];
+    }
+
+    const bootableIds = server.bootable_storage_ids;
+    const rows = storageIds.map((storageId) => {
+      const storage = storages.get(storageId);
+      const bootable = bootableIds ? bootableIds.includes(storageId) : null;
+      return {
+        bootable,
+        row: {
+          id: storageId,
+          name: storage?.name ?? storageId,
+          detail: storage ? storageId : undefined,
+          tooltips: storage?.description
+            ? [{ key: storageId, content: storage.description }]
+            : [],
+          values: [
+            storage?.storage_type ? storage.storage_type.toUpperCase() : "-",
+            this.formatStorageSizeRange(storage),
+            this.formatOptionalNumber(storage?.max_iops),
+            this.formatOptionalNumber(storage?.max_throughput, " MB/s"),
+            bootable === null ? "-" : formatBooleanIconHtml(bootable),
+            this.formatStorageStatus(storage?.status),
+          ],
+        },
+      };
+    });
+
+    rows.sort(
+      (a, b) =>
+        Number(!!b.bootable) - Number(!!a.bootable) ||
+        a.row.name.localeCompare(b.row.name),
+    );
+
+    return [
+      {
+        name: "Compatible Block Storage",
+        columns: COMPATIBLE_STORAGE_COLUMNS,
+        centeredColumns: COMPATIBLE_STORAGE_CENTERED_COLUMNS,
+        noWrap: true,
+        rows: rows.map(({ row }) => row),
+      },
+    ];
+  }
+
+  private formatStorageStatus(status: Status | undefined): string {
+    if (!status) {
+      return "-";
+    }
+
+    return status === Status.Active ? "circle-check-big" : "circle-x";
+  }
+
+  private formatStorageSizeRange(storage: Storage | undefined): string {
+    const min = storage?.min_size;
+    const max = storage?.max_size;
+    const hasMin = min !== null && min !== undefined;
+    const hasMax = max !== null && max !== undefined;
+
+    if (hasMin && hasMax) {
+      return `${formatStorageSize(min)} — ${formatStorageSize(max)}`;
+    }
+    if (hasMin) {
+      return `≥ ${formatStorageSize(min)}`;
+    }
+    if (hasMax) {
+      return `≤ ${formatStorageSize(max)}`;
+    }
+    return "-";
+  }
+
+  private formatOptionalNumber(
+    value: number | null | undefined,
+    suffix = "",
+  ): string {
+    if (value === null || value === undefined) {
+      return "-";
+    }
+
+    return `${formatNumberWithCommas(value)}${suffix}`;
   }
 
   buildSections(

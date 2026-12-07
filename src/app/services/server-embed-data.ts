@@ -3,6 +3,7 @@ import {
   Benchmark,
   IdNameAndDescriptionAndCategory,
   ServerDescription,
+  Storage,
 } from "../../../sdk/data-contracts";
 import { DetailsCardSection } from "../components/details-card/details-card.types";
 import { DetailsEmbedCard, DetailsEmbedModel } from "./details-embed.types";
@@ -69,6 +70,10 @@ export class ServerEmbedData {
     }
 
     const server = JSON.parse(JSON.stringify(serverBody)) as ServerBody;
+    const storages =
+      widgetId === "compatible_storage" && server.compatible_storage_ids?.length
+        ? (await this.keeperAPI.getStorages().catch(() => undefined))?.body
+        : [];
     const model: DetailsEmbedModel = {
       path: `/server/${server.vendor_id}/${server.server_id}`,
       linkLabel: server.display_name,
@@ -78,21 +83,37 @@ export class ServerEmbedData {
       ? SERVER_CARD_WIDGETS[widgetId]
       : undefined;
     if (card) {
-      model.card = this.buildCard(
-        card,
-        widgetId === "availability"
-          ? this.serverSpecCards.buildAvailabilitySections(
-              this.serverSpecCards.buildAvailabilityRegions(
-                this.serverSpecCards.preparePrices(
-                  prices || [],
-                  server.status,
-                  regions || [],
-                  zones || [],
-                ),
-              ),
-            )
-          : this.cardSections(widgetId, server, serverMeta?.fields || []),
-      );
+      let sections: DetailsCardSection[];
+      if (widgetId === "availability") {
+        sections = this.serverSpecCards.buildAvailabilitySections(
+          this.serverSpecCards.buildAvailabilityRegions(
+            this.serverSpecCards.preparePrices(
+              prices || [],
+              server.status,
+              regions || [],
+              zones || [],
+            ),
+          ),
+        );
+      } else if (widgetId === "compatible_storage") {
+        if (!storages) {
+          return null;
+        }
+        sections = this.serverSpecCards.buildCompatibleStorageSections(
+          server,
+          this.serverSpecCards.buildStorageLookup(
+            storages as Storage[],
+            server.vendor_id,
+          ),
+        );
+      } else {
+        sections = this.cardSections(
+          widgetId,
+          server,
+          serverMeta?.fields || [],
+        );
+      }
+      model.card = this.buildCard(card, sections);
       return model;
     }
 
