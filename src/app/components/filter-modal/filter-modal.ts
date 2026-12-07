@@ -68,10 +68,13 @@ export class FilterModal implements OnInit {
   topSearchPlaceholder = input("Search vendor or API reference");
   clearIcon = input("funnel-x");
   applyIcon = input("check");
+  showClearFilters = input(false);
+  clearableControlCount = input(0);
 
   searchChanged = output<SearchBarQuery>();
   customControlChanged = output<SearchBarCustomControlChange>();
   clearAll = output<void>();
+  clearFiltersOnly = output<void>();
 
   readonly draftParameters = computed(() =>
     this.searchParameters().map((parameter) => ({ ...parameter })),
@@ -80,6 +83,17 @@ export class FilterModal implements OnInit {
   readonly draftFilterCount = computed(
     () => this.searchBar()?.activeFilterCount() ?? 0,
   );
+
+  readonly clearFiltersDisabled = computed(() => {
+    const extraCount = Object.values(this.extraCategoryCounts()).reduce(
+      (sum, count) => sum + count,
+      0,
+    );
+
+    return (
+      this.draftFilterCount() - extraCount + this.clearableControlCount() === 0
+    );
+  });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.unappliedChangesRef?.close());
@@ -115,6 +129,11 @@ export class FilterModal implements OnInit {
   clear() {
     this.searchBar()?.resetAll();
     this.clearAll.emit();
+  }
+
+  clearKeepingRequired() {
+    this.searchBar()?.resetAll();
+    this.clearFiltersOnly.emit();
   }
 
   requestClose() {

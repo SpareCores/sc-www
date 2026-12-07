@@ -166,6 +166,52 @@ describe("FilterModal", () => {
     expect(close).toHaveBeenCalled();
   });
 
+  it("shows Clear filters only when the page opts in", () => {
+    expect(button("filter modal clear filters")).toBeNull();
+
+    fixture.componentRef.setInput("showClearFilters", true);
+    fixture.detectChanges();
+
+    expect(button("filter modal clear filters")).not.toBeNull();
+  });
+
+  it("keeps Clear filters as a draft until Apply and emits only clearFiltersOnly", () => {
+    fixture.componentRef.setInput("showClearFilters", true);
+    fixture.detectChanges();
+    const searchChanged = spyOn(component.searchChanged, "emit");
+    const clearAll = spyOn(component.clearAll, "emit");
+    const clearFiltersOnly = spyOn(component.clearFiltersOnly, "emit");
+
+    expect(button("filter modal clear filters").disabled).toBeFalse();
+
+    button("filter modal clear filters").click();
+    fixture.detectChanges();
+
+    expect(clearFiltersOnly).toHaveBeenCalled();
+    expect(clearAll).not.toHaveBeenCalled();
+    expect(searchChanged).not.toHaveBeenCalled();
+    expect(button("filter modal clear filters").disabled).toBeTrue();
+
+    button("filter modal apply").click();
+
+    expect(searchChanged).toHaveBeenCalledWith({});
+  });
+
+  it("disables Clear filters when only required page controls changed", () => {
+    fixture.componentRef.setInput("showClearFilters", true);
+    fixture.componentRef.setInput("query", {});
+    fixture.componentRef.setInput("extraCategoryCounts", { memory: 2 });
+    fixture.detectChanges();
+
+    expect(button("filter modal clear filters").disabled).toBeTrue();
+    expect(button("filter modal clear").disabled).toBeFalse();
+
+    fixture.componentRef.setInput("clearableControlCount", 1);
+    fixture.detectChanges();
+
+    expect(button("filter modal clear filters").disabled).toBeFalse();
+  });
+
   it("edits copies of the page's parameters", () => {
     searchBar().resetAll();
 

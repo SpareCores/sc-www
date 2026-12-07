@@ -978,13 +978,19 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     };
   });
 
-  readonly advisorControlChangeCount = computed(
+  private readonly requiredControlChangeCount = computed(
     () =>
       [
         this.selectedBaselineServer() !== null,
         this.selectedBenchmarkConfig() !== null,
         this.optimizationGoal() !== ADVISOR_DEFAULT_OPTIMIZATION_GOAL,
         this.averageCpuUtilization() !== null,
+      ].filter(Boolean).length,
+  );
+
+  readonly optionalControlChangeCount = computed(
+    () =>
+      [
         this.minimumMemoryGiB() !== ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB,
         this.peakGpuMemoryGiB() !== ADVISOR_DEFAULT_PEAK_GPU_MEMORY_GIB,
         this.limitToSameArchitecture(),
@@ -994,25 +1000,43 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       ].filter(Boolean).length,
   );
 
+  readonly advisorControlChangeCount = computed(
+    () => this.requiredControlChangeCount() + this.optionalControlChangeCount(),
+  );
+
+  private readonly queryFilterCount = computed(() =>
+    countActiveFilters(
+      this.query(),
+      this.searchParameters,
+      this.advisorFilterCategories,
+      this.advisorParameterPlacements,
+    ),
+  );
+
   readonly activeFilterCount = computed(
-    () =>
-      countActiveFilters(
-        this.query(),
-        this.searchParameters,
-        this.advisorFilterCategories,
-        this.advisorParameterPlacements,
-      ) + this.advisorControlChangeCount(),
+    () => this.queryFilterCount() + this.advisorControlChangeCount(),
+  );
+
+  readonly canClearFilters = computed(
+    () => this.queryFilterCount() + this.optionalControlChangeCount() > 0,
   );
 
   readonly advisorFilterCategoryCounts = computed(() => ({
     advisor: this.advisorControlChangeCount(),
   }));
 
-  readonly filterModalApplyDisabledReason = computed(() =>
-    this.missingRequiredInputs().length === 0
+  private readonly isClearedInFilterModal = signal(false);
+
+  readonly filterModalApplyDisabledReason = computed(() => {
+    const isFullyCleared =
+      this.isClearedInFilterModal() &&
+      this.requiredControlChangeCount() === 0 &&
+      !this.baselineServerInput().trim();
+
+    return this.missingRequiredInputs().length === 0 || isFullyCleared
       ? null
-      : "Fill in the required fields first.",
-  );
+      : "Fill in the required fields first.";
+  });
 
   readonly recommendationQuery = computed<SearchServersServersGetParams | null>(
     () => {
@@ -1294,6 +1318,20 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     return controls;
   });
+
+  readonly sidebarQuery = this.freezeWhileFilterModalOpen(() => this.query());
+  readonly sidebarExtraParameters = this.freezeWhileFilterModalOpen(() =>
+    this.advisorSearchBarExtraParameters(),
+  );
+  readonly sidebarCustomControls = this.freezeWhileFilterModalOpen(() =>
+    this.customControls(),
+  );
+  readonly sidebarActiveFilterCount = this.freezeWhileFilterModalOpen(() =>
+    this.activeFilterCount(),
+  );
+  readonly sidebarCanClearFilters = this.freezeWhileFilterModalOpen(() =>
+    this.canClearFilters(),
+  );
 
   constructor() {
     this.compareSubscription.add(
@@ -2205,6 +2243,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       const value = state();
       return () => state.set(value);
     });
+    this.isClearedInFilterModal.set(false);
     this.isFilterModalOpen.set(true);
 
     this.filterModalRef = this.modalDialog.open(this.filterModalTemplate());
@@ -2350,11 +2389,18 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     this.page.set(1);
   }
 
+  clearAll(): void {
+    this.query.set({});
+    this.clearAllControls();
+  }
+
   clearFilters(): void {
     this.query.set({});
+    this.clearFilterControls();
+  }
+
+  clearAllControls(): void {
     this.selectedBaselineServer.set(null);
-    this.limitToSameArchitecture.set(false);
-    this.limitToSameCpuAllocation.set(false);
     this.baselineServerInput.set("");
     this.pendingBaselineVendorId.set(null);
     this.pendingBaselineApiReference.set(null);
@@ -2365,6 +2411,14 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     this.toastService.removeToast(BAD_ADVISOR_BASELINE_URL_TOAST_ID);
     this.optimizationGoal.set(ADVISOR_DEFAULT_OPTIMIZATION_GOAL);
     this.averageCpuUtilization.set(null);
+    this.baselineServerPrices.set([]);
+    this.isClearedInFilterModal.set(true);
+    this.clearFilterControls();
+  }
+
+  clearFilterControls(): void {
+    this.limitToSameArchitecture.set(false);
+    this.limitToSameCpuAllocation.set(false);
     this.minimumMemoryGiB.set(ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB);
     this.peakGpuMemoryGiB.set(ADVISOR_DEFAULT_PEAK_GPU_MEMORY_GIB);
     this.selectedCurrency.set(this.defaultCurrency);
@@ -2373,7 +2427,6 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     this.isPriceAllocationEnabled.set(false);
     this.isBaselineRegionEnabled.set(false);
     this.selectedBaselineVendorRegion.set(null);
-    this.baselineServerPrices.set([]);
     this.possibleColumns.set(
       buildAdvisorColumns(ADVISOR_WORKLOAD_SCORE_TOOLTIP),
     );

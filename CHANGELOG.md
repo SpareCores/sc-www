@@ -21,6 +21,10 @@ Improvements:
   documentation icon opens the docs site, the About Navigator components table
   links each component's docs, and the landing page, About Navigator page and articles
   link the data, API, SQLite, benchmark and container image docs (#353)
+- Separate "Clear filters" and "Clear all" buttons in the Advisor's sidebar and filter
+  modal: "Clear filters" keeps the baseline server, baseline workload, optimization goal
+  and average utilization, while "Clear all" resets them too and can be applied from the
+  modal
 
 Fixes:
 

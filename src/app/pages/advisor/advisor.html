@@ -100,11 +100,14 @@
         [extraCategoryCounts]="advisorFilterCategoryCounts()"
         [applyDisabledReason]="filterModalApplyDisabledReason()"
         [showTopSection]="false"
+        [showClearFilters]="true"
+        [clearableControlCount]="optionalControlChangeCount()"
         clearIcon="bot-x"
         applyIcon="bot-check"
         (searchChanged)="onSearchChanged($event)"
         (customControlChanged)="onCustomControlChanged($event)"
-        (clearAll)="clearFilters()"
+        (clearAll)="clearAllControls()"
+        (clearFiltersOnly)="clearFilterControls()"
       ></sc-filter-modal>
     </ng-template>
 
@@ -138,11 +141,11 @@
         <div class="advisor-filter-bar-filters overflow-hidden bg-secondary">
           <sc-search-bar
             class="search-bar--borderless"
-            [query]="query()"
-            [extraParameters]="advisorSearchBarExtraParameters()"
+            [query]="sidebarQuery()"
+            [extraParameters]="sidebarExtraParameters()"
             [filterCategories]="advisorFilterCategories"
             [searchParameters]="searchParameters"
-            [customControls]="customControls()"
+            [customControls]="sidebarCustomControls()"
             [parameterPlacements]="advisorParameterPlacements"
             [showTopSection]="false"
             (searchChanged)="onSearchChanged($event)"
@@ -160,9 +163,21 @@
                 variant="outline"
                 color="danger"
                 class="w-full"
-                data-ph-capture-attribute-sc-event="advisor filters clear"
-                [disabled]="activeFilterCount() === 0"
+                data-ph-capture-attribute-sc-event="advisor filters clear keep required"
+                [disabled]="!sidebarCanClearFilters()"
                 (buttonClick)="clearFilters()"
+              ></sc-button>
+              <sc-button
+                label="Clear all"
+                icon="bot-x"
+                iconPosition="start"
+                size="small"
+                variant="outline"
+                color="danger"
+                class="w-full"
+                data-ph-capture-attribute-sc-event="advisor filters clear"
+                [disabled]="sidebarActiveFilterCount() === 0"
+                (buttonClick)="clearAll()"
               ></sc-button>
             </div>
           }
@@ -1458,12 +1473,12 @@
 @let filterButtonLabel =
   missingRequiredInputs().length ? "Get started" : "Fine-tune";
 <sc-listing-floating-actions
-  [filterCount]="activeFilterCount()"
+  [filterCount]="sidebarActiveFilterCount()"
   [sidebarCollapsed]="isCollapsed()"
   [label]="filterButtonLabel"
   [ariaLabel]="filterButtonLabel"
   icon="bot"
   clearIcon="bot-x"
   (openFilters)="openFilterModal()"
-  (clearFilters)="clearFilters()"
+  (clearFilters)="clearAll()"
 ></sc-listing-floating-actions>

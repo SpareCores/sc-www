@@ -48,6 +48,18 @@
         (buttonClick)="openSearchPrompt()"
       ></sc-button>
     }
+    @if (showClearFilters()) {
+      <sc-button
+        label="Clear filters"
+        icon="funnel-x"
+        iconPosition="start"
+        variant="outline"
+        color="danger"
+        data-ph-capture-attribute-sc-event="filter modal clear filters"
+        [disabled]="clearFiltersDisabled()"
+        (buttonClick)="clearKeepingRequired()"
+      ></sc-button>
+    }
     <sc-button
       label="Clear all"
       [icon]="clearIcon()"
