@@ -1,11 +1,17 @@
 import { Component } from "@angular/core";
 import { ThemeText } from "../../components/theme-text/theme-text";
-import { LucideDynamicIcon, LucideMail } from "@lucide/angular";
+import { LucideBookText, LucideDynamicIcon, LucideMail } from "@lucide/angular";
 import { RouterLink } from "@angular/router";
 
 @Component({
   selector: "sc-footer",
-  imports: [ThemeText, LucideDynamicIcon, LucideMail, RouterLink],
+  imports: [
+    ThemeText,
+    LucideBookText,
+    LucideDynamicIcon,
+    LucideMail,
+    RouterLink,
+  ],
   templateUrl: "./footer.html",
   styleUrl: "./footer.css",
 })

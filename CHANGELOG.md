@@ -1,3 +1,23 @@
+## December 2026
+
+Improvements:
+
+- The Availability card of the Server details page shows the range of zone prices in
+  each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
+  significant digits
+- The [From Cron to Multi-Cloud Kubernetes Cluster](https://sparecores.com/article/inspector-journey)
+  article shows spot savings after two weeks and replaces the 2026 conferences article
+  among the featured articles on the landing page (#356)
+- Links to the [Spare Cores documentation](https://docs.sparecores.com): the footer's
+  documentation icon opens the docs site, the About Navigator components table
+  links each component's docs, and the landing page, About Navigator page and articles
+  link the data, API, SQLite, benchmark and container image docs (#353)
+
+Fixes:
+
+- The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
+  instead of a missing section of the landing page (#353)
+
 ## November 2026
 
 New features:
