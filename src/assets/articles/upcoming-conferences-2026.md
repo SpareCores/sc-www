@@ -8,7 +8,7 @@ teaser: "Meet the Spare Cores team at the upcoming conferences in Hungary, the U
 image: /assets/images/blog/thumbnails/conferences-2026.webp
 image_alt: Logos from the 2026 conferences where Spare Cores will present and exhibit.
 author: Gergely Daroczi
-tags: [conference, talk, slides, featured]
+tags: [conference, talk, slides]
 ---
 
 Conference season 2026 is very much here, and we have a full calendar of events coming up. Earlier this year, we presented a talk on cloud cost efficiency metrics at a local DataScience meetup, then we spent three days at a [hackathon with OVHcloud and Crayon/SoftwareOne](/article/ovh-softwareone-hackathon-2026) in Paris, and next we are presenting and sponsoring at five conferences over the next few months, spread across Budapest (Hungary), London (United Kingdom), Warsaw (Poland), Houston (Texas, USA), and Falkenstein (Germany). Hope to see you there!
