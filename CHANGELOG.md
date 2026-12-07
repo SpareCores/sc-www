@@ -2,15 +2,22 @@
 
 New features:
 
-- Retirement date and advisor link columns in the Servers listing: show the announced
+- Retirement date column and a Links column in the Servers listing: show the announced
   retirement date of servers planned for retirement, sort by it, and open the Advisor
-  with a server preselected as the baseline to find its replacement (#355)
+  (for servers with benchmark data), the similar servers or the details page of a server
+  from the Links column, which replaces the unnamed arrow column (#355)
+- Retiring Servers page (`/servers/retiring`) listing servers planned for retirement or
+  already retired, sorted by retirement date, reachable from the new "Retiring" and "GPU"
+  entries below "Servers" in the header menu (#355)
 - Retirement banner on the Server details page for retired and planned-for-retirement
   servers, with the retirement date and a link to find a replacement: the Advisor, or the
   Similar Servers section for servers without benchmark data (#355)
 
 Improvements:
 
+- Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
+  top-level entries named "Server Compare" and "Database Compare" (#355)
+- Even spacing above the "Status" filter in the Servers listing sidebar (#355)
 - The Availability card of the Server details page shows the range of zone prices in
   each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
   significant digits
