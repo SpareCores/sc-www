@@ -1,6 +1,7 @@
 <div
   class="sc-chart-block sc-chart-block--half"
   [class.sc-chart-block--half-from-xl]="halfFromXl()"
+  [class.sc-chart-block--full]="fullWidth()"
   [class.sc-chart-block--open]="isOpen()"
   [class.sc-chart-block--scrollable]="!expandable()"
   [class.details_card_fit]="expandable()"
@@ -27,12 +28,20 @@
           class="sc-kv-table w-full"
           [class.sc-kv-table--fixed-rows]="fixedRows()"
           [class.details_card_columns]="!!section.columns"
+          [class.whitespace-nowrap]="!!section.noWrap"
         >
           @if (section.columns) {
             <thead>
               <tr>
                 @for (column of section.columns; track $index) {
-                  <th class="details_card_header">{{ column }}</th>
+                  <th
+                    class="details_card_header"
+                    [class.details_card_centered]="
+                      section.centeredColumns?.includes($index)
+                    "
+                  >
+                    {{ column }}
+                  </th>
                 }
               </tr>
             </thead>
@@ -77,16 +86,24 @@
                     }
                   </div>
                 </td>
-                @for (value of row.values; track $index; let first = $first) {
-                  <td>
-                    @if (value === "check" || value === "x") {
+                @for (
+                  value of row.values;
+                  track $index;
+                  let first = $first;
+                  let valueIndex = $index
+                ) {
+                  @let centered =
+                    !!section.centeredColumns?.includes(valueIndex + 1);
+                  <td [class.details_card_centered]="centered">
+                    @if (icons.get(value); as icon) {
                       <div
-                        class="property_value"
-                        [class.text-emerald-400]="value === 'check'"
-                        [class.text-white]="value === 'x'"
+                        class="property_value flex"
+                        [class]="icon.className"
+                        [class.justify-center]="centered"
                       >
                         <svg
                           [lucideIcon]="value"
+                          [title]="icon.label"
                           class="h-4 w-4 shrink-0"
                         ></svg>
                       </div>

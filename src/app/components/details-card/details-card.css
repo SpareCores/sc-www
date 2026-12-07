@@ -15,7 +15,7 @@
 }
 
 @media (width >= theme(--breakpoint-md)) {
-  .details_card_fit:not(.sc-chart-block--half-from-xl) {
+  .details_card_fit:not(.sc-chart-block--half-from-xl, .sc-chart-block--full) {
     height: revert-layer;
     min-height: revert-layer;
     max-height: revert-layer;
@@ -23,7 +23,7 @@
 }
 
 @media (width >= theme(--breakpoint-xl)) {
-  .details_card_fit {
+  .details_card_fit:not(.sc-chart-block--full) {
     height: revert-layer;
     min-height: revert-layer;
     max-height: revert-layer;
@@ -73,6 +73,11 @@
 .details_card_columns thead th:not(:first-child),
 .details_card_columns tbody td:not(:first-child) {
   @apply pl-2 text-right md:pl-5 md:text-left;
+}
+
+.details_card_columns thead th.details_card_centered,
+.details_card_columns tbody td.details_card_centered {
+  @apply text-center;
 }
 
 .sc-kv-table--fixed-rows {

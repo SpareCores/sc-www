@@ -1,7 +1,16 @@
 ## December 2026
 
+New features:
+
+- Compatible Block Storage card on the Server details page: lists the block storage
+  options that can be attached to the server with their type, size range, max IOPS and
+  throughput, and whether they can be used as the boot disk; the card can also be
+  embedded
+
 Improvements:
 
+- The System Resources and Accelerators card no longer lists the raw Compatible Storage
+  IDs and Bootable Storage IDs; the Compatible Block Storage card replaces them
 - The Availability card of the Server details page shows the range of zone prices in
   each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
   significant digits

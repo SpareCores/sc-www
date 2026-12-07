@@ -17,7 +17,7 @@ import {
 
 export namespace DatabaseStoragePrices {
   /**
-   * No description
+   * @description Prices of managed database storage types per region, with storage, vendor and region details. Prices are per GB per month. Key filters: `storage_min` (minimum size), `green_energy`, `vendor`, `regions`, `vendor_regions`, `countries` and `compliance_framework`. Prices are converted to the requested `currency` (USD by default). Results are ordered by `price` ascending by default, and 10 results are returned by default (see `limit` and `page`).
    * @tags Query Resources
    * @name SearchDatabaseStoragePricesDatabaseStoragePricesGet
    * @summary Search Database Storage Prices
@@ -149,13 +149,11 @@ export namespace DatabaseStoragePrices {
         | "chilecentral"
         | "cn-beijing"
         | "cn-chengdu"
-        | "cn-fuzhou"
         | "cn-guangzhou"
         | "cn-hangzhou"
         | "cn-heyuan"
         | "cn-hongkong"
         | "cn-huhehaote"
-        | "cn-nanjing"
         | "cn-qingdao"
         | "cn-shanghai"
         | "cn-shenzhen"
@@ -263,6 +261,7 @@ export namespace DatabaseStoragePrices {
         | "southafricawest"
         | "southcentralus"
         | "southeastasia"
+        | "southeastasia3"
         | "southindia"
         | "spaincentral"
         | "sto"
@@ -272,6 +271,7 @@ export namespace DatabaseStoragePrices {
         | "syd"
         | "SYD"
         | "SYD1"
+        | "taiwannorth"
         | "tlv"
         | "uaecentral"
         | "uaenorth"
@@ -314,13 +314,11 @@ export namespace DatabaseStoragePrices {
         | "alicloud~ap-southeast-8"
         | "alicloud~cn-beijing"
         | "alicloud~cn-chengdu"
-        | "alicloud~cn-fuzhou"
         | "alicloud~cn-guangzhou"
         | "alicloud~cn-hangzhou"
         | "alicloud~cn-heyuan"
         | "alicloud~cn-hongkong"
         | "alicloud~cn-huhehaote"
-        | "alicloud~cn-nanjing"
         | "alicloud~cn-qingdao"
         | "alicloud~cn-shanghai"
         | "alicloud~cn-shenzhen"
@@ -331,6 +329,7 @@ export namespace DatabaseStoragePrices {
         | "alicloud~eu-central-1"
         | "alicloud~eu-west-1"
         | "alicloud~eu-west-2"
+        | "alicloud~eu-west-3"
         | "alicloud~me-central-1"
         | "alicloud~me-east-1"
         | "alicloud~na-south-1"
@@ -416,11 +415,13 @@ export namespace DatabaseStoragePrices {
         | "azure~southafricawest"
         | "azure~southcentralus"
         | "azure~southeastasia"
+        | "azure~southeastasia3"
         | "azure~southindia"
         | "azure~spaincentral"
         | "azure~swedencentral"
         | "azure~switzerlandnorth"
         | "azure~switzerlandwest"
+        | "azure~taiwannorth"
         | "azure~uaecentral"
         | "azure~uaenorth"
         | "azure~uksouth"

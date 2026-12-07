@@ -17,6 +17,12 @@ export const SERVER_CARD_WIDGETS: Record<string, ServerCardDefinition> = {
     cardTitle: "System Resources and Accelerators",
     fixedRows: true,
   },
+  compatible_storage: {
+    cardId: "compatible_storage",
+    cardTitle: "Compatible Block Storage",
+    fixedRows: false,
+    fullWidth: true,
+  },
 };
 
 export const PROPERTY_CARD_WIDGET_IDS = [

@@ -143,6 +143,19 @@
           [isOpen]="expandedCards.system_resources"
           (toggleRequested)="toggleCard('system_resources', false)"
         ></sc-details-card>
+        @if (compatibleStorageSections.length) {
+          <sc-details-card
+            cardTitle="Compatible Block Storage"
+            cardId="compatible_storage"
+            anchorId="compatible_storage"
+            [sections]="compatibleStorageSections"
+            [fullWidth]="true"
+            [fixedRows]="false"
+            captureEventPrefix="server details"
+            [isOpen]="expandedCards.compatible_storage"
+            (toggleRequested)="toggleCard('compatible_storage', false)"
+          ></sc-details-card>
+        }
         @if (lstopoSvgExists !== false) {
           <div
             class="sc-chart-block sc-chart-block--half sc-chart-block--half-from-xl"
