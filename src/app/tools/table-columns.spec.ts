@@ -186,7 +186,6 @@ const EXPECTED_SERVER_LISTING_COLUMNS: TableColumn[] = [
     key: "retirement_date",
     orderField: "retirement_date",
   },
-  { name: "ADVISOR LINK", show: false, type: "advisor_link" },
 ];
 
 const EXPECTED_SERVER_PRICES_COLUMNS: TableColumn[] = [

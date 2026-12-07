@@ -202,7 +202,7 @@
                         </div>
                       </th>
                     }
-                    <th></th>
+                    <th class="text-center pr-0">LINKS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -625,46 +625,69 @@
                             }
                           </td>
                         }
-                        @if (column.type === "advisor_link") {
-                          <td>
-                            <div
-                              class="flex items-center justify-center"
-                              (click)="$event.stopPropagation()"
-                            >
-                              <a
-                                routerLink="/advisor"
-                                [queryParams]="{
-                                  baseline_vendor: item.vendor_id,
-                                  baseline_server: item.api_reference,
-                                }"
-                                [attr.aria-label]="
-                                  'Find alternatives to ' +
-                                  item.display_name +
-                                  ' in the advisor'
-                                "
-                                data-ph-capture-attribute-sc-event="server listing route to advisor"
-                                [attr.data-ph-capture-attribute-server-listing-row-vendor]="
-                                  item.vendor_id
-                                "
-                                [attr.data-ph-capture-attribute-server-listing-row-index]="
-                                  i + 1
-                                "
-                              >
-                                <svg
-                                  lucideBot
-                                  class="h-4 w-4 text-emerald-400"
-                                ></svg>
-                              </a>
-                            </div>
-                          </td>
-                        }
                       }
-                      <td>
-                        <div (click)="$event.stopPropagation()">
+                      <td class="pr-0">
+                        <div
+                          class="flex items-center justify-center gap-3"
+                          (click)="$event.stopPropagation()"
+                        >
+                          @if (item.selected_benchmark_score) {
+                            <a
+                              routerLink="/advisor"
+                              [queryParams]="{
+                                baseline_vendor: item.vendor_id,
+                                baseline_server: item.api_reference,
+                              }"
+                              title="Find alternatives in our Advisor"
+                              [attr.aria-label]="
+                                'Find alternatives to ' +
+                                item.display_name +
+                                ' in the Advisor'
+                              "
+                              data-ph-capture-attribute-sc-event="server listing route to advisor"
+                              [attr.data-ph-capture-attribute-server-listing-row-vendor]="
+                                item.vendor_id
+                              "
+                              [attr.data-ph-capture-attribute-server-listing-row-index]="
+                                i + 1
+                              "
+                            >
+                              <svg
+                                lucideBot
+                                class="h-6 w-6 text-emerald-400"
+                              ></svg>
+                            </a>
+                          }
+                          <a
+                            routerLink="/server/{{ item.vendor_id }}/{{
+                              item.api_reference
+                            }}"
+                            fragment="similar_servers"
+                            title="Show similar servers"
+                            [attr.aria-label]="
+                              'Show servers similar to ' + item.display_name
+                            "
+                            data-ph-capture-attribute-sc-event="server listing route to similar servers"
+                            [attr.data-ph-capture-attribute-server-listing-row-vendor]="
+                              item.vendor_id
+                            "
+                            [attr.data-ph-capture-attribute-server-listing-row-index]="
+                              i + 1
+                            "
+                          >
+                            <svg
+                              lucidePcCase
+                              class="h-6 w-6 text-emerald-400"
+                            ></svg>
+                          </a>
                           <a
                             routerLink="/server/{{ item.vendor.vendor_id }}/{{
                               item.api_reference
                             }}"
+                            title="Open server details"
+                            [attr.aria-label]="
+                              'Open details of ' + item.display_name
+                            "
                             data-ph-capture-attribute-sc-event="server listing route to server details"
                             [attr.data-ph-capture-attribute-server-listing-row-vendor]="
                               item.vendor_id

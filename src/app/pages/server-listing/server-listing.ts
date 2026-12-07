@@ -40,6 +40,7 @@ import { FormsModule } from "@angular/forms";
 import {
   LucideDynamicIcon,
   LucideBot,
+  LucidePcCase,
   LucideCheck,
   LucideChevronLeft,
   LucideChevronRight,
@@ -110,6 +111,7 @@ import {
     Breadcrumbs,
     LucideDynamicIcon,
     LucideBot,
+    LucidePcCase,
     LucideCheck,
     LucideChevronLeft,
     LucideChevronRight,
@@ -444,7 +446,7 @@ export class ServerListing implements OnInit, OnDestroy {
 
         this.setSpecialList();
 
-        const tableColumns: string = this.specialList?.columns || query.columns;
+        const tableColumns: string = query.columns || this.specialList?.columns;
         if (tableColumns && parseInt(tableColumns)) {
           const tableColumnsArray: number[] = Number(tableColumns)
             .toString(2)
