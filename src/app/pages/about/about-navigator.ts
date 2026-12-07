@@ -16,7 +16,6 @@ import {
   LucideBookText,
   LucideBuilding2,
   LucideChartCandlestick,
-  LucideCheck,
   LucideDatabase,
   LucideDollarSign,
   LucideDynamicIcon,
@@ -28,12 +27,15 @@ import {
   LucideSquareKanban,
 } from "@lucide/angular";
 import { ThemeText } from "../../components/theme-text/theme-text";
-import { HeaderAnchor } from "../../components/header-anchor/header-anchor";
+import { SectionHeading } from "../../components/section-heading/section-heading";
+import { CheckList } from "../../components/check-list/check-list";
+import { CheckListItem } from "../../components/check-list/check-list-item";
 import { Button } from "../../components/button/button";
 import { SeoHandler } from "../../services/seo-handler";
 import { isPlatformBrowser } from "@angular/common";
 import { NeetoCal } from "../../services/neeto-cal";
 import { UiTooltip } from "../../services/ui-tooltip";
+import { TooltipTrigger } from "../../directives/tooltip-trigger";
 
 interface Quote {
   quote: string;
@@ -46,12 +48,11 @@ interface Quote {
 @Component({
   selector: "sc-about-navigator",
   imports: [
-    HeaderAnchor,
+    TooltipTrigger,
     Breadcrumbs,
     LucideBookText,
     LucideBuilding2,
     LucideChartCandlestick,
-    LucideCheck,
     LucideDatabase,
     LucideDollarSign,
     LucideDynamicIcon,
@@ -62,11 +63,14 @@ interface Quote {
     LucideScale,
     LucideSquareKanban,
     ThemeText,
+    SectionHeading,
+    CheckList,
+    CheckListItem,
     Button,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: "./about-navigator.html",
-  styleUrls: ["./about-shared.css", "./about-navigator.css"],
+  styleUrl: "./about-navigator.css",
 })
 export class AboutNavigator implements OnInit, AfterViewInit {
   private platformId = inject(PLATFORM_ID);
@@ -197,7 +201,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
       github: "sc-crawler",
       license: "MPL 2.0",
       pypi: "sparecores-crawler",
-      docs: "https://sparecores.github.io/sc-crawler",
+      docs: "https://docs.sparecores.com/crawler",
       description: "Cloud vendor API and Inspector Data integrations.",
     },
     {
@@ -205,6 +209,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
       status: "Stable",
       github: "sc-data-dumps",
       license: "CC BY-SA 4.0",
+      docs: "https://docs.sparecores.com/data",
       description: "JSON dumps of collected cloud resource information.",
     },
     {
@@ -212,6 +217,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
       status: "Stable",
       data: "https://cdn.sparecores.net/sc-data/latest/sc-data-all.sql.xz",
       license: "BSL 1.1",
+      docs: "https://docs.sparecores.com/sqlite",
       description:
         "SQLite database dump of current cloud resource information.",
     },
@@ -221,6 +227,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
       github: "sc-data",
       license: "MPL 2.0",
       pypi: "sparecores-data",
+      docs: "https://docs.sparecores.com/sqlite",
       description: "Python package for easy integration of the Database.",
     },
     {
@@ -229,7 +236,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
       description: "Programmatic access to the Database.",
       github: "sc-keeper",
       license: "MPL 2.0",
-      docs: "https://keeper.sparecores.net/docs",
+      docs: "https://docs.sparecores.com/api",
       api: "https://keeper.sparecores.net",
     },
     {
@@ -238,6 +245,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
       github: "sc-www",
       license: "MPL 2.0",
       description: "Web frontend for human access to the Database.",
+      docs: "https://docs.sparecores.com/web-ui",
       www: "https://sparecores.com/servers",
     },
   ];
@@ -286,7 +294,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
     }
   }
 
-  showTooltip(el: any) {
+  showTooltip(el: Element | Event) {
     const tooltip = this.tooltip.nativeElement;
     this.uiTooltip.show(tooltip, el, {
       left: "anchor-right",

@@ -8,6 +8,7 @@
           [cardId]="card.cardId"
           [sections]="card.sections"
           [fixedRows]="card.fixedRows"
+          [fullWidth]="card.fullWidth ?? false"
           [expandable]="false"
           [rowClass]="card.cardId === 'availability' ? 'availability_line' : ''"
           linkTarget="_blank"

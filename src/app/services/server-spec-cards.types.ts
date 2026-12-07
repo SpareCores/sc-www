@@ -6,6 +6,12 @@ export interface ServerPropertyColumn {
   unit?: string | null;
 }
 
+export interface CompatibleStorageServer {
+  vendor_id: string;
+  compatible_storage_ids?: string[] | null;
+  bootable_storage_ids?: string[] | null;
+}
+
 export interface ServerSpecSections {
   metadataSections: DetailsCardSection[];
   processorSections: DetailsCardSection[];

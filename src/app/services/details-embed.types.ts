@@ -13,6 +13,7 @@ export interface DetailsEmbedCard {
   cardTitle: string;
   sections: DetailsCardSection[];
   fixedRows: boolean;
+  fullWidth?: boolean;
 }
 
 export interface ServerChartsEmbed {

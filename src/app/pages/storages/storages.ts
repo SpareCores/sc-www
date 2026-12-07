@@ -1,17 +1,17 @@
+import { DialogRef } from "@angular/cdk/dialog";
 import {
   Component,
   DestroyRef,
   OnDestroy,
   OnInit,
   PLATFORM_ID,
+  TemplateRef,
   inject,
   viewChild,
 } from "@angular/core";
-import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
 import {
   LucideChevronLeft,
-  LucideDollarSign,
   LucideDynamicIcon,
   LucideInfo,
 } from "@lucide/angular";
@@ -22,17 +22,26 @@ import {
   BreadcrumbSegment,
   Breadcrumbs,
 } from "../../components/breadcrumbs/breadcrumbs";
-import { Button } from "../../components/button/button";
 import { LoadingSpinner } from "../../components/loading-spinner/loading-spinner";
-import { Pagination } from "../../components/pagination/pagination";
+import { PageHeader } from "../../components/page-header/page-header";
+import { TableFooter } from "../../components/table-footer/table-footer";
 import { SearchBar } from "../../components/search-bar/search-bar";
-import { Dropdown } from "../../directives/dropdown";
+import { SelectDropdown } from "../../components/select-dropdown/select-dropdown";
+import { ColumnPicker } from "../../components/column-picker/column-picker";
+import { FilterModal } from "../../components/filter-modal/filter-modal";
+import { ListingFloatingActions } from "../../components/listing-floating-actions/listing-floating-actions";
+import { countActiveFilters } from "../../components/search-bar/utils/search-bar.utils";
 import { StoragePipe } from "../../pipes/storage-pipe";
 import { KeeperAPI } from "../../services/keeper-api";
+import { ModalDialog } from "../../services/modal-dialog";
 import { SeoHandler } from "../../services/seo-handler";
 import { Toast } from "../../services/toast";
 import { QUERY_ERROR_STORAGE_PRICES_TOAST_ID } from "../../services/toast-ids";
-import { CurrencyOption, availableCurrencies } from "../../tools/shared_data";
+import {
+  CurrencyOption,
+  availableCurrencies,
+  currencyLabel,
+} from "../../tools/shared_data";
 import {
   TableColumn,
   buildStoragePricesColumns,
@@ -41,19 +50,20 @@ import {
 @Component({
   selector: "sc-storages",
   imports: [
-    FormsModule,
     Breadcrumbs,
+    PageHeader,
     LucideDynamicIcon,
     LucideChevronLeft,
-    LucideDollarSign,
     LucideInfo,
     RouterModule,
-    Button,
     SearchBar,
-    Pagination,
+    TableFooter,
     LoadingSpinner,
-    Dropdown,
+    SelectDropdown,
+    ColumnPicker,
     StoragePipe,
+    FilterModal,
+    ListingFloatingActions,
   ],
   templateUrl: "./storages.html",
 })
@@ -65,8 +75,12 @@ export class Storages implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private SEOHandler = inject(SeoHandler);
-  currencyDropdown = viewChild<Dropdown>("currencyDropdown");
-  pageDropdown = viewChild<Dropdown>("pageDropdown");
+  private modalDialog = inject(ModalDialog);
+
+  private filterModalTemplate = viewChild.required<TemplateRef<unknown>>(
+    "filterModalTemplate",
+  );
+  private filterDialogRef: DialogRef | null = null;
 
   private subscription = new Subscription();
   private searchRequestId = 0;
@@ -87,6 +101,7 @@ export class Storages implements OnInit, OnDestroy {
 
   isCollapsed = false;
   isLoading = true;
+  hasLoadedStorages = false;
 
   filterCategories = [
     {
@@ -95,7 +110,12 @@ export class Storages implements OnInit, OnDestroy {
       icon: "database",
       collapsed: false,
     },
-    { category_id: "vendor", name: "Vendor", icon: "home", collapsed: true },
+    {
+      category_id: "vendor",
+      name: "Vendor",
+      icon: "home",
+      collapsed: true,
+    },
     { category_id: "region", name: "Region", icon: "hotel", collapsed: true },
   ];
 
@@ -112,6 +132,8 @@ export class Storages implements OnInit, OnDestroy {
   availableCurrencies: CurrencyOption[] = availableCurrencies;
 
   selectedCurrency: CurrencyOption = availableCurrencies[0];
+
+  readonly currencyLabel = currencyLabel;
 
   ngOnInit() {
     this.SEOHandler.updateTitleAndMetaTags(
@@ -178,6 +200,7 @@ export class Storages implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.filterDialogRef?.close();
     this.searchAbortController?.abort();
     this.subscription.unsubscribe();
     this.toastService.removeToast(QUERY_ERROR_STORAGE_PRICES_TOAST_ID);
@@ -190,6 +213,29 @@ export class Storages implements OnInit, OnDestroy {
   searchBarChanged(event: any) {
     this.page = 1;
     this.searchOptionsChanged(event);
+  }
+
+  clearFilters() {
+    this.searchBarChanged({});
+  }
+
+  activeFilterCount() {
+    return countActiveFilters(
+      this.query,
+      this.searchParameters,
+      this.filterCategories,
+    );
+  }
+
+  openFilterModal() {
+    if (this.filterDialogRef) {
+      return;
+    }
+
+    this.filterDialogRef = this.modalDialog.open(this.filterModalTemplate());
+    this.filterDialogRef.closed.subscribe(() => {
+      this.filterDialogRef = null;
+    });
   }
 
   searchOptionsChanged(event: any) {
@@ -282,6 +328,7 @@ export class Storages implements OnInit, OnDestroy {
             this.searchAbortController = null;
           }
           this.isLoading = false;
+          this.hasLoadedStorages = true;
         }
       });
   }
@@ -304,12 +351,10 @@ export class Storages implements OnInit, OnDestroy {
     this.searchOptionsChanged(this.query);
   }
 
-  selectCurrency(currency: any) {
+  selectCurrency(currency: CurrencyOption) {
     this.selectedCurrency = currency;
 
     this.searchOptionsChanged(this.query);
-
-    this.currencyDropdown()?.hide();
   }
 
   getOrderingIcon(column: TableColumn) {
@@ -327,8 +372,6 @@ export class Storages implements OnInit, OnDestroy {
     this.limit = limit;
     this.page = 1;
     this.searchOptionsChanged(this.query);
-
-    this.pageDropdown()?.hide();
     // scroll to top
     window.scrollTo(0, 0);
   }
@@ -339,6 +382,16 @@ export class Storages implements OnInit, OnDestroy {
       const value = (obj as Record<string, unknown>)[key];
       return value !== undefined && value !== null ? value : undefined;
     }, item);
+  }
+
+  setColumnVisibility(columnName: string, show: boolean) {
+    const column = this.possibleColumns.find(
+      (item) => item.name === columnName,
+    );
+    if (column) {
+      column.show = show;
+      this.refreshColumns();
+    }
   }
 
   refreshColumns() {

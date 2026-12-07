@@ -5,6 +5,7 @@ import { Button } from "../button/button";
   selector: "sc-pagination",
   imports: [Button],
   templateUrl: "./pagination.html",
+  styleUrl: "./pagination.css",
 })
 export class Pagination {
   @Input() baseQueryParams: any;
@@ -22,9 +23,11 @@ export class Pagination {
   }
 
   possiblePages() {
-    // get numbers in array from min(page-2, 1) to page+2
-    const min = Math.max(this.currentPage - 1, 1);
-    const max = Math.min(this.currentPage + 1, this.totalPages);
-    return Array.from({ length: max - min + 1 }, (_, i) => i + min);
+    const min = Math.max(this.currentPage - 1, 2);
+    const max = Math.min(this.currentPage + 1, this.totalPages - 1);
+    return Array.from(
+      { length: Math.max(max - min + 1, 0) },
+      (_, i) => i + min,
+    );
   }
 }

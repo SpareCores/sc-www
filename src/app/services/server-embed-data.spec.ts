@@ -21,6 +21,7 @@ describe("ServerEmbedData", () => {
     getRegions: jasmine.createSpy("getRegions"),
     getZones: jasmine.createSpy("getZones"),
     getServerDescriptions: jasmine.createSpy("getServerDescriptions"),
+    getStorages: jasmine.createSpy("getStorages"),
   };
 
   let service: ServerEmbedData;
@@ -61,6 +62,46 @@ describe("ServerEmbedData", () => {
       model?.serverCharts?.benchmarksByCategory.map((g) => g.benchmark_id),
     ).toEqual(["stress_ng:bestn", "passmark:cpu"]);
     expect(model?.serverCharts?.serverDetails["score_per_price"]).toBe(5);
+  });
+
+  it("builds the compatible storage card with storage names", async () => {
+    keeperAPI.getServerV2.and.resolveTo({
+      body: {
+        ...server,
+        compatible_storage_ids: ["gp3"],
+        bootable_storage_ids: ["gp3"],
+      },
+    });
+    keeperAPI.getStorages.and.resolveTo({
+      body: [{ vendor_id: "aws", storage_id: "gp3", name: "General SSD" }],
+    });
+
+    const model = await service.load("aws", "m5.large", "compatible_storage");
+
+    expect(model?.card?.cardId).toBe("compatible_storage");
+    expect(model?.card?.sections[0].rows[0].name).toBe("General SSD");
+    expect(keeperAPI.getServerBenchmark).not.toHaveBeenCalled();
+  });
+
+  it("skips the storages request without compatible storage", async () => {
+    keeperAPI.getServerV2.and.resolveTo({
+      body: { ...server, compatible_storage_ids: [] },
+    });
+
+    await service.load("aws", "m5.large", "compatible_storage");
+
+    expect(keeperAPI.getStorages).not.toHaveBeenCalled();
+  });
+
+  it("returns null when the storages request fails", async () => {
+    keeperAPI.getServerV2.and.resolveTo({
+      body: { ...server, compatible_storage_ids: ["gp3"] },
+    });
+    keeperAPI.getStorages.and.rejectWith(new Error("failed"));
+
+    expect(
+      await service.load("aws", "m5.large", "compatible_storage"),
+    ).toBeNull();
   });
 
   it("returns null for an unknown server", async () => {

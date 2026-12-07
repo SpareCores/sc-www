@@ -1,13 +1,31 @@
 ## December 2026
 
+New features:
+
+- Compatible Block Storage card on the Server details page: lists the block storage
+  options that can be attached to the server with their type, size range, max IOPS and
+  throughput, and whether they can be used as the boot disk; the card can also be
+  embedded
+
 Improvements:
 
+- The System Resources and Accelerators card no longer lists the raw Compatible Storage
+  IDs and Bootable Storage IDs; the Compatible Block Storage card replaces them
 - The Availability card of the Server details page shows the range of zone prices in
   each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
   significant digits
 - The [From Cron to Multi-Cloud Kubernetes Cluster](https://sparecores.com/article/inspector-journey)
   article shows spot savings after two weeks and replaces the 2026 conferences article
   among the featured articles on the landing page (#356)
+- Links to the [Spare Cores documentation](https://docs.sparecores.com): the footer's
+  documentation icon opens the docs site, the About Navigator components table
+  links each component's docs, and the landing page, About Navigator page and articles
+  link the data, API, SQLite, benchmark and container image docs (#353)
+
+Fixes:
+
+- The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
+  instead of a missing section of the landing page (#353)
 
 ## November 2026
 
@@ -33,9 +51,43 @@ New features:
   memberships; Active devices now list location, IP address and last-active time (#339)
 - Article author bios with avatars, roles and social links, multiple authors per
   article or talk, and article listings filtered by author (#337)
+- Phone and tablet layouts for every page: pages render at the device width instead of
+  zoomed out to 60%, so text is readable and buttons can be tapped without zooming; the
+  header, menu and footer, the listings, the Server and Database details, Compare,
+  Advisor, landing, About, article and legal pages are redesigned for small screens
+  (#344)
+- Floating Filters button on the Servers, Server prices, Storages, Traffic prices,
+  Databases, Benchmark Coverage and Advisor pages, with the number of active filters and a
+  red Clear button, shown on the listings once their table has
+  loaded; it replaces the floating Compare and Clear buttons, and comparisons open from
+  the header's Compare menu; on desktops the buttons are translucent until hovered, so
+  the table stays visible behind them; on the Advisor the button reads "Get started" with
+  a robot icon until the required fields are filled in and "Fine-tune" afterwards, its
+  Clear button and the Filters dialog's Clear all and Apply buttons use robot icons too,
+  and on phones and tablets the "Please select ..." message opens the filters (#351)
+- Filters dialog with collapsible categories on phones and category tabs on larger
+  screens, the search box on Benchmark Coverage, and Search Prompt, Clear all and Apply
+  buttons; changes take effect only on Apply or on confirming a Search Prompt, closing the
+  dialog with unapplied changes (clicking outside it, Esc or the close button) asks whether
+  to apply or discard them, it reopens on the last viewed category, and Apply on the
+  Advisor stays disabled until every required field is filled in (#351)
 
 Improvements:
 
+- On wide screens, the Advisor's "Limit search for matching" filters always show the
+  Price allocation and Region dropdowns below the checkboxes, disabled until their
+  checkbox is ticked
+- Long checkbox filter lists (e.g. Vendors) show the first 4 options and a "See N more"
+  link with the number of hidden options, and selected options always stay visible; on wide screens the Filters dialog lists
+  every option in wrapping rows, shows Vendor and region and Countries in a narrower
+  column, and the CPU flags input spans the full width and grows as flags are added (#351)
+- Clicking anywhere on a vendor or continent row of the Vendor and region and Countries
+  filters expands or collapses its regions or countries, not only the arrow (#351)
+- The Advisor's Clear filters button is outlined in red and disabled while no filter is
+  set (#351)
+- On wide screens the Advisor filters in the Filters dialog grow with their content, so
+  the baseline server and workload names, the workload list and the "Limit search for
+  matching" checkboxes fit on one line (#351)
 - Faster initial page load: the sign-in and analytics libraries are loaded on demand,
   halving the initial download (1.19 MB to 602 kB transferred), and sign in / sign up
   buttons open the modal at once (#319)
@@ -48,9 +100,37 @@ Improvements:
 - Every listing table (Servers, Databases, Server prices, Storages, Traffic prices,
   Advisor) shows a "No ... match the selected filters." row, and the loading overlay
   covers the whole table even when scrolled sideways (#327)
+- Listings (Servers, Databases, Server prices, Storages, Traffic prices, Advisor) on
+  phones: icon-only toolbar buttons, bookmark and share buttons in the toolbar row, a
+  one-row page size and pagination footer, and tables that scroll sideways inside the
+  page; the filter sidebar shows on screens at least 1280px wide (#344)
+- Compare page on phones: two servers fit side by side, section titles and charts stay
+  in view while the table scrolls sideways, cut-off section titles show the full title in
+  a tooltip, and chart options sit in the section header; Show Details scrolls to the
+  first detail row at every screen size (#344)
+- Server details page: Workload Profiles is split into a radar card and a profile card
+  that scrolls into view when a profile is picked, radar labels wrap so the chart uses
+  the card's space, and card titles stay on one line, with the full title in a tooltip
+  when cut off; on phones the Geekbench cards fit their radar (#344)
+- Server and Database details pages on phones: smaller section headings, FAQ headings
+  and FAQ answers (#344)
+- Tooltips open on tap and keyboard focus as well as on hover, and close on Escape or a
+  tap outside them (#344)
+- Dialogs fill the screen on phones, with their main actions at the bottom (#344)
+- Articles on phones: smaller headings and text, and topic pills under the author
+  (#344)
+- The Compare button on the Server details page and the Compare baseline button on the
+  Advisor are outlined, and Don't Compare and Remove baseline are outlined in red with
+  their own icon (#344)
 
 Fixes:
 
+- The button that reopens the collapsed filter sidebar on the Servers, Server prices,
+  Storages, Traffic prices and Databases pages points right instead of left, as it already
+  did on Benchmark Coverage (#351)
+- The listing pagination always shows the first and last page links, also on phones and
+  near the end of the list (#351)
+- Applying the filters before the country list loads keeps the selected countries (#351)
 - The "Active only" and "Orderable only" filters of the Databases listing are checkboxes
   again instead of Any/True/False radios, where "Any" still filtered to orderable
   databases (#323)
@@ -59,6 +139,18 @@ Fixes:
 - The Lowest Prices chart of the Server details page shows the ondemand price of every
   listed zone instead of 0 for zones whose ondemand price was not among the 10 cheapest
   prices (#347)
+- Clicking the info icon in a sortable table header no longer sorts the column (#344)
+- Buttons no longer stay highlighted after a click or tap (#344)
+- The "Link copied to clipboard!" message appears below the promo banner instead of
+  blending into it (#344)
+- The listing filters show an error message when their regions, vendors, storage types
+  or compliance frameworks fail to load, as they already did for countries, and these
+  filter options load once per visit instead of on every listing page (#351)
+- Opening the header menus with the keyboard or tabbing into the header no longer
+  scrolls the page up (#344)
+- Section links of the server and database Compare pages scroll the section title
+  right below the sticky server and database names, without covering it on phones or
+  leaving a gap on tablets and desktops (#344)
 
 New content:
 
