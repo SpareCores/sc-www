@@ -194,10 +194,12 @@ export class ServerDetails implements OnInit, OnDestroy {
   metadataSections: DetailsCardSection[] = [];
   processorSections: DetailsCardSection[] = [];
   resourceSections: DetailsCardSection[] = [];
+  compatibleStorageSections: DetailsCardSection[] = [];
   expandedCards: Record<string, boolean> = {
     details: false,
     processor: false,
     system_resources: false,
+    compatible_storage: false,
     availability: false,
   };
 
@@ -576,6 +578,11 @@ export class ServerDetails implements OnInit, OnDestroy {
                   show: this.resourceSections.length > 0,
                 },
                 {
+                  id: "compatible_storage",
+                  name: "Compatible Block Storage",
+                  show: !!this.serverDetails.compatible_storage_ids?.length,
+                },
+                {
                   id: "lstopo",
                   name: "CPU and System Topology",
                   show: true,
@@ -758,6 +765,14 @@ export class ServerDetails implements OnInit, OnDestroy {
                   !this.destroyRef.destroyed && loadId === this.serverLoadId,
                 { signal: loadAbortController.signal },
               );
+
+              if (this.serverDetails.compatible_storage_ids?.length) {
+                this.loadCompatibleStorage(
+                  () =>
+                    !this.destroyRef.destroyed && loadId === this.serverLoadId,
+                  { signal: loadAbortController.signal },
+                );
+              }
             }
           })
           .catch((error) => {
@@ -860,10 +875,12 @@ export class ServerDetails implements OnInit, OnDestroy {
     this.metadataSections = [];
     this.processorSections = [];
     this.resourceSections = [];
+    this.compatibleStorageSections = [];
     this.expandedCards = {
       details: false,
       processor: false,
       system_resources: false,
+      compatible_storage: false,
       availability: false,
     };
     this.pricePerRegionChartData = createEmptyBarChartData();
@@ -1315,8 +1332,39 @@ export class ServerDetails implements OnInit, OnDestroy {
     this.visibleEmbeddableWidgets = this.embeddableWidgets.filter(
       (widget) =>
         (widget.id !== "lstopo" || this.lstopoSvgExists === true) &&
-        (widget.id !== "description" || this.descriptionsAvailable),
+        (widget.id !== "description" || this.descriptionsAvailable) &&
+        (widget.id !== "compatible_storage" ||
+          this.compatibleStorageSections.length > 0),
     );
+  }
+
+  loadCompatibleStorage(
+    isCurrent: () => boolean = () => true,
+    params: RequestParams = {},
+  ) {
+    this.keeperAPI
+      .getStorages(params)
+      .then((response) => {
+        if (!isCurrent()) {
+          return;
+        }
+        this.compatibleStorageSections =
+          this.serverSpecCards.buildCompatibleStorageSections(
+            this.serverDetails,
+            this.serverSpecCards.buildStorageLookup(
+              response?.body || [],
+              this.serverDetails.vendor_id,
+            ),
+          );
+        this.updateVisibleEmbeddableWidgets();
+      })
+      .catch(() => {
+        if (!isCurrent()) {
+          return;
+        }
+        this.compatibleStorageSections = [];
+        this.updateVisibleEmbeddableWidgets();
+      });
   }
 
   onLstopoSvgExists(exists: boolean) {

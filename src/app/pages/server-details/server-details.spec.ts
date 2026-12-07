@@ -52,6 +52,7 @@ describe("ServerDetails route reloads", () => {
       "getVendors",
       "getRegions",
       "getZones",
+      "getStorages",
       "getServerDescriptions",
     ]);
 
@@ -116,6 +117,10 @@ describe("ServerDetails route reloads", () => {
       pending(),
     );
     keeperAPI.getZones.and.returnValues(
+      Promise.resolve({ body: [] }),
+      pending(),
+    );
+    keeperAPI.getStorages.and.returnValues(
       Promise.resolve({ body: [] }),
       pending(),
     );
