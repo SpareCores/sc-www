@@ -65,6 +65,7 @@ export type SearchBarCustomControl = {
   valueSummary?: string | null;
   showUnitInTicks?: boolean;
   nested?: boolean;
+  hiddenBelowXl?: boolean;
   checked?: boolean;
   disabled?: boolean;
   loading?: boolean;
@@ -89,7 +90,7 @@ export type SearchBarCustomControlChange = {
 };
 
 export type SearchBarTooltipEvent = {
-  event: MouseEvent | FocusEvent;
+  event: Element | Event;
   content: string;
   variant?: TooltipVariant;
 };
@@ -97,6 +98,8 @@ export type SearchBarTooltipEvent = {
 export type SearchBarParameterTemplateContext = {
   parameter: SearchBarParameter;
   filterCategoryId: string;
+  idPrefix: string;
+  compactFromXl?: boolean;
 };
 
 export type SearchBarFilterCategory = {

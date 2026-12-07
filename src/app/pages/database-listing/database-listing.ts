@@ -5,6 +5,7 @@ import {
   OnDestroy,
   OnInit,
   PLATFORM_ID,
+  TemplateRef,
   ViewChild,
   effect,
   inject,
@@ -12,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
+import { DialogRef } from "@angular/cdk/dialog";
 import { CommonModule, isPlatformBrowser } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
@@ -36,19 +38,25 @@ import {
   Breadcrumbs,
 } from "../../components/breadcrumbs/breadcrumbs";
 import { Button } from "../../components/button/button";
+import { FilterModal } from "../../components/filter-modal/filter-modal";
+import { ListingFloatingActions } from "../../components/listing-floating-actions/listing-floating-actions";
 import { LoadingSpinner } from "../../components/loading-spinner/loading-spinner";
 import { PageHeader } from "../../components/page-header/page-header";
-import { Pagination } from "../../components/pagination/pagination";
+import { PageActions } from "../../components/page-actions/page-actions";
+import { TableFooter } from "../../components/table-footer/table-footer";
 import { SearchBar } from "../../components/search-bar/search-bar";
 import type {
   SearchBarParameter,
   SearchBarQuery,
 } from "../../components/search-bar/types/search-bar.types";
-import { Dropdown } from "../../directives/dropdown";
+import { countActiveFilters } from "../../components/search-bar/utils/search-bar.utils";
+import { SelectDropdown } from "../../components/select-dropdown/select-dropdown";
+import { ColumnPicker } from "../../components/column-picker/column-picker";
 import { BenchmarkIconPipe } from "../../pipes/benchmark-icon-pipe";
 import { StoragePipe } from "../../pipes/storage-pipe";
 import { Analytics } from "../../services/analytics";
 import { KeeperAPI } from "../../services/keeper-api";
+import { ModalDialog } from "../../services/modal-dialog";
 import { SeoHandler } from "../../services/seo-handler";
 import { CompareSelection } from "../../services/compare-selection";
 import { Toast } from "../../services/toast";
@@ -72,13 +80,16 @@ import { AuthState } from "../../core/auth";
 import {
   BestDatabasePriceAllocationType,
   CurrencyOption,
+  allocationLabel,
   availableCurrencies,
   bestDatabasePriceAllocationTypes,
+  currencyLabel,
 } from "../../tools/shared_data";
 import {
   TableColumn,
   buildDatabaseListingColumns,
 } from "../../tools/table-columns";
+import { TooltipTrigger } from "../../directives/tooltip-trigger";
 
 type OpenApiParameterSource = {
   name: string;
@@ -107,6 +118,7 @@ type DatabaseListingQuery = Params &
 @Component({
   selector: "sc-database-listing",
   imports: [
+    TooltipTrigger,
     CommonModule,
     FormsModule,
     Breadcrumbs,
@@ -119,14 +131,18 @@ type DatabaseListingQuery = Params &
     RouterModule,
     Button,
     PageHeader,
+    PageActions,
     SearchBar,
-    Pagination,
+    TableFooter,
     LoadingSpinner,
     StoragePipe,
-    Dropdown,
+    SelectDropdown,
+    ColumnPicker,
     BenchmarkIconPipe,
     BookmarkButton,
     CollectionSaveModal,
+    FilterModal,
+    ListingFloatingActions,
   ],
   templateUrl: "./database-listing.html",
   styleUrl: "./database-listing.css",
@@ -137,9 +153,6 @@ export class DatabaseListing implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private SEOHandler = inject(SeoHandler);
-  currencyDropdown = viewChild<Dropdown>("currencyDropdown");
-  allocationDropdown = viewChild<Dropdown>("allocationDropdown");
-  pageDropdown = viewChild<Dropdown>("pageDropdown");
   private analytics = inject(Analytics);
   private toastService = inject(Toast);
   private destroyRef = inject(DestroyRef);
@@ -148,6 +161,10 @@ export class DatabaseListing implements OnInit, OnDestroy {
   private auth = inject(AuthState);
   saveSearchModal = viewChild(CollectionSaveModal);
   private serverCompare = inject(CompareSelection);
+  private modalDialog = inject(ModalDialog);
+  filterModalTemplate = viewChild.required<TemplateRef<unknown>>(
+    "filterModalTemplate",
+  );
 
   isCollapsed = false;
 
@@ -195,7 +212,12 @@ export class DatabaseListing implements OnInit, OnDestroy {
       icon: "shield-cog",
       collapsed: true,
     },
-    { category_id: "vendor", name: "Vendor", icon: "home", collapsed: true },
+    {
+      category_id: "vendor",
+      name: "Vendor",
+      icon: "home",
+      collapsed: true,
+    },
     { category_id: "region", name: "Region", icon: "hotel", collapsed: true },
   ];
 
@@ -215,6 +237,8 @@ export class DatabaseListing implements OnInit, OnDestroy {
   availableCurrencies: CurrencyOption[] = availableCurrencies;
   selectedCurrency = this.availableCurrencies[0];
   displayedCurrency = this.availableCurrencies[0];
+  readonly currencyLabel = currencyLabel;
+  readonly allocationLabel = allocationLabel;
 
   bestPriceAllocationTypes: BestDatabasePriceAllocationType[] =
     bestDatabasePriceAllocationTypes;
@@ -234,6 +258,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
   query: DatabaseListingQuery = {};
 
   isLoading = true;
+  hasLoadedDatabases = false;
   title = "Cloud Databases Navigator";
   description =
     'Explore, search, and evaluate the supported managed database services (DBaaS) in the table below. This comprehensive comparison includes diverse attributes such as database engine, version support, vCPU count, memory, storage capacity, high availability, backup retention, and regional availability. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare database instances by selecting at least two rows using the checkboxes.';
@@ -252,6 +277,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
   private searchRequestId = 0;
   private searchAbortController: AbortController | null = null;
   private previousSearchParams: Record<string, unknown> | null = null;
+  private filterModalRef: DialogRef | null = null;
 
   constructor() {
     effect(() => {
@@ -451,6 +477,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
     this.searchAbortController?.abort();
     this.subscription.unsubscribe();
     this.toastService.removeToast(QUERY_ERROR_DATABASES_TOAST_ID);
+    this.filterModalRef?.close();
   }
 
   toggleCollapse() {
@@ -483,6 +510,29 @@ export class DatabaseListing implements OnInit, OnDestroy {
   searchBarChanged(event: SearchBarQuery) {
     this.page = 1;
     this.searchOptionsChanged(event);
+  }
+
+  activeFilterCount(): number {
+    return countActiveFilters(
+      this.query,
+      this.searchParameters,
+      this.filterCategories,
+    );
+  }
+
+  openFilterModal() {
+    if (this.filterModalRef) {
+      return;
+    }
+
+    this.filterModalRef = this.modalDialog.open(this.filterModalTemplate());
+    this.filterModalRef.closed.subscribe(() => {
+      this.filterModalRef = null;
+    });
+  }
+
+  clearFilters() {
+    this.searchBarChanged({});
   }
 
   searchOptionsChanged(event: SearchBarQuery | DatabaseListingQuery) {
@@ -630,6 +680,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
             this.searchAbortController = null;
           }
           this.isLoading = false;
+          this.hasLoadedDatabases = true;
         }
       });
   }
@@ -710,6 +761,16 @@ export class DatabaseListing implements OnInit, OnDestroy {
     });
   }
 
+  setColumnVisibility(columnName: string, show: boolean) {
+    const column = this.possibleColumns.find(
+      (item) => item.name === columnName,
+    );
+    if (column) {
+      column.show = show;
+      this.refreshColumns();
+    }
+  }
+
   refreshColumns(save = true) {
     this.tableColumns = this.possibleColumns.filter((column) => column.show);
     if (isPlatformBrowser(this.platformId) && save) {
@@ -725,21 +786,18 @@ export class DatabaseListing implements OnInit, OnDestroy {
     this.selectedCurrency = currency;
     this.page = 1;
     this.searchOptionsChanged(this.query);
-    this.currencyDropdown()?.hide();
   }
 
   selectAllocation(allocation: BestDatabasePriceAllocationType) {
     this.bestPriceAllocation = allocation;
     this.page = 1;
     this.searchOptionsChanged(this.query);
-    this.allocationDropdown()?.hide();
   }
 
   selectPageSize(limit: number) {
     this.limit = limit;
     this.page = 1;
     this.searchOptionsChanged(this.query);
-    this.pageDropdown()?.hide();
     window.scrollTo(0, 0);
   }
 
@@ -779,7 +837,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
     );
   }
 
-  showTooltip(el: Event, content: string, autoHide = false) {
+  showTooltip(el: Element | Event, content: string, autoHide = false) {
     this.tooltipContent = content;
     const tooltip = this.tooltip.nativeElement;
     this.uiTooltip.show(tooltip, el, {
@@ -965,21 +1023,6 @@ export class DatabaseListing implements OnInit, OnDestroy {
   isDeleteSearchPending(): boolean {
     const saved = this.activeSavedSearch();
     return !!saved && this.collectionsUi.isDeletingSearch(saved.id);
-  }
-
-  compareCount() {
-    return this.serverCompare.databaseCompareCount();
-  }
-
-  clearCompare() {
-    this.serverCompare.clearDatabaseCompare();
-    this.databases?.forEach((database) => {
-      database.selected = false;
-    });
-  }
-
-  openCompare() {
-    this.serverCompare.openDatabaseCompare();
   }
 
   private applyDatabaseBenchmarkMeta(benchmarkMeta: Benchmark[]) {

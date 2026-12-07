@@ -25,10 +25,12 @@ import type {
   VendorMetadata,
 } from "../../types/search-bar.types";
 import { getParameterType } from "../../utils/search-bar.utils";
+import { TooltipTrigger } from "../../../../directives/tooltip-trigger";
 
 @Component({
   selector: "sc-search-bar-geo-filters",
   imports: [
+    TooltipTrigger,
     FormsModule,
     LucideChevronDown,
     LucideDynamicIcon,
@@ -54,6 +56,7 @@ export class SearchBarGeoFilters {
   disabled = input(false);
   vendorRegionCollapsedVendors = input<Record<string, boolean>>({});
   maxVendorRegions = input(3);
+  idPrefix = input("");
 
   countryMetadataChanged = output<CountryMetadata[]>();
   continentMetadataChanged = output<ContinentMetadata[]>();
@@ -365,7 +368,7 @@ export class SearchBarGeoFilters {
     return this.vendorRegionCollapsedVendors()[vendorId] !== false;
   }
 
-  emitTooltip(event: MouseEvent | FocusEvent, content: string | undefined) {
+  emitTooltip(event: Element | Event, content: string | undefined) {
     if (content) {
       this.showTooltip.emit({ event, content });
     }

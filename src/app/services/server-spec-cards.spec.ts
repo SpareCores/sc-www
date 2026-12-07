@@ -96,7 +96,10 @@ describe("ServerSpecCards", () => {
     ]);
 
     expect(section.columns).toEqual(["Region / ID", "Spot", "Ondemand"]);
-    expect(section.rows[0].values).toEqual(["-", "1 USD/h"]);
+    expect(section.rows[0].values).toEqual([
+      "-",
+      '1 <span class="property_unit">USD/h</span>',
+    ]);
     expect(section.rows[0].warning).toContain("not currently orderable");
   });
 
@@ -128,8 +131,8 @@ describe("ServerSpecCards", () => {
     ]);
 
     expect(section.rows[0].values).toEqual([
-      "5.123 — 35.32 USD/h",
-      "45.02 USD/h",
+      '5.123 — 35.32 <span class="property_unit">USD/h</span>',
+      '45.02 <span class="property_unit">USD/h</span>',
     ]);
   });
 });

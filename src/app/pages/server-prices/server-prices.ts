@@ -4,16 +4,17 @@ import {
   PLATFORM_ID,
   OnInit,
   ViewChild,
-  viewChild,
   ElementRef,
   OnDestroy,
   inject,
+  TemplateRef,
+  viewChild,
 } from "@angular/core";
+import { DialogRef } from "@angular/cdk/dialog";
 import {
   BreadcrumbSegment,
   Breadcrumbs,
 } from "../../components/breadcrumbs/breadcrumbs";
-import { Button } from "../../components/button/button";
 import { KeeperAPI } from "../../services/keeper-api";
 import { OrderDir, ServerPriceWithPKs } from "../../../../sdk/data-contracts";
 import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
@@ -31,18 +32,22 @@ import {
 } from "@lucide/angular";
 import { CountryIdtoNamePipe } from "../../pipes/country-idto-name-pipe";
 import { PageHeader } from "../../components/page-header/page-header";
+import { PageActions } from "../../components/page-actions/page-actions";
 import { AcceleratorCountPipe } from "../../pipes/accelerator-count-pipe";
 import { StoragePipe } from "../../pipes/storage-pipe";
 import { AcceleratorMemoryPipe } from "../../pipes/accelerator-memory-pipe";
 import { SearchBar } from "../../components/search-bar/search-bar";
-import { Pagination } from "../../components/pagination/pagination";
-import { Dropdown } from "../../directives/dropdown";
+import { TableFooter } from "../../components/table-footer/table-footer";
+import { SelectDropdown } from "../../components/select-dropdown/select-dropdown";
+import { ColumnPicker } from "../../components/column-picker/column-picker";
 import { Analytics } from "../../services/analytics";
 import {
   AllocationType,
+  allocationLabel,
   allocationTypes,
   CurrencyOption,
   availableCurrencies,
+  currencyLabel,
 } from "../../tools/shared_data";
 import {
   ComparedServer,
@@ -64,6 +69,11 @@ import {
   buildServerPricesColumns,
   TableColumn,
 } from "../../tools/table-columns";
+import { TooltipTrigger } from "../../directives/tooltip-trigger";
+import { FilterModal } from "../../components/filter-modal/filter-modal";
+import { ListingFloatingActions } from "../../components/listing-floating-actions/listing-floating-actions";
+import { ModalDialog } from "../../services/modal-dialog";
+import { countActiveFilters } from "../../components/search-bar/utils/search-bar.utils";
 
 export type CountryMetadata = {
   continent: string;
@@ -96,6 +106,7 @@ export type RegionVendorMetadata = {
 @Component({
   selector: "sc-server-prices",
   imports: [
+    TooltipTrigger,
     FormsModule,
     Breadcrumbs,
     LucideDynamicIcon,
@@ -110,12 +121,15 @@ export type RegionVendorMetadata = {
     LucideCheck,
     LucideX,
     RouterModule,
-    Button,
     PageHeader,
+    PageActions,
     SearchBar,
-    Pagination,
+    TableFooter,
     LoadingSpinner,
-    Dropdown,
+    SelectDropdown,
+    ColumnPicker,
+    FilterModal,
+    ListingFloatingActions,
   ],
   templateUrl: "./server-prices.html",
   styleUrl: "./server-prices.css",
@@ -127,13 +141,17 @@ export class ServerPrices implements OnInit, OnDestroy {
   private router = inject(Router);
   private SEOHandler = inject(SeoHandler);
   private analytics = inject(Analytics);
-  currencyDropdown = viewChild<Dropdown>("currencyDropdown");
-  allocationDropdown = viewChild<Dropdown>("allocationDropdown");
-  pageDropdown = viewChild<Dropdown>("pageDropdown");
   private serverCompare = inject(CompareSelection);
   private toastService = inject(Toast);
   private destroyRef = inject(DestroyRef);
   private uiTooltip = inject(UiTooltip);
+  private modalDialog = inject(ModalDialog);
+
+  readonly filterModalTemplate = viewChild.required<TemplateRef<unknown>>(
+    "filterModalTemplate",
+  );
+
+  private filterModalRef: DialogRef | null = null;
 
   private subscription = new Subscription();
   private searchRequestId = 0;
@@ -175,7 +193,12 @@ export class ServerPrices implements OnInit, OnDestroy {
       icon: "database",
       collapsed: true,
     },
-    { category_id: "vendor", name: "Vendor", icon: "home", collapsed: true },
+    {
+      category_id: "vendor",
+      name: "Vendor",
+      icon: "home",
+      collapsed: true,
+    },
     { category_id: "region", name: "Region", icon: "hotel", collapsed: true },
   ];
 
@@ -200,6 +223,9 @@ export class ServerPrices implements OnInit, OnDestroy {
 
   selectedCurrency = this.availableCurrencies[0];
 
+  readonly currencyLabel = currencyLabel;
+  readonly allocationLabel = allocationLabel;
+
   limit = 25;
   page = 1;
   totalPages = 0;
@@ -216,6 +242,7 @@ export class ServerPrices implements OnInit, OnDestroy {
   modalSearch: any;
 
   isLoading = true;
+  hasLoadedServers = false;
 
   freetextSearchInput: string | null = null;
   modalSubmitted = false;
@@ -351,10 +378,35 @@ export class ServerPrices implements OnInit, OnDestroy {
     this.searchAbortController?.abort();
     this.subscription.unsubscribe();
     this.toastService.removeToast(QUERY_ERROR_SERVER_PRICES_TOAST_ID);
+    this.filterModalRef?.close();
   }
 
   toggleCollapse() {
     this.isCollapsed = !this.isCollapsed;
+  }
+
+  activeFilterCount() {
+    return countActiveFilters(
+      this.query,
+      this.searchParameters ?? [],
+      this.filterCategories,
+    );
+  }
+
+  openFilterModal() {
+    if (this.filterModalRef) {
+      return;
+    }
+
+    const ref = this.modalDialog.open(this.filterModalTemplate());
+    ref.closed.subscribe(() => {
+      this.filterModalRef = null;
+    });
+    this.filterModalRef = ref;
+  }
+
+  clearFilters() {
+    this.searchBarChanged({});
   }
 
   getMemory(item: ServerPriceWithPKs) {
@@ -517,6 +569,7 @@ export class ServerPrices implements OnInit, OnDestroy {
             this.searchAbortController = null;
           }
           this.isLoading = false;
+          this.hasLoadedServers = true;
         }
       });
   }
@@ -621,6 +674,16 @@ export class ServerPrices implements OnInit, OnDestroy {
     });
   }
 
+  setColumnVisibility(columnName: string, show: boolean) {
+    const column = this.possibleColumns.find(
+      (item) => item.name === columnName,
+    );
+    if (column) {
+      column.show = show;
+      this.refreshColumns();
+    }
+  }
+
   refreshColumns(save = true) {
     this.tableColumns = this.possibleColumns.filter((column) => column.show);
 
@@ -633,21 +696,17 @@ export class ServerPrices implements OnInit, OnDestroy {
     }
   }
 
-  selectCurrency(currency: any) {
+  selectCurrency(currency: CurrencyOption) {
     this.selectedCurrency = currency;
 
     this.searchOptionsChanged(this.query);
-
-    this.currencyDropdown()?.hide();
   }
 
-  selectAllocation(allocation: any) {
+  selectAllocation(allocation: AllocationType) {
     this.allocation = allocation;
     this.page = 1;
 
     this.searchOptionsChanged(this.query);
-
-    this.allocationDropdown()?.hide();
   }
 
   selectPageSize(limit: number) {
@@ -655,7 +714,6 @@ export class ServerPrices implements OnInit, OnDestroy {
     this.page = 1;
 
     this.searchOptionsChanged(this.query);
-    this.pageDropdown()?.hide();
 
     window.scrollTo(0, 0);
   }
@@ -726,7 +784,7 @@ export class ServerPrices implements OnInit, OnDestroy {
     this.modalSearch?.hide();
   }
 
-  showTooltip(el: any, content: string, autoHide = false) {
+  showTooltip(el: Element | Event, content: string, autoHide = false) {
     this.tooltipContent = content;
     const tooltip = this.tooltip.nativeElement;
     this.uiTooltip.show(tooltip, el, {
@@ -794,21 +852,6 @@ export class ServerPrices implements OnInit, OnDestroy {
           }
         : undefined,
     );
-  }
-
-  compareCount() {
-    return this.serverCompare.serverCompareCount();
-  }
-
-  clearCompare() {
-    this.serverCompare.clearCompare();
-    this.servers?.forEach((server: any) => {
-      server.selected = false;
-    });
-  }
-
-  openCompare() {
-    this.serverCompare.openCompare();
   }
 
   showAPIReference(item: any) {
