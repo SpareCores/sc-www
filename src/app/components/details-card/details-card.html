@@ -28,6 +28,7 @@
           class="sc-kv-table w-full"
           [class.sc-kv-table--fixed-rows]="fixedRows()"
           [class.details_card_columns]="!!section.columns"
+          [class.whitespace-nowrap]="!!section.noWrap"
         >
           @if (section.columns) {
             <thead>

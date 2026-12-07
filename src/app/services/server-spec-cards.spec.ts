@@ -132,6 +132,7 @@ describe("ServerSpecCards", () => {
         "circle-check-big",
       ]);
       expect(section.centeredColumns).toEqual([5, 6]);
+      expect(section.noWrap).toBeTrue();
       expect(section.rows[0].tooltips?.[0].content).toBe("Zeta disk");
       expect(section.rows[1].values[4]).toBe("x");
       expect(section.rows[1].values[5]).toBe("-");

@@ -68,6 +68,7 @@ describe("DetailsCard", () => {
         name: "Storage",
         columns: ["Storage", "Status"],
         centeredColumns: [1],
+        noWrap: true,
         rows: [{ id: "a", name: "Disk", values: ["circle-x"] }],
       },
     ]);
@@ -80,6 +81,9 @@ describe("DetailsCard", () => {
     expect(headers[0].className).not.toContain("details_card_centered");
     expect(headers[1].className).toContain("details_card_centered");
     expect(cell.className).toContain("details_card_centered");
+    expect(element.querySelector("table")?.className).toContain(
+      "whitespace-nowrap",
+    );
     expect(cell.querySelector(".property_value")?.className).toContain(
       "text-red-500",
     );

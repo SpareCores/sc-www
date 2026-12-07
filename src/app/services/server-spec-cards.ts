@@ -369,6 +369,7 @@ export class ServerSpecCards {
         name: "Compatible Block Storage",
         columns: COMPATIBLE_STORAGE_COLUMNS,
         centeredColumns: COMPATIBLE_STORAGE_CENTERED_COLUMNS,
+        noWrap: true,
         rows: rows.map(({ row }) => row),
       },
     ];
