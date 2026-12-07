@@ -152,17 +152,28 @@
               (hideTooltip)="hideTooltip()"
             ></sc-search-bar-custom-controls>
 
+            @let trailingParameters =
+              getTrailingParametersByCategory(filter.category_id);
             @for (
-              parameter of getTrailingParametersByCategory(filter.category_id);
+              parameter of trailingParameters;
               track getParameterTrackId(parameter)
             ) {
-              <ng-container
-                [ngTemplateOutlet]="parameterTemplate"
-                [ngTemplateOutletContext]="{
-                  parameter: parameter,
-                  filterCategoryId: filter.category_id,
-                }"
-              ></ng-container>
+              <div
+                [class.pt-2]="
+                  $index > 0 &&
+                  getParameterType(trailingParameters[$index - 1]) ===
+                    'checkbox' &&
+                  getParameterType(parameter) !== 'checkbox'
+                "
+              >
+                <ng-container
+                  [ngTemplateOutlet]="parameterTemplate"
+                  [ngTemplateOutletContext]="{
+                    parameter: parameter,
+                    filterCategoryId: filter.category_id,
+                  }"
+                ></ng-container>
+              </div>
             }
           </div>
         }
