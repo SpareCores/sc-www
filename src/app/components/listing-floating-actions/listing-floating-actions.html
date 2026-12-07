@@ -1,0 +1,36 @@
+<div
+  class="sc-floating-actions"
+  [class.sc-floating-actions--collapsed]="sidebarCollapsed()"
+>
+  <div class="sc-floating-actions__bar">
+    <sc-button
+      labelClass="sc-button__label--fit"
+      buttonClass="sc-button--floating"
+      [label]="label()"
+      [icon]="icon()"
+      iconPosition="start"
+      [badge]="filterCount() > 0 ? filterCount() : null"
+      [ariaLabel]="
+        filterCount() > 0
+          ? ariaLabel() + ', ' + filterCount() + ' active'
+          : ariaLabel()
+      "
+      data-ph-capture-attribute-sc-event="listing filters open"
+      (buttonClick)="openFilters.emit()"
+    ></sc-button>
+    @if (filterCount() > 0) {
+      <sc-button
+        labelClass="sc-button__label--fit"
+        buttonClass="sc-button--floating"
+        label="Clear"
+        [icon]="clearIcon()"
+        iconPosition="start"
+        color="danger"
+        ariaLabel="Clear filters"
+        title="Clear filters"
+        data-ph-capture-attribute-sc-event="listing filters clear"
+        (buttonClick)="clearFilters.emit()"
+      ></sc-button>
+    }
+  </div>
+</div>

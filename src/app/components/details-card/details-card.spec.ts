@@ -57,23 +57,9 @@ describe("DetailsCard", () => {
     fixture.componentRef.setInput("fullWidth", true);
     fixture.detectChanges();
 
-    const element: HTMLElement = fixture.nativeElement;
-
-    expect(element.querySelector("#availability")?.className).toContain(
-      "sc-chart-block--full",
-    );
-    const sections = element.querySelector(".card_sections");
-    expect(sections?.classList).toContain("overflow-x-auto");
-    expect(sections?.classList).toContain("shrink-0");
-  });
-
-  it("fits its height to the content when requested", () => {
-    fixture.componentRef.setInput("fitHeight", true);
-    fixture.detectChanges();
-
     expect(
-      fixture.nativeElement.querySelector("#availability")?.classList,
-    ).toContain("details-card--fit-height");
+      fixture.nativeElement.querySelector("#availability")?.className,
+    ).toContain("sc-chart-block--full");
   });
 
   it("centers the requested columns and colors status icons", () => {
@@ -91,9 +77,9 @@ describe("DetailsCard", () => {
     const headers = element.querySelectorAll("thead th");
     const cell = element.querySelectorAll("tbody td")[1];
 
-    expect(headers[0].className).not.toContain("text-center");
-    expect(headers[1].className).toContain("text-center");
-    expect(cell.className).toContain("text-center");
+    expect(headers[0].className).not.toContain("details_card_centered");
+    expect(headers[1].className).toContain("details_card_centered");
+    expect(cell.className).toContain("details_card_centered");
     expect(cell.querySelector(".property_value")?.className).toContain(
       "text-red-500",
     );

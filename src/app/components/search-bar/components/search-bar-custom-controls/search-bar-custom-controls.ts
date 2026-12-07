@@ -27,10 +27,18 @@ import {
   normalizeCommittedPowerOfTwoStepperValue,
   parsePowerOfTwoStepperNumericValue,
 } from "../../utils/search-bar.utils";
+import { TooltipTrigger } from "../../../../directives/tooltip-trigger";
 
 @Component({
   selector: "sc-search-bar-custom-controls",
-  imports: [CommonModule, LucideDynamicIcon, LucideInfo, Stepper, LucideX],
+  imports: [
+    TooltipTrigger,
+    CommonModule,
+    LucideDynamicIcon,
+    LucideInfo,
+    Stepper,
+    LucideX,
+  ],
   templateUrl: "./search-bar-custom-controls.html",
 })
 export class SearchBarCustomControls {
@@ -40,6 +48,8 @@ export class SearchBarCustomControls {
   parameters = input<SearchBarParameter[]>([]);
   parameterPlacements = input<SearchBarParameterPlacement[]>([]);
   filterCategoryId = input.required<string>();
+  idPrefix = input("");
+  compactFromXl = input(false);
   parameterTemplate =
     input.required<TemplateRef<SearchBarParameterTemplateContext>>();
 
@@ -415,13 +425,27 @@ export class SearchBarCustomControls {
     this.benchmarkConfigDropdownOpen[control.name] = false;
   }
 
+  isInlineControl(control: SearchBarCustomControl): boolean {
+    return (
+      this.compactFromXl() && control.type === "checkbox" && !control.nested
+    );
+  }
+
+  isWideControl(control: SearchBarCustomControl): boolean {
+    return (
+      control.type === "serverAutocomplete" ||
+      control.type === "benchmarkConfigSelect" ||
+      !!control.sectionHeader
+    );
+  }
+
   focusControl(name: string): boolean {
     if (!isPlatformBrowser(this.platformId)) {
       return false;
     }
 
     const element = document.getElementById(
-      `custom_control_input_${name}`,
+      `${this.idPrefix()}custom_control_input_${name}`,
     ) as HTMLInputElement | null;
 
     if (!element || element.disabled) {
@@ -568,7 +592,7 @@ export class SearchBarCustomControls {
     return `${parameter.name}_${String(parameter.schema.title || "")}`;
   }
 
-  emitTooltip(event: MouseEvent | FocusEvent, content: string | undefined) {
+  emitTooltip(event: Element | Event, content: string | undefined) {
     if (content) {
       this.showTooltip.emit({ event, content });
     }
