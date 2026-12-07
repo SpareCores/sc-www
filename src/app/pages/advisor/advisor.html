@@ -4,10 +4,10 @@
     isLoadingBaselineBenchmarkScores()
   "
 >
-  <div class="content pt-16 pb-16">
+  <div class="content pt-4 pb-8 sm:pt-8 lg:pt-16 lg:pb-16">
     <sc-breadcrumbs [segments]="displayBreadcrumbs()"></sc-breadcrumbs>
 
-    <div class="flex flex-col gap-4 my-8 mx-2 xl:mx-0">
+    <div class="flex flex-col gap-4 mt-4 mb-4 sm:mt-8 sm:mb-8 content-gutter">
       <sc-page-header
         icon="bot"
         [title]="displayTitle()"
@@ -19,7 +19,7 @@
         [showEdit]="!!exactSavedAssessment()"
         editAriaLabel="Edit assessment"
         [showShare]="true"
-        [copyLink]="true"
+        [actionsFromSm]="true"
         shareButtonId="advisor_share_button"
         (bookmarkClick)="toggleSavedAssessment()"
         (editClick)="openSaveAssessmentModal()"
@@ -27,6 +27,7 @@
         <sc-button
           id="advisor_example_button"
           label="Example"
+          [compact]="true"
           icon="dices"
           iconPosition="start"
           variant="outline"
@@ -36,13 +37,14 @@
         <sc-button
           id="advisor_introduction_button"
           label="Introduction"
+          [compact]="true"
           icon="tv-minimal-play"
           iconPosition="start"
           variant="outline"
           (click)="openIntroductionModal()"
         ></sc-button>
       </sc-page-header>
-      <div class="text-white text-xl lg:pr-16">
+      <div class="sc-page-description">
         {{ displayDescription() }}
       </div>
     </div>
@@ -61,7 +63,7 @@
         modalTitle="Advisor introduction"
         size="4xl"
       >
-        <div class="p-4">
+        <div class="my-auto p-4">
           @if (showIntroductionVideo) {
             <iframe
               width="100%"
@@ -87,7 +89,26 @@
       </sc-modal>
     </ng-template>
 
-    <div class="advisor-page-body mx-2 xl:mx-0">
+    <ng-template #filterModalTemplate>
+      <sc-filter-modal
+        [query]="query()"
+        [extraParameters]="advisorSearchBarExtraParameters()"
+        [filterCategories]="advisorFilterCategories"
+        [searchParameters]="searchParameters"
+        [customControls]="customControls()"
+        [parameterPlacements]="advisorParameterPlacements"
+        [extraCategoryCounts]="advisorFilterCategoryCounts()"
+        [applyDisabledReason]="filterModalApplyDisabledReason()"
+        [showTopSection]="false"
+        clearIcon="bot-x"
+        applyIcon="bot-check"
+        (searchChanged)="onSearchChanged($event)"
+        (customControlChanged)="onCustomControlChanged($event)"
+        (clearAll)="clearFilters()"
+      ></sc-filter-modal>
+    </ng-template>
+
+    <div class="advisor-page-body content-gutter">
       <div
         class="advisor-filter-bar bg-primary"
         [class.advisor-filter-bar-collapsed]="isCollapsed()"
@@ -136,20 +157,19 @@
                 icon="funnel-x"
                 iconPosition="start"
                 size="small"
+                variant="outline"
+                color="danger"
                 class="w-full"
-                (click)="clearFilters()"
+                data-ph-capture-attribute-sc-event="advisor filters clear"
+                [disabled]="activeFilterCount() === 0"
+                (buttonClick)="clearFilters()"
               ></sc-button>
             </div>
           }
         </div>
       </div>
 
-      <div
-        class="advisor-results flex flex-col gap-4"
-        [class.advisor-results--compare-active]="
-          compareCount() >= 2 && selectedBaselineServer()
-        "
-      >
+      <div class="advisor-results flex flex-col gap-4">
         <div class="advisor-toolbar">
           @if (recommendationSummary(); as summary) {
             <div
@@ -168,36 +188,74 @@
             </div>
           }
 
-          <sc-button
-            id="advisor_compare_baseline_button"
-            [label]="baselineCompareButtonLabel()"
-            icon="scale"
-            iconPosition="start"
-            [variant]="isBaselineSelectedForCompare() ? 'solid' : 'outline'"
-            [disabled]="!selectedBaselineServer()"
-            (click)="toggleBaselineCompare()"
-          ></sc-button>
-
-          <div class="advisor-top-controls">
-            <div>
+          <div class="advisor-toolbar-buttons">
+            <sc-page-actions
+              [bookmarkGuestLocked]="!isAuthenticated()"
+              [bookmarkActive]="!!exactSavedAssessment()"
+              [bookmarkDisabled]="
+                !exactSavedAssessment() && !canSaveAssessment()
+              "
+              [bookmarkLoading]="isDeleteAssessmentPending()"
+              [showEdit]="!!exactSavedAssessment()"
+              editAriaLabel="Edit assessment"
+              shareButtonId="advisor_share_button_mobile"
+              (bookmarkClick)="toggleSavedAssessment()"
+              (editClick)="openSaveAssessmentModal()"
+            >
               <sc-button
-                id="advisor_currency_button"
-                [scDropdown]="currencyPanel"
-                #currencyDropdown="scDropdown"
-                [label]="selectedCurrency().slug"
+                id="advisor_example_button_mobile"
+                label="Example"
+                [compact]="true"
+                icon="dices"
+                iconPosition="start"
+                variant="outline"
+                [routerLink]="['/advisor']"
+                [queryParams]="advisorExampleQueryParams"
+              ></sc-button>
+              <sc-button
+                id="advisor_introduction_button_mobile"
+                label="Introduction"
+                [compact]="true"
+                icon="tv-minimal-play"
+                iconPosition="start"
+                variant="outline"
+                (click)="openIntroductionModal()"
+              ></sc-button>
+            </sc-page-actions>
+
+            <sc-button
+              id="advisor_compare_baseline_button"
+              [compact]="true"
+              [label]="baselineCompareButtonLabel()"
+              [icon]="isBaselineSelectedForCompare() ? 'scale-off' : 'scale'"
+              iconPosition="start"
+              variant="outline"
+              [color]="isBaselineSelectedForCompare() ? 'danger' : 'brand'"
+              [disabled]="!selectedBaselineServer()"
+              (click)="toggleBaselineCompare()"
+            ></sc-button>
+
+            <div class="advisor-top-controls">
+              <sc-select-dropdown
+                buttonId="advisor_currency_button"
+                panelId="advisor_currency_options"
                 icon="credit-card"
-                variant="dropdown"
-              ></sc-button>
-            </div>
+                compactIcon="credit-card"
+                [label]="selectedCurrency().slug"
+                [options]="availableCurrencies"
+                [selected]="selectedCurrency()"
+                [optionLabel]="currencyLabel"
+                (selectedChange)="selectCurrency($event)"
+              ></sc-select-dropdown>
 
-            <div>
-              <sc-button
-                id="advisor_column_button"
-                [scDropdown]="columnPanel"
-                label="Columns"
-                icon="columns-3-cog"
-                variant="dropdown"
-              ></sc-button>
+              <sc-column-picker
+                buttonId="advisor_column_button"
+                panelId="advisor_column_options"
+                [columns]="possibleColumns()"
+                (visibilityChange)="
+                  setColumnVisibility($event.name, $event.show)
+                "
+              ></sc-column-picker>
             </div>
           </div>
         </div>
@@ -223,8 +281,9 @@
                           @if (column.info) {
                             <svg
                               lucideInfo
-                              (mouseenter)="showTooltip($event, column.info)"
-                              (mouseleave)="hideTooltip()"
+                              scTooltipTrigger
+                              (tooltipOpen)="showTooltip($event, column.info)"
+                              (tooltipClose)="hideTooltip()"
                               class="h-4 w-4 text-gray-200"
                             ></svg>
                           }
@@ -292,7 +351,9 @@
                                   recommendation.api_reference,
                                 ]"
                               >
-                                <div class="text-sm text-white flex gap-1">
+                                <div
+                                  class="text-xs sm:text-sm text-white flex gap-1"
+                                >
                                   <span class="whitespace-nowrap">
                                     {{
                                       recommendation.display_name ||
@@ -331,7 +392,7 @@
                                 />
                               </div>
                             } @else {
-                              <div class="text-white text-sm">
+                              <div class="text-white text-xs sm:text-sm">
                                 {{ advisorUi.getVendorName(recommendation) }}
                               </div>
                             }
@@ -339,7 +400,9 @@
                         }
                         @if (column.type === "score") {
                           <td>
-                            <div class="text-sm text-white whitespace-nowrap">
+                            <div
+                              class="text-xs sm:text-sm text-white whitespace-nowrap"
+                            >
                               {{ advisorUi.formatScore(recommendation.score) }}
                               @if (
                                 getScoreDelta(recommendation);
@@ -383,7 +446,9 @@
                         @if (column.type === "score_per_price") {
                           <td>
                             @if (recommendation.score_per_price) {
-                              <div class="text-sm text-white whitespace-nowrap">
+                              <div
+                                class="text-xs sm:text-sm text-white whitespace-nowrap"
+                              >
                                 {{
                                   advisorUi.formatScore(
                                     recommendation.score_per_price
@@ -424,7 +489,9 @@
                         }
                         @if (column.type === "processor") {
                           <td>
-                            <div class="text-sm text-white whitespace-nowrap">
+                            <div
+                              class="text-xs sm:text-sm text-white whitespace-nowrap"
+                            >
                               {{ recommendation.vcpus || 0 }} vCPUs
                               @if (recommendation.cpu_architecture) {
                                 <span
@@ -459,7 +526,9 @@
                         }
                         @if (column.type === "cpu_model") {
                           <td>
-                            <div class="text-sm text-white flex gap-1">
+                            <div
+                              class="text-xs sm:text-sm text-white flex gap-1"
+                            >
                               <span>{{
                                 advisorUi.getModelDetail(
                                   recommendation,
@@ -582,13 +651,15 @@
                                 }
                               </div>
                             } @else {
-                              <div class="text-sm text-white">-</div>
+                              <div class="text-xs sm:text-sm text-white">-</div>
                             }
                           </td>
                         }
                         @if (column.type === "benchmark") {
                           <td>
-                            <div class="text-sm text-white whitespace-nowrap">
+                            <div
+                              class="text-xs sm:text-sm text-white whitespace-nowrap"
+                            >
                               {{
                                 advisorUi.formatScore(
                                   getBenchmarkDisplayScore(recommendation)
@@ -676,7 +747,9 @@
                               );
                               as efficiencyValue
                             ) {
-                              <div class="text-sm text-white whitespace-nowrap">
+                              <div
+                                class="text-xs sm:text-sm text-white whitespace-nowrap"
+                              >
                                 {{ advisorUi.formatScore(efficiencyValue) }}
                                 @if (
                                   !isSelectedBaselineRecommendation(
@@ -720,7 +793,9 @@
                         }
                         @if (column.type === "memory") {
                           <td>
-                            <div class="text-sm text-white whitespace-nowrap">
+                            <div
+                              class="text-xs sm:text-sm text-white whitespace-nowrap"
+                            >
                               {{ advisorUi.formatMemory(recommendation) }}
                               @if (
                                 getComparableResourceDelta(
@@ -768,7 +843,9 @@
                         }
                         @if (column.type === "accelerator") {
                           <td>
-                            <div class="text-sm text-white whitespace-nowrap">
+                            <div
+                              class="text-xs sm:text-sm text-white whitespace-nowrap"
+                            >
                               {{
                                 recommendation.accelerator_count
                                   | acceleratorCount
@@ -812,7 +889,7 @@
                         }
                         @if (column.type === "accelerator_memory_min") {
                           <td>
-                            <div class="text-sm text-white">
+                            <div class="text-xs sm:text-sm text-white">
                               {{
                                 recommendation.accelerator_memory_min
                                   | acceleratorMemory
@@ -854,7 +931,7 @@
                         }
                         @if (column.type === "accelerator_memory_total") {
                           <td>
-                            <div class="text-sm text-white">
+                            <div class="text-xs sm:text-sm text-white">
                               {{
                                 recommendation.accelerator_memory_total
                                   | acceleratorMemory
@@ -896,7 +973,9 @@
                         }
                         @if (column.type === "accelerator_model") {
                           <td>
-                            <div class="text-sm text-white flex gap-1">
+                            <div
+                              class="text-xs sm:text-sm text-white flex gap-1"
+                            >
                               <span>{{
                                 advisorUi.getModelDetail(
                                   recommendation,
@@ -920,7 +999,9 @@
                         }
                         @if (column.type === "storage") {
                           <td>
-                            <div class="text-sm text-white whitespace-nowrap">
+                            <div
+                              class="text-xs sm:text-sm text-white whitespace-nowrap"
+                            >
                               {{ recommendation.storage_size | storage }}
                               @if (
                                 getComparableResourceDelta(
@@ -959,7 +1040,9 @@
                         }
                         @if (column.type === "price") {
                           <td>
-                            <div class="text-sm text-white whitespace-nowrap">
+                            <div
+                              class="text-xs sm:text-sm text-white whitespace-nowrap"
+                            >
                               {{
                                 advisorUi.formatPrice(
                                   recommendation,
@@ -1297,23 +1380,40 @@
                           <strong>{{ emptyBaselineWorkloadMessage }}</strong>
                           {{ emptyBaselineWorkloadActionMessage }}
                         } @else if (missingInputs.length) {
-                          Please select
-                          @for (
-                            missingInput of missingInputs;
-                            track missingInput;
-                            let isFirst = $first;
-                            let isLast = $last
-                          ) {
-                            @if (!isFirst) {
-                              @if (isLast) {
-                                <span> and </span>
-                              } @else {
-                                <span>, </span>
+                          <ng-template #missingInputsMessage>
+                            Please select
+                            @for (
+                              missingInput of missingInputs;
+                              track missingInput;
+                              let isFirst = $first;
+                              let isLast = $last
+                            ) {
+                              @if (!isFirst) {
+                                @if (isLast) {
+                                  <span> and </span>
+                                } @else {
+                                  <span>, </span>
+                                }
                               }
+                              <strong>{{ missingInput }}</strong>
                             }
-                            <strong>{{ missingInput }}</strong>
-                          }
-                          to get started.
+                            to get started.
+                          </ng-template>
+                          <button
+                            type="button"
+                            class="sc-link cursor-pointer xl:hidden"
+                            data-ph-capture-attribute-sc-event="advisor empty state get started"
+                            (click)="openFilterModal()"
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="missingInputsMessage"
+                            ></ng-container>
+                          </button>
+                          <span class="hidden xl:inline">
+                            <ng-container
+                              [ngTemplateOutlet]="missingInputsMessage"
+                            ></ng-container>
+                          </span>
                         } @else {
                           {{ recommendationEmptyStateMessage() }}
                         }
@@ -1340,117 +1440,30 @@
             {{ tooltipContent() }}
           </div>
 
-          <div class="flex justify-between mt-4 flex-wrap gap-4">
-            <div class="flex items-center gap-2">
-              <sc-button
-                id="advisor_pagesize_button"
-                [scDropdown]="pageSizePanel"
-                [dropdownFlip]="true"
-                [dropdownPlacement]="'bottom-start'"
-                #pageDropdown="scDropdown"
-                [label]="'' + limit()"
-                icon="chevron-down"
-                variant="dropdown"
-              ></sc-button>
-              <span class="text-white">items per page</span>
-            </div>
-
-            <div>
-              <sc-pagination
-                baseURL="/advisor"
-                [currentPage]="page()"
-                [totalPages]="totalPages()"
-                [baseQueryParams]="getUrlStateQueryParams()"
-              >
-              </sc-pagination>
-            </div>
-          </div>
+          <sc-table-footer
+            baseURL="/advisor"
+            [limit]="limit()"
+            [pageLimits]="pageLimits"
+            [page]="page()"
+            [totalPages]="totalPages()"
+            [baseQueryParams]="getUrlStateQueryParams()"
+            (limitChange)="selectPageSize($event)"
+          ></sc-table-footer>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<ng-template #pageSizePanel>
-  <div id="advisor_pagesize_options" class="sc-dropdown w-44">
-    <ul class="sc-dropdown__list" aria-labelledby="advisor_pagesize_button">
-      @for (pageLimit of pageLimits; track $index) {
-        <li
-          class="sc-dropdown__option"
-          (click)="selectPageSize(pageLimit)"
-          (keydown.enter)="selectPageSize(pageLimit)"
-          (keydown.space)="selectPageSize(pageLimit); $event.preventDefault()"
-          role="option"
-          [attr.aria-selected]="pageLimit === limit()"
-          tabindex="0"
-        >
-          <div class="text-sm text-white">{{ pageLimit }}</div>
-        </li>
-      }
-    </ul>
-  </div>
-</ng-template>
-
-<ng-template #currencyPanel>
-  <div id="advisor_currency_options" class="sc-dropdown w-52">
-    <ul class="sc-dropdown__list" aria-labelledby="advisor_currency_button">
-      @for (currency of availableCurrencies; track currency.name) {
-        <li
-          class="sc-dropdown__option"
-          (click)="selectCurrency(currency)"
-          (keydown.enter)="selectCurrency(currency); $event.preventDefault()"
-          (keydown.space)="selectCurrency(currency); $event.preventDefault()"
-          role="option"
-          [attr.aria-selected]="currency === selectedCurrency()"
-          tabindex="0"
-        >
-          <div class="text-sm text-white">
-            {{ currency.name }} ({{ currency.symbol }})
-          </div>
-        </li>
-      }
-    </ul>
-  </div>
-</ng-template>
-
-<ng-template #columnPanel>
-  <div id="advisor_column_options" class="sc-dropdown w-56">
-    <ul class="sc-dropdown__list px-3" aria-labelledby="advisor_column_button">
-      @for (column of possibleColumns(); track column.name) {
-        <li class="flex py-1 gap-2 items-center">
-          <input
-            type="checkbox"
-            [checked]="column.show"
-            (change)="
-              setColumnVisibility(column.name, $any($event.target).checked)
-            "
-            class="focus:ring-emerald-400 accent-emerald-400 text-emerald-400 outline-hidden cursor-pointer"
-          />
-          <div class="text-sm text-white">{{ column.name }}</div>
-        </li>
-      }
-    </ul>
-  </div>
-</ng-template>
-
-@if (compareCount() >= 2 && selectedBaselineServer()) {
-  <div class="advisor-compare-bar">
-    <div class="advisor-compare-bar-actions">
-      <sc-button
-        label="Clear"
-        icon="circle-x"
-        iconPosition="start"
-        color="danger"
-        class="advisor-compare-bar-button"
-        (click)="clearCompareSelection()"
-      ></sc-button>
-      <sc-button
-        [label]="'Compare (' + compareCount() + ')'"
-        icon="scale"
-        iconPosition="start"
-        class="advisor-compare-bar-button"
-        (click)="openCompare()"
-      ></sc-button>
-    </div>
-  </div>
-}
+@let filterButtonLabel =
+  missingRequiredInputs().length ? "Get started" : "Fine-tune";
+<sc-listing-floating-actions
+  [filterCount]="activeFilterCount()"
+  [sidebarCollapsed]="isCollapsed()"
+  [label]="filterButtonLabel"
+  [ariaLabel]="filterButtonLabel"
+  icon="bot"
+  clearIcon="bot-x"
+  (openFilters)="openFilterModal()"
+  (clearFilters)="clearFilters()"
+></sc-listing-floating-actions>

@@ -180,7 +180,7 @@ export class ServerSpecCards {
       return "-";
     }
 
-    const unit = `${price.currency}/${reduceUnitName(price.unit)}`;
+    const unit = `<span class="property_unit">${price.currency}/${reduceUnitName(price.unit)}</span>`;
     const min = Number(price.min.toPrecision(4));
     const max = Number(price.max.toPrecision(4));
 

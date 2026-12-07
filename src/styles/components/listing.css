@@ -1,18 +1,12 @@
 .sc-filter-sidebar {
+  display: none;
   position: relative;
-  width: 20rem;
-  transition: width 0.2s ease-in-out;
 }
 
 .sc-filter-sidebar--sticky {
   position: sticky;
   top: 5rem;
   z-index: 1;
-}
-
-.sc-filter-sidebar--collapsed {
-  width: 0rem;
-  min-width: unset;
 }
 
 .sc-filter-sidebar__collapser {
@@ -34,27 +28,90 @@
   cursor: pointer;
 }
 
+.sc-filter-sidebar--collapsed .sc-filter-sidebar__collapser svg {
+  rotate: 180deg;
+}
+
 .sc-listing-results--narrow {
-  width: calc(100% - 20rem);
+  width: 100%;
 }
 
 .sc-listing-toolbar {
-  height: 4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+  .sc-listing-toolbar {
+    gap: 1rem;
+    min-height: 4rem;
+    padding-block: 0.5rem;
+  }
 }
 
 .sc-floating-actions {
   position: fixed;
-  bottom: 2rem;
-  left: calc(50% + 10rem);
-  transform: translateX(-50%);
-  z-index: 100;
-}
-
-.sc-floating-actions--collapsed {
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
   left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
 }
 
 .sc-floating-actions sc-button {
+  flex: none;
   width: max-content;
-  min-width: 9rem;
+}
+
+.sc-floating-actions__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+  .sc-floating-actions {
+    bottom: 2rem;
+  }
+
+  .sc-floating-actions sc-button {
+    min-width: 9rem;
+  }
+
+  .sc-floating-actions__bar {
+    gap: 1rem;
+  }
+}
+
+@media (width >= theme(--breakpoint-xl)) {
+  .sc-filter-sidebar {
+    display: block;
+    width: 20rem;
+    transition: width 0.2s ease-in-out;
+  }
+
+  .sc-filter-sidebar--collapsed {
+    width: 0rem;
+    min-width: unset;
+  }
+
+  .sc-listing-results--narrow {
+    width: calc(100% - 20rem);
+  }
+
+  .sc-listing-toolbar {
+    flex-wrap: nowrap;
+    height: 4rem;
+    padding-block: 0;
+  }
+
+  .sc-floating-actions {
+    left: calc(50% + 10rem);
+  }
+
+  .sc-floating-actions--collapsed {
+    left: 50%;
+  }
 }
