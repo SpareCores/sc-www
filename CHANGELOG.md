@@ -22,6 +22,8 @@ Improvements:
 - Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
   top-level entries named "Server Compare" and "Database Compare" (#355)
 - Even spacing above the "Status" filter in the Servers listing sidebar (#355)
+- The Name & Provider column of the Servers listing always stays visible, so the other
+  column choices are kept in the `columns` URL parameter (#355)
 - The System Resources and Accelerators card no longer lists the raw Compatible Storage
   IDs and Bootable Storage IDs; the Compatible Block Storage card replaces them (#358)
 - The Availability card of the Server details page shows the range of zone prices in

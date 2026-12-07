@@ -12,18 +12,22 @@
     <ul class="sc-dropdown__list px-3" [attr.aria-labelledby]="buttonId()">
       @for (column of columns(); track column.name) {
         <li>
-          <label class="flex cursor-pointer items-center gap-2 py-1">
+          <label
+            class="flex items-center gap-2 py-1"
+            [class.cursor-pointer]="!column.locked"
+          >
             <input
               #checkbox
               type="checkbox"
               [checked]="column.show"
+              [disabled]="column.locked"
               (change)="
                 visibilityChange.emit({
                   name: column.name,
                   show: checkbox.checked,
                 })
               "
-              class="focus:ring-emerald-400 accent-emerald-400 text-emerald-400 outline-hidden cursor-pointer"
+              class="focus:ring-emerald-400 accent-emerald-400 text-emerald-400 outline-hidden cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             />
             <span class="text-sm text-white">{{ column.name }}</span>
           </label>

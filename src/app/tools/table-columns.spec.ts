@@ -17,7 +17,7 @@ import {
 const ADVISOR_WORKLOAD_SCORE_TOOLTIP = "Selected workload score.";
 
 const EXPECTED_SERVER_LISTING_COLUMNS: TableColumn[] = [
-  { name: "NAME & PROVIDER", show: true, type: "name" },
+  { name: "NAME & PROVIDER", show: true, locked: true, type: "name" },
   {
     name: "VENDOR",
     show: false,

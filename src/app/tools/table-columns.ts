@@ -45,6 +45,7 @@ export type TableColumn = {
   type: TableColumnType;
   key?: string;
   show: boolean;
+  locked?: boolean;
   orderField?: string | null;
   info?: string;
 };
@@ -327,7 +328,7 @@ const COLUMNS = {
 
 export function buildServerListingColumns(): TableColumn[] {
   return [
-    { ...COLUMNS.name, show: true },
+    { ...COLUMNS.name, show: true, locked: true },
     { ...COLUMNS.vendor, show: false },
     { ...COLUMNS.architecture, show: false },
     { ...COLUMNS.processor, show: true },
