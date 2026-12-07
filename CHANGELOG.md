@@ -21,11 +21,16 @@ Improvements:
   documentation icon opens the docs site, the About Navigator components table
   links each component's docs, and the landing page, About Navigator page and articles
   link the data, API, SQLite, benchmark and container image docs (#353)
+- Tooltips on the Servers, Databases, Server prices, Advisor, About Navigator and
+  Benchmark Workloads pages open below the hovered icon when there is room, and above it
+  otherwise
 
 Fixes:
 
 - The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
   instead of a missing section of the landing page (#353)
+- Info tooltips appear next to the hovered icon when hovering one icon after another,
+  instead of floating too far from it or covering it
 
 ## November 2026
 
