@@ -186,6 +186,59 @@ describe("SearchBarCustomControls", () => {
     expect(hints).not.toContain("No matching workloads found.");
   });
 
+  it("shows the selected workload's config below the input while the dropdown is closed", () => {
+    const control: SearchBarCustomControl = {
+      name: "server_workload",
+      category_id: "advisor",
+      type: "benchmarkConfigSelect",
+      title: "Workload",
+      inputValue: "Compression bandwidth",
+      selectedBenchmarkConfig: {
+        benchmark_id: "compression_text:bandwidth",
+        config: '{"algo":"gzip"}',
+        displayName: "Compression bandwidth",
+        configTitle: "Algo: gzip, Cores: single",
+        framework: "compression_text",
+        groupLabel: "Compression",
+      },
+      benchmarkGroups: [],
+    };
+    const host = fixture.nativeElement as HTMLElement;
+    const configLine = () =>
+      host.querySelector<HTMLElement>("#custom_control_config_server_workload");
+    const input = () =>
+      host.querySelector<HTMLInputElement>(
+        "#custom_control_input_server_workload",
+      );
+
+    fixture.componentRef.setInput("controls", [
+      { ...control, selectedBenchmarkConfig: null, inputValue: "" },
+    ]);
+    fixture.detectChanges();
+
+    expect(configLine()).toBeNull();
+    expect(input()?.getAttribute("aria-describedby")).toBeNull();
+
+    fixture.componentRef.setInput("controls", [control]);
+    fixture.detectChanges();
+
+    expect(
+      configLine()?.querySelector(".custom-autocomplete__label")?.textContent,
+    ).toContain("Compression bandwidth");
+    expect(
+      configLine()?.querySelector(".custom-autocomplete__meta")?.textContent,
+    ).toContain("Algo: gzip, Cores: single");
+    expect(input()?.getAttribute("aria-describedby")).toBe(
+      "custom_control_config_server_workload",
+    );
+
+    component.openBenchmarkConfigDropdown(control);
+    fixture.detectChanges();
+
+    expect(configLine()).toBeNull();
+    expect(input()?.getAttribute("aria-describedby")).toBeNull();
+  });
+
   it("disables benchmark config inputs", () => {
     fixture.componentRef.setInput("controls", [
       {

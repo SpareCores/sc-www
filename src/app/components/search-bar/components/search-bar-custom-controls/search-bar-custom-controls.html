@@ -168,6 +168,10 @@
       </div>
     }
     @if (control.type === "benchmarkConfigSelect") {
+      @let selectedBenchmarkDescription =
+        control.selectedBenchmarkConfig
+          ? formatBenchmarkConfigDescription(control.selectedBenchmarkConfig)
+          : "";
       <div class="custom-autocomplete mt-4 search_bar_field">
         <div class="custom-autocomplete__input-wrap">
           <input
@@ -182,6 +186,12 @@
               !(control.inputValue || control.selectedBenchmarkConfig)
             "
             [attr.aria-busy]="control.loading ? 'true' : null"
+            [attr.aria-describedby]="
+              selectedBenchmarkDescription &&
+              !isBenchmarkConfigDropdownOpen(control)
+                ? idPrefix() + 'custom_control_config_' + control.name
+                : null
+            "
             (input)="onCustomControlInput(control, $event)"
             (focus)="handleBenchmarkConfigInputFocus(control)"
             (blur)="restoreBenchmarkConfigInput(control)"
@@ -204,6 +214,26 @@
             </button>
           }
         </div>
+
+        @if (
+          control.selectedBenchmarkConfig &&
+          selectedBenchmarkDescription &&
+          !isBenchmarkConfigDropdownOpen(control)
+        ) {
+          <div class="custom-autocomplete__panel">
+            <div
+              [id]="idPrefix() + 'custom_control_config_' + control.name"
+              class="custom-autocomplete__option"
+            >
+              <span class="custom-autocomplete__label">
+                {{ control.selectedBenchmarkConfig.displayName }}
+              </span>
+              <span class="custom-autocomplete__meta">
+                {{ selectedBenchmarkDescription }}
+              </span>
+            </div>
+          </div>
+        }
 
         @if (
           !customControlHasEnoughInput(control) &&

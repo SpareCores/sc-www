@@ -25,6 +25,8 @@ Improvements:
   modal: "Clear filters" keeps the baseline server, baseline workload, optimization goal
   and average utilization, while "Clear all" resets them too and can be applied from the
   modal
+- The Advisor shows the selected baseline workload with its config (e.g. algorithm,
+  cores and unit) in a card below the workload field, like the selected baseline server
 
 Fixes:
 
