@@ -991,7 +991,8 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
   readonly optionalControlChangeCount = computed(
     () =>
       [
-        this.minimumMemoryGiB() !== ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB,
+        this.minimumMemoryGiB() !== ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB &&
+          this.minimumMemoryGiB() !== this.derivedMinimumMemoryGiB(),
         this.peakGpuMemoryGiB() !== ADVISOR_DEFAULT_PEAK_GPU_MEMORY_GIB,
         this.limitToSameArchitecture(),
         this.limitToSameCpuAllocation(),

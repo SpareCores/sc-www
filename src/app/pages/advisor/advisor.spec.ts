@@ -2468,14 +2468,16 @@ describe("Advisor", () => {
     component.page.set(3);
 
     component.clearFilters();
+    TestBed.tick();
 
+    expect(component.derivedMinimumMemoryGiB()).not.toBeNull();
     expect(component.selectedBaselineServer()).toBe(baselineServer);
     expect(component.baselineServerInput()).toBe("aws large");
     expect(component.optimizationGoal()).toBe("performance");
     expect(component.averageCpuUtilization()).toBe(70);
     expect(component.query()).toEqual({});
     expect(component.minimumMemoryGiB()).toBe(
-      ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB,
+      component.derivedMinimumMemoryGiB(),
     );
     expect(component.peakGpuMemoryGiB()).toBe(0);
     expect(component.limitToSameArchitecture()).toBeFalse();
