@@ -22,6 +22,7 @@ import { Button } from "../button/button";
 import { HeaderAnchor } from "../header-anchor/header-anchor";
 import { UiTooltip } from "../../services/ui-tooltip";
 import { DetailsCardSection } from "./details-card.types";
+import { DETAILS_CARD_ICONS } from "./details-card.constants";
 
 @Component({
   selector: "sc-details-card",
@@ -46,6 +47,8 @@ export class DetailsCard {
   sections = input<DetailsCardSection[]>([]);
   fixedRows = input(true);
   fullWidthBelowWide = input(false);
+  fullWidth = input(false);
+  fitHeight = input(false);
   rowClass = input("");
   moreLabel = input("View more details");
   lessLabel = input("Show less");
@@ -55,6 +58,8 @@ export class DetailsCard {
   linkTarget = input<string>();
 
   toggleRequested = output<void>();
+
+  readonly icons = DETAILS_CARD_ICONS;
 
   cardRoot = viewChild<ElementRef<HTMLDivElement>>("cardRoot");
   tooltip = viewChild<ElementRef<HTMLElement>>("tooltip");

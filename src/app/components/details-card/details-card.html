@@ -1,6 +1,8 @@
 <div
   class="sc-chart-block sc-chart-block--half"
   [class.sc-chart-block--full-below-wide]="fullWidthBelowWide()"
+  [class.sc-chart-block--full]="fullWidth()"
+  [class.details-card--fit-height]="fitHeight()"
   [class.sc-chart-block--open]="isOpen()"
   [class.sc-chart-block--scrollable]="!expandable()"
   [attr.id]="cardId()"
@@ -16,7 +18,11 @@
       ></sc-header-anchor>
     }
   </h3>
-  <div class="card_sections">
+  <div
+    class="card_sections"
+    [class.overflow-x-auto]="fullWidth()"
+    [class.shrink-0]="fullWidth()"
+  >
     @for (section of visibleSections(); track section.name; let i = $index) {
       @if (section.columns && i > 0) {
         <div class="items_table_spacer_row" aria-hidden="true"></div>
@@ -29,7 +35,14 @@
           <thead>
             <tr>
               @for (column of section.columns; track $index) {
-                <th class="details_card_header">{{ column }}</th>
+                <th
+                  class="details_card_header"
+                  [class.text-center]="
+                    section.centeredColumns?.includes($index)
+                  "
+                >
+                  {{ column }}
+                </th>
               }
             </tr>
           </thead>
@@ -71,15 +84,26 @@
                   }
                 </div>
               </td>
-              @for (value of row.values; track $index; let first = $first) {
-                <td>
-                  @if (value === "check" || value === "x") {
+              @for (
+                value of row.values;
+                track $index;
+                let first = $first;
+                let valueIndex = $index
+              ) {
+                @let centered =
+                  !!section.centeredColumns?.includes(valueIndex + 1);
+                <td [class.text-center]="centered">
+                  @if (icons.get(value); as icon) {
                     <div
-                      class="property_value"
-                      [class.text-emerald-400]="value === 'check'"
-                      [class.text-white]="value === 'x'"
+                      class="property_value flex"
+                      [class]="icon.className"
+                      [class.justify-center]="centered"
                     >
-                      <svg [lucideIcon]="value" class="h-4 w-4 shrink-0"></svg>
+                      <svg
+                        [lucideIcon]="value"
+                        [title]="icon.label"
+                        class="h-4 w-4 shrink-0"
+                      ></svg>
                     </div>
                   } @else if (first && row.routerLink) {
                     <div class="property_value">

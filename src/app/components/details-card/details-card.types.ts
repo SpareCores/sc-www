@@ -16,6 +16,7 @@ export interface DetailsCardRow {
 export interface DetailsCardSection {
   name: string;
   columns?: string[];
+  centeredColumns?: number[];
   rows: DetailsCardRow[];
   emptyText?: string;
 }

@@ -4,6 +4,16 @@
   display: contents;
 }
 
+.details-card--fit-height {
+  min-height: auto;
+  height: auto;
+  max-height: 460px;
+}
+
+.details-card--fit-height.sc-chart-block--open {
+  max-height: none;
+}
+
 .card_sections {
   @apply flex flex-col;
 }

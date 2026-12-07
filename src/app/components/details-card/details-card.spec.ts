@@ -53,6 +53,57 @@ describe("DetailsCard", () => {
     );
   });
 
+  it("spans the full width when requested", () => {
+    fixture.componentRef.setInput("fullWidth", true);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector("#availability")?.className).toContain(
+      "sc-chart-block--full",
+    );
+    const sections = element.querySelector(".card_sections");
+    expect(sections?.classList).toContain("overflow-x-auto");
+    expect(sections?.classList).toContain("shrink-0");
+  });
+
+  it("fits its height to the content when requested", () => {
+    fixture.componentRef.setInput("fitHeight", true);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector("#availability")?.classList,
+    ).toContain("details-card--fit-height");
+  });
+
+  it("centers the requested columns and colors status icons", () => {
+    fixture.componentRef.setInput("sections", [
+      {
+        name: "Storage",
+        columns: ["Storage", "Status"],
+        centeredColumns: [1],
+        rows: [{ id: "a", name: "Disk", values: ["circle-x"] }],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const headers = element.querySelectorAll("thead th");
+    const cell = element.querySelectorAll("tbody td")[1];
+
+    expect(headers[0].className).not.toContain("text-center");
+    expect(headers[1].className).toContain("text-center");
+    expect(cell.className).toContain("text-center");
+    expect(cell.querySelector(".property_value")?.className).toContain(
+      "text-red-500",
+    );
+    expect(cell.querySelector("svg")).not.toBeNull();
+    expect(cell.querySelector("svg title")?.textContent).toBe("Inactive");
+    expect(cell.querySelector("svg")?.getAttribute("aria-hidden")).not.toBe(
+      "true",
+    );
+  });
+
   it("emits a toggle request from the show more button", () => {
     const toggleSpy = jasmine.createSpy("toggle");
     component.toggleRequested.subscribe(toggleSpy);
