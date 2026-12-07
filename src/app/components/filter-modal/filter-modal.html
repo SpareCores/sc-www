@@ -1,0 +1,115 @@
+<sc-modal
+  modalTitle="Filters"
+  size="wide-lg"
+  closeLabel="Close filters"
+  closeCaptureEvent="filter modal close"
+  [interceptClose]="true"
+  (closeRequested)="requestClose()"
+>
+  <sc-search-bar
+    data-modal-fill
+    class="search-bar--borderless block sm:flex sm:min-h-0 sm:flex-1 sm:flex-col"
+    idPrefix="filter_modal_"
+    layout="modal"
+    [deferChanges]="true"
+    [showTopSection]="showTopSection() && useTopSearchInput()"
+    [AIAssistantType]="AIAssistantType()"
+    [useTopSearchInput]="useTopSearchInput()"
+    [topSearchPlaceholder]="topSearchPlaceholder()"
+    [query]="query()"
+    [searchParameters]="draftParameters()"
+    [extraParameters]="extraParameters()"
+    [filterCategories]="filterCategories()"
+    [selectedCurrency]="selectedCurrency()"
+    [showParameterTitles]="showParameterTitles()"
+    [customControls]="customControls()"
+    [parameterPlacements]="parameterPlacements()"
+    [parameterWarnings]="parameterWarnings()"
+    [extraCategoryCounts]="extraCategoryCounts()"
+    [initialCategoryId]="initialCategoryId"
+    (customControlChanged)="customControlChanged.emit($event)"
+    (categorySelected)="rememberCategory($event)"
+    (promptConfirmed)="apply()"
+  ></sc-search-bar>
+
+  <div modalFooter class="flex flex-wrap items-center justify-end gap-3 p-4">
+    @if (applyDisabledReason(); as reason) {
+      <p class="w-full text-xs text-gray-200">{{ reason }}</p>
+    }
+    @if (showTopSection() && !useTopSearchInput()) {
+      <sc-button
+        class="mr-auto"
+        label="Search Prompt"
+        icon="search"
+        iconPosition="start"
+        variant="outline"
+        [compact]="true"
+        data-ph-capture-attribute-server-listing-search-prompt-action="open"
+        (buttonClick)="openSearchPrompt()"
+      ></sc-button>
+    }
+    <sc-button
+      label="Clear all"
+      [icon]="clearIcon()"
+      iconPosition="start"
+      variant="outline"
+      color="danger"
+      data-ph-capture-attribute-sc-event="filter modal clear"
+      [disabled]="draftFilterCount() === 0"
+      (buttonClick)="clear()"
+    ></sc-button>
+    <sc-button
+      label="Apply"
+      [icon]="applyIcon()"
+      iconPosition="start"
+      data-ph-capture-attribute-sc-event="filter modal apply"
+      [disabled]="!!applyDisabledReason()"
+      [title]="applyDisabledReason()"
+      (buttonClick)="apply()"
+    ></sc-button>
+  </div>
+</sc-modal>
+
+<ng-template #unappliedChangesTemplate>
+  <sc-modal
+    modalTitle="Apply filter changes?"
+    size="sm"
+    closeLabel="Keep editing"
+    closeCaptureEvent="filter modal unapplied close"
+  >
+    <p class="p-4 text-sm text-gray-200">
+      You changed filters but haven't applied them. Closing the filters now
+      discards these changes.
+    </p>
+    @if (applyDisabledReason()) {
+      <p class="px-4 pb-4 text-xs text-gray-200">
+        Fill in the required fields first to apply the changes.
+      </p>
+    }
+    <div modalFooter class="flex flex-wrap items-center justify-end gap-3 p-4">
+      <sc-button
+        label="Discard"
+        variant="outline"
+        color="danger"
+        data-ph-capture-attribute-sc-event="filter modal unapplied discard"
+        (buttonClick)="discard()"
+      ></sc-button>
+      <sc-button
+        label="Keep editing"
+        variant="outline"
+        color="brand"
+        data-ph-capture-attribute-sc-event="filter modal unapplied keep editing"
+        (buttonClick)="keepEditing()"
+      ></sc-button>
+      <sc-button
+        label="Apply"
+        [icon]="applyIcon()"
+        iconPosition="start"
+        data-ph-capture-attribute-sc-event="filter modal unapplied apply"
+        [disabled]="!!applyDisabledReason()"
+        [title]="applyDisabledReason()"
+        (buttonClick)="apply()"
+      ></sc-button>
+    </div>
+  </sc-modal>
+</ng-template>

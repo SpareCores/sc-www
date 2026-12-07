@@ -30,10 +30,10 @@ function expandGeoSection(titleSelector: string): void {
   cy.get(titleSelector).should("be.visible");
   cy.get(titleSelector)
     .parent()
-    .find("svg.cursor-pointer")
+    .find(".search-bar-geo-filters__row-toggle")
     .should("have.length.at.least", 1)
-    .each(($chevron) => {
-      cy.wrap($chevron).click({ force: true });
+    .each(($rowToggle) => {
+      cy.wrap($rowToggle).click({ force: true });
     });
 }
 
