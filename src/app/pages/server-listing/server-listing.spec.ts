@@ -582,6 +582,21 @@ describe("ServerListing query param handling", () => {
     expect(component.hasCustomColumns).toBeFalse();
   }));
 
+  it("ignores a negative URL mask that would hide the name column", fakeAsync(() => {
+    create();
+    tick();
+    const defaultMask = columnMask();
+
+    queryParams.next({
+      columns: String(-(2 ** (component.possibleColumns.length - 2))),
+    });
+    tick();
+
+    expect(component.possibleColumns[0].show).toBeTrue();
+    expect(columnMask()).toBe(defaultMask);
+    expect(component.hasCustomColumns).toBeFalse();
+  }));
+
   it("selects the default benchmark once a bad benchmark param is gone", fakeAsync(() => {
     const toastService = TestBed.inject(Toast);
     const showToast = spyOn(toastService, "show");

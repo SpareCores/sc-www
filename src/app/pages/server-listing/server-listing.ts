@@ -1177,8 +1177,11 @@ export class ServerListing implements OnInit, OnDestroy {
       return null;
     }
 
-    const mask = Number(value).toString(2).split("").map(Number);
-    return mask.length === this.possibleColumns.length ? mask : null;
+    const bits = Number(value).toString(2);
+    if (!/^1[01]*$/.test(bits) || bits.length !== this.possibleColumns.length) {
+      return null;
+    }
+    return bits.split("").map(Number);
   }
 
   setColumnVisibility(columnName: string, show: boolean) {
