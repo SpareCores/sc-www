@@ -296,10 +296,7 @@ export class AboutNavigator implements OnInit, AfterViewInit {
 
   showTooltip(el: Element | Event) {
     const tooltip = this.tooltip.nativeElement;
-    this.uiTooltip.show(tooltip, el, {
-      left: "anchor-right",
-      top: "anchor-above",
-    });
+    this.uiTooltip.show(tooltip, el);
   }
   hideTooltip() {
     this.uiTooltip.hide(this.tooltip.nativeElement);

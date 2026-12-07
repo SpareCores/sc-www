@@ -91,10 +91,7 @@ export class BenchmarkWorkloadsSidebar {
     }
 
     this.tooltipContent.set(content);
-    this.uiTooltip.show(tooltip, event, {
-      left: "anchor-right",
-      top: "anchor-above",
-    });
+    this.uiTooltip.show(tooltip, event);
   }
 
   hideSidebarTooltip(): void {

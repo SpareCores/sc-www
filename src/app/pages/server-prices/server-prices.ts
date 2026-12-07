@@ -787,10 +787,7 @@ export class ServerPrices implements OnInit, OnDestroy {
   showTooltip(el: Element | Event, content: string) {
     this.tooltipContent = content;
     const tooltip = this.tooltip.nativeElement;
-    this.uiTooltip.show(tooltip, el, {
-      left: "anchor-right",
-      top: "anchor-above",
-    });
+    this.uiTooltip.show(tooltip, el);
   }
 
   hideTooltip() {

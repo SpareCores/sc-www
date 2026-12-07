@@ -1768,10 +1768,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.tooltipContent.set(content);
-    this.uiTooltip.show(tooltipElement, event, {
-      left: "anchor-right",
-      top: "anchor-above",
-    });
+    this.uiTooltip.show(tooltipElement, event);
   }
 
   hideTooltip(): void {

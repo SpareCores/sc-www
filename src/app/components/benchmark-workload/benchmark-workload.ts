@@ -200,10 +200,7 @@ export class BenchmarkWorkload {
     if (!tooltip) return;
 
     this.tooltipContent.set(content);
-    this.uiTooltip.show(tooltip, ev, {
-      left: "anchor-right",
-      top: "anchor-above",
-    });
+    this.uiTooltip.show(tooltip, ev);
   }
 
   hideTooltip(): void {

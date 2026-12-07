@@ -46,10 +46,6 @@ describe("BenchmarkWorkloadsSidebar", () => {
     expect(showSpy).toHaveBeenCalledOnceWith(
       component.tooltipEl()?.nativeElement as HTMLElement,
       jasmine.any(Object),
-      {
-        left: "anchor-right",
-        top: "anchor-above",
-      },
     );
 
     component.hideSidebarTooltip();
