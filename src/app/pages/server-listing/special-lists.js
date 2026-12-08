@@ -57,10 +57,10 @@ var specialServerLists = [
     id: "retiring",
     title: "Retiring Servers",
     description:
-      'Explore servers that are planned for retirement or have already been retired by their vendors, sorted by the announced retirement date. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. Open the Advisor or the similar servers of a row to find a replacement.',
+      'Explore servers that have already been publicly announced as planned for retirement by their vendors, by default sorted by the announced retirement date, to help your modernization efforts. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. Open the Advisor or the similar servers of a row to find a replacement effortlessly.',
     parameters: {
       only_orderable: false,
-      status: ["planned-for-retirement", "retired"],
+      status: ["planned-for-retirement"],
     },
     columns: "1745555491",
     order_by: "retirement_date",

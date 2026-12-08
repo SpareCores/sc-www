@@ -6,8 +6,8 @@ New features:
   retirement date of servers planned for retirement, sort by it, and open the Advisor
   (for servers with benchmark data), the similar servers or the details page of a server
   from the Links column, which replaces the unnamed arrow column (#355)
-- Retiring Servers page (`/servers/retiring`) listing servers planned for retirement or
-  already retired, sorted by retirement date, reachable from the new "Retiring" and "GPU"
+- Retiring Servers page (`/servers/retiring`) listing servers planned for retirement,
+  sorted by retirement date, reachable from the new "Retiring" and "GPU"
   entries below "Servers" in the header menu (#355)
 - Retirement banner on the Server details page for retired and planned-for-retirement
   servers, with the retirement date and a link to find a replacement: the Advisor, or the
