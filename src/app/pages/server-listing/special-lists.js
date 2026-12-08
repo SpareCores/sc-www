@@ -63,7 +63,7 @@ var specialServerLists = [
       only_orderable: false,
       status: ["planned-for-retirement"],
     },
-    columns: "1745555491",
+    columns: "1208684545",
     order_by: "retirement_date",
     order_dir: "asc",
   },
