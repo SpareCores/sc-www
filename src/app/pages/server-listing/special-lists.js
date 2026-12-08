@@ -59,6 +59,7 @@ var specialServerLists = [
     description:
       'Explore servers that have already been publicly announced as planned for retirement by their vendors, by default sorted by the announced retirement date, to help your modernization efforts. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. Open the Advisor or the similar servers of a row to find a replacement effortlessly.',
     parameters: {
+      only_active: false,
       only_orderable: false,
       status: ["planned-for-retirement"],
     },
