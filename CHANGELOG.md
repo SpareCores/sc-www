@@ -23,7 +23,7 @@ Improvements:
   link the data, API, SQLite, benchmark and container image docs (#353)
 - The Workloads menu item opens the [benchmark docs](https://docs.sparecores.com/benchmarks),
   which replace the Benchmark Workloads page; `/navigator/benchmark-workloads`
-  redirects there
+  redirects there (#364)
 
 Fixes:
 
