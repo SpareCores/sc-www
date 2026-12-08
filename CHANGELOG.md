@@ -44,6 +44,8 @@ Fixes:
 - The Advisor's baseline server list closes once a server is selected, also when the
   Advisor opens from a link with the server already filled in, and the selected server's
   vCPUs, memory and storage show in a card below the field (#355)
+- The Group boxes of the CPU and System Topology diagram use the dark theme colors
+  instead of a bright lime-green background (#360)
 
 ## November 2026
 
