@@ -208,6 +208,10 @@
     @apply flex w-full flex-col gap-1 border-b border-solid border-gray-700 px-3 py-3 text-left transition-colors duration-150 hover:bg-secondary;
   }
 
+  .custom-autocomplete__selected {
+    @apply flex w-full flex-col gap-1 px-3 py-3 text-left;
+  }
+
   .custom-autocomplete__option:last-child {
     border-bottom: 0;
   }

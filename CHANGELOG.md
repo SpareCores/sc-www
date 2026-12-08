@@ -2,15 +2,30 @@
 
 New features:
 
+- Retirement date column and a Links column in the Servers listing: show the announced
+  retirement date of servers planned for retirement, sort by it, and open the Advisor
+  (for servers with benchmark data), the similar servers or the details page of a server
+  from the Links column, which replaces the unnamed arrow column (#355)
+- Retiring Servers page (`/servers/retiring`) listing servers planned for retirement,
+  sorted by retirement date, reachable from the new "Retiring" and "GPU"
+  entries below "Servers" in the header menu (#355)
+- Retirement banner on the Server details page for retired and planned-for-retirement
+  servers, with the retirement date and a link to find a replacement: the Advisor, or the
+  Similar Servers section for servers without benchmark data (#355)
 - Compatible Block Storage card on the Server details page: lists the block storage
   options that can be attached to the server with their type, size range, max IOPS and
   throughput, and whether they can be used as the boot disk; the card can also be
-  embedded
+  embedded (#358)
 
 Improvements:
 
+- Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
+  top-level entries named "Server Compare" and "Database Compare" (#355)
+- Even spacing above the "Status" filter in the Servers listing sidebar (#355)
+- The Name & Provider column of the Servers listing always stays visible, so the other
+  column choices are kept in the `columns` URL parameter (#355)
 - The System Resources and Accelerators card no longer lists the raw Compatible Storage
-  IDs and Bootable Storage IDs; the Compatible Block Storage card replaces them
+  IDs and Bootable Storage IDs; the Compatible Block Storage card replaces them (#358)
 - The Availability card of the Server details page shows the range of zone prices in
   each region (e.g. `5.123 — 35.32 USD/h`) instead of their average, rounded to 4
   significant digits
@@ -29,6 +44,9 @@ Fixes:
 
 - The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
   instead of a missing section of the landing page (#353)
+- The Advisor's baseline server list closes once a server is selected, also when the
+  Advisor opens from a link with the server already filled in, and the selected server's
+  vCPUs, memory and storage show in a card below the field (#355)
 - The Group boxes of the CPU and System Topology diagram use the dark theme colors
   instead of a bright lime-green background (#360)
 
