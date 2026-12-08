@@ -672,7 +672,15 @@
                                 baseline_vendor: item.vendor_id,
                                 baseline_server: item.api_reference,
                               }"
-                              title="Find alternatives in our Advisor"
+                              scTooltipTrigger
+                              tooltipMode="action"
+                              (tooltipOpen)="
+                                showTooltip(
+                                  $event,
+                                  'Find alternatives in our Advisor'
+                                )
+                              "
+                              (tooltipClose)="hideTooltip()"
                               [attr.aria-label]="
                                 'Find alternatives to ' +
                                 item.display_name +
@@ -697,7 +705,12 @@
                               item.api_reference
                             }}"
                             fragment="similar_servers"
-                            title="Show similar servers"
+                            scTooltipTrigger
+                            tooltipMode="action"
+                            (tooltipOpen)="
+                              showTooltip($event, 'Show similar servers')
+                            "
+                            (tooltipClose)="hideTooltip()"
                             [attr.aria-label]="
                               'Show servers similar to ' + item.display_name
                             "
@@ -718,7 +731,12 @@
                             routerLink="/server/{{ item.vendor.vendor_id }}/{{
                               item.api_reference
                             }}"
-                            title="Open server details"
+                            scTooltipTrigger
+                            tooltipMode="action"
+                            (tooltipOpen)="
+                              showTooltip($event, 'Open server details')
+                            "
+                            (tooltipClose)="hideTooltip()"
                             [attr.aria-label]="
                               'Open details of ' + item.display_name
                             "
