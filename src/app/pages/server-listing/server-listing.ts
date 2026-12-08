@@ -75,7 +75,7 @@ import {
 import { INVALID_BENCHMARK_URL_TOAST_BODY } from "../../services/url-toast-content";
 import { UiTooltip } from "../../services/ui-tooltip";
 import { LoadingSpinner } from "../../components/loading-spinner/loading-spinner";
-import { Subscription } from "rxjs";
+import { combineLatest, Subscription } from "rxjs";
 import openApiSpec from "../../../../sdk/openapi.json";
 import specialServerListsData from "./special-lists.js";
 import { AcceleratorCountPipe } from "../../pipes/accelerator-count-pipe";
@@ -355,6 +355,7 @@ export class ServerListing implements OnInit, OnDestroy {
   private benchmarkLoadAbortController: AbortController | null = null;
   private searchAbortController: AbortController | null = null;
   private previousSearchParams: Record<string, unknown> | null = null;
+  private searchedListId: string | undefined;
 
   constructor() {
     effect(() => {
@@ -457,92 +458,102 @@ export class ServerListing implements OnInit, OnDestroy {
     let benchmarkDataEncoded: string | null = null;
 
     this.subscription.add(
-      this.route.queryParams.subscribe((params: Params) => {
-        const query: any = normalizeSearchQuery(
-          JSON.parse(JSON.stringify(params || {})),
-        );
-        this.query = query;
+      combineLatest([this.route.params, this.route.queryParams]).subscribe(
+        ([, params]: [Params, Params]) => {
+          const query: any = normalizeSearchQuery(
+            JSON.parse(JSON.stringify(params || {})),
+          );
+          this.query = query;
 
-        if (query.page) {
-          this.page = parseInt(query.page);
-        }
-
-        if (query.limit) {
-          this.limit = parseInt(query.limit);
-        }
-
-        this.setSpecialList();
-
-        this.applyColumnMask(query.columns);
-
-        if (this.specialList?.order_by && this.specialList?.order_dir) {
-          this.orderBy = this.specialList.order_by;
-          this.orderDir = this.specialList.order_dir;
-        }
-
-        if (query.order_by && query.order_dir) {
-          this.orderBy = query.order_by;
-          this.orderDir = query.order_dir;
-        }
-
-        if (
-          this.orderBy &&
-          this.possibleColumns.find(
-            (column) => column.orderField === this.orderBy,
-          )
-        ) {
-          this.possibleColumns.find(
-            (column) => column.orderField === this.orderBy,
-          )!.show = true;
-        }
-
-        if (query.currency) {
-          this.selectedCurrency =
-            this.availableCurrencies.find(
-              (currency) => currency.slug === query.currency,
-            ) || this.availableCurrencies[0];
-        } else {
-          this.selectedCurrency = this.availableCurrencies[0];
-        }
-
-        if (query.best_price_allocation) {
-          this.bestPriceAllocation =
-            this.bestPriceAllocationTypes.find(
-              (allocation) => allocation.slug === query.best_price_allocation,
-            ) || this.bestPriceAllocationTypes[0];
-        } else {
-          this.bestPriceAllocation = this.bestPriceAllocationTypes[0];
-        }
-
-        this.refreshColumns(false);
-
-        // will process later
-        benchmarkDataEncoded = query.benchmark || null;
-
-        // we don't want to search yet on initial load
-        // as we need to decode the benchmark URL param first,
-        // and will do the search after getBenchmarkConfigs is called
-        if (!isInitialLoad) {
-          if (this.benchmarksLoaded) {
-            this.syncSelectedBenchmarkConfig(benchmarkDataEncoded);
+          if (query.page) {
+            this.page = parseInt(query.page);
           }
+
+          if (query.limit) {
+            this.limit = parseInt(query.limit);
+          }
+
+          this.setSpecialList();
+
+          const listChanged =
+            !isInitialLoad && this.specialList?.id !== this.searchedListId;
+          this.searchedListId = this.specialList?.id;
+          if (listChanged && !query.page) {
+            this.page = 1;
+          }
+
+          this.applyColumnMask(query.columns);
+
+          if (this.specialList?.order_by && this.specialList?.order_dir) {
+            this.orderBy = this.specialList.order_by;
+            this.orderDir = this.specialList.order_dir;
+          }
+
+          if (query.order_by && query.order_dir) {
+            this.orderBy = query.order_by;
+            this.orderDir = query.order_dir;
+          }
+
           if (
-            this.previousSearchParams === null ||
-            !areSearchParamsEqual(this.previousSearchParams, query)
+            this.orderBy &&
+            this.possibleColumns.find(
+              (column) => column.orderField === this.orderBy,
+            )
           ) {
-            this.previousSearchParams = toSearchParams(query);
-            this._searchServers(true);
+            this.possibleColumns.find(
+              (column) => column.orderField === this.orderBy,
+            )!.show = true;
           }
+
+          if (query.currency) {
+            this.selectedCurrency =
+              this.availableCurrencies.find(
+                (currency) => currency.slug === query.currency,
+              ) || this.availableCurrencies[0];
+          } else {
+            this.selectedCurrency = this.availableCurrencies[0];
+          }
+
+          if (query.best_price_allocation) {
+            this.bestPriceAllocation =
+              this.bestPriceAllocationTypes.find(
+                (allocation) => allocation.slug === query.best_price_allocation,
+              ) || this.bestPriceAllocationTypes[0];
+          } else {
+            this.bestPriceAllocation = this.bestPriceAllocationTypes[0];
+          }
+
+          this.refreshColumns(false);
+
+          // will process later
+          benchmarkDataEncoded = query.benchmark || null;
+
+          // we don't want to search yet on initial load
+          // as we need to decode the benchmark URL param first,
+          // and will do the search after getBenchmarkConfigs is called
+          if (!isInitialLoad) {
+            if (this.benchmarksLoaded) {
+              this.syncSelectedBenchmarkConfig(benchmarkDataEncoded);
+            }
+            if (
+              listChanged ||
+              this.previousSearchParams === null ||
+              !areSearchParamsEqual(this.previousSearchParams, query)
+            ) {
+              this.previousSearchParams = toSearchParams(query);
+              this._searchServers(true);
+            }
+            this.syncSavedSearchChrome();
+            return;
+          }
+
+          if (!query.benchmark) {
+            shouldSearchAfterBenchmarks = true;
+          }
+
           this.syncSavedSearchChrome();
-          return;
-        }
-
-        if (!query.benchmark) {
-          shouldSearchAfterBenchmarks = true;
-        }
-
-        this.syncSavedSearchChrome();
-      }),
+        },
+      ),
     );
 
     this.toastService.removeToast(SERVER_LISTING_BENCHMARK_ERROR_TOAST_ID);
