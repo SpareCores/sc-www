@@ -45,6 +45,7 @@ export type TableColumn = {
   type: TableColumnType;
   key?: string;
   show: boolean;
+  locked?: boolean;
   orderField?: string | null;
   info?: string;
 };
@@ -207,6 +208,12 @@ const COLUMNS = {
     orderField: "average_time_to_start",
   },
   status: { name: "STATUS", type: "text", key: "status" },
+  retirementDate: {
+    name: "RETIREMENT DATE",
+    type: "text",
+    key: "retirement_date",
+    orderField: "retirement_date",
+  },
   storage: { name: "STORAGE", type: "storage", orderField: "storage_size" },
   storageMax: { name: "MAX", type: "storage", key: "storage.max_size" },
   storageMin: { name: "MIN", type: "storage", key: "storage.min_size" },
@@ -321,7 +328,7 @@ const COLUMNS = {
 
 export function buildServerListingColumns(): TableColumn[] {
   return [
-    { ...COLUMNS.name, show: true },
+    { ...COLUMNS.name, show: true, locked: true },
     { ...COLUMNS.vendor, show: false },
     { ...COLUMNS.architecture, show: false },
     { ...COLUMNS.processor, show: true },
@@ -351,6 +358,7 @@ export function buildServerListingColumns(): TableColumn[] {
     { ...COLUMNS.bestOndemandMonthlyPrice, show: false },
     { ...COLUMNS.bestSpotPrice, show: false },
     { ...COLUMNS.status, show: false },
+    { ...COLUMNS.retirementDate, show: false },
   ];
 }
 
