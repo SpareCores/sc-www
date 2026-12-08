@@ -52,6 +52,63 @@
             (click)="openSummarizeModal()"
           ></sc-button>
         </sc-details-header>
+        @if (
+          serverDetails.status === Status.Retired ||
+          serverDetails.status === Status.PlannedForRetirement
+        ) {
+          <div
+            class="w-full bg-yellow-500 text-sm text-gray-900 rounded-lg p-4 flex gap-3 items-center"
+            role="alert"
+          >
+            <svg
+              lucideOctagonMinus
+              class="h-4 w-4 shrink-0 bounce-3 sm:h-6 sm:w-6"
+            ></svg>
+            <div>
+              <span class="font-bold">
+                @if (serverDetails.status === Status.Retired) {
+                  This server has been retired by the vendor
+                  @if (serverDetails.retirement_date) {
+                    (since {{ serverDetails.retirement_date }})
+                  }
+                  and can no longer be ordered.
+                } @else {
+                  This server is planned for retirement
+                  @if (serverDetails.retirement_date) {
+                    on {{ serverDetails.retirement_date }}
+                  }
+                  by the vendor.
+                }
+              </span>
+              @if (!headerScore || headerScore.primaryValue === null) {
+                See
+                <a
+                  class="underline font-semibold"
+                  [routerLink]="[]"
+                  fragment="similar_servers"
+                  queryParamsHandling="preserve"
+                  data-ph-capture-attribute-sc-event="server details scroll to similar servers from retirement banner"
+                >
+                  alternative options using similar vCPU and memory sizes</a
+                >.
+              } @else {
+                Use our
+                <a
+                  class="underline font-semibold"
+                  routerLink="/advisor"
+                  [queryParams]="{
+                    baseline_vendor: serverDetails.vendor_id,
+                    baseline_server: serverDetails.api_reference,
+                  }"
+                  data-ph-capture-attribute-sc-event="server details route to advisor from retirement banner"
+                >
+                  Advisor
+                </a>
+                to find a modern replacement.
+              }
+            </div>
+          </div>
+        }
         @if (!headerScore || headerScore.primaryValue === null) {
           <div
             class="w-full bg-yellow-500 text-sm text-gray-900 rounded-lg p-4 flex gap-3 items-center"

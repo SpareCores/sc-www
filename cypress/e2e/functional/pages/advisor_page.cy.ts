@@ -112,6 +112,14 @@ describe("Advisor page", () => {
       .should("have.length.greaterThan", 0)
       .first()
       .click();
+    cy.get("@baselineServerInput")
+      .closest(".custom-autocomplete")
+      .find(".custom-autocomplete__option")
+      .should("not.exist");
+    cy.get("@baselineServerInput")
+      .closest(".custom-autocomplete")
+      .find(".custom-autocomplete__selected")
+      .should("contain.text", "vCPU");
 
     cy.get("@baselineWorkloadInput", { timeout: 10000 }).should("be.focused");
   });
