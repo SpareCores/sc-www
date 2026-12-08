@@ -17,7 +17,7 @@ import {
 
 export namespace ServerPrices {
   /**
-   * No description
+   * @description Prices of server types per region, zone and allocation (planned for retirement). **Planned for retirement:** this endpoint will be removed in the future, so do not build new integrations on it. Use `/servers` to search server types with their best price, and `/server/{vendor}/{server}/prices` for the prices of a single server type. Returns one item per server type, zone and allocation (spot or on-demand) combination, so a single server type can have many results. Prices are hourly, converted to the requested `currency` (USD by default), and include the monthly price (`price_monthly`) where available. Key filters: `partial_name_or_id`, `vcpus_min` (1 by default), `memory_min`, `architecture`, `gpu_min`, `allocation`, `price_max`, `green_energy`, `vendor`, `regions`, `vendor_regions`, `countries` and `compliance_framework`. Only active prices are returned by default (`only_active`). Results are ordered by `price` ascending by default. Returns 25 results by default and at most 250 per page: use `limit` and `page` to paginate, and `add_total_count_header=true` to get the number of all matching prices in the `X-Total-Count` response header. Concurrent requests are limited, and a 503 response is returned when the limit is reached.
    * @tags Query Resources
    * @name SearchServerPricesServerPricesGet
    * @summary Search Server Prices
@@ -224,13 +224,11 @@ export namespace ServerPrices {
         | "chilecentral"
         | "cn-beijing"
         | "cn-chengdu"
-        | "cn-fuzhou"
         | "cn-guangzhou"
         | "cn-hangzhou"
         | "cn-heyuan"
         | "cn-hongkong"
         | "cn-huhehaote"
-        | "cn-nanjing"
         | "cn-qingdao"
         | "cn-shanghai"
         | "cn-shenzhen"
@@ -338,6 +336,7 @@ export namespace ServerPrices {
         | "southafricawest"
         | "southcentralus"
         | "southeastasia"
+        | "southeastasia3"
         | "southindia"
         | "spaincentral"
         | "sto"
@@ -347,6 +346,7 @@ export namespace ServerPrices {
         | "syd"
         | "SYD"
         | "SYD1"
+        | "taiwannorth"
         | "tlv"
         | "uaecentral"
         | "uaenorth"
@@ -389,13 +389,11 @@ export namespace ServerPrices {
         | "alicloud~ap-southeast-8"
         | "alicloud~cn-beijing"
         | "alicloud~cn-chengdu"
-        | "alicloud~cn-fuzhou"
         | "alicloud~cn-guangzhou"
         | "alicloud~cn-hangzhou"
         | "alicloud~cn-heyuan"
         | "alicloud~cn-hongkong"
         | "alicloud~cn-huhehaote"
-        | "alicloud~cn-nanjing"
         | "alicloud~cn-qingdao"
         | "alicloud~cn-shanghai"
         | "alicloud~cn-shenzhen"
@@ -406,6 +404,7 @@ export namespace ServerPrices {
         | "alicloud~eu-central-1"
         | "alicloud~eu-west-1"
         | "alicloud~eu-west-2"
+        | "alicloud~eu-west-3"
         | "alicloud~me-central-1"
         | "alicloud~me-east-1"
         | "alicloud~na-south-1"
@@ -491,11 +490,13 @@ export namespace ServerPrices {
         | "azure~southafricawest"
         | "azure~southcentralus"
         | "azure~southeastasia"
+        | "azure~southeastasia3"
         | "azure~southindia"
         | "azure~spaincentral"
         | "azure~swedencentral"
         | "azure~switzerlandnorth"
         | "azure~switzerlandwest"
+        | "azure~taiwannorth"
         | "azure~uaecentral"
         | "azure~uaenorth"
         | "azure~uksouth"
@@ -709,7 +710,7 @@ export namespace ServerPrices {
        */
       gpu_memory_total?: number | null;
       /** GPU manufacturer */
-      gpu_manufacturer?: "AMD" | "NVIDIA";
+      gpu_manufacturer?: "AMD" | "Annapurna" | "NVIDIA";
       /** GPU family */
       gpu_family?:
         | "Ada Lovelace"
@@ -724,6 +725,8 @@ export namespace ServerPrices {
         | "A10"
         | "A100"
         | "A10G"
+        | "A16"
+        | "A40"
         | "B200"
         | "B300"
         | "G59"
@@ -741,8 +744,10 @@ export namespace ServerPrices {
         | "RTX 5000"
         | "RTX PRO 4500"
         | "RTX PRO 6000"
+        | "Rubin"
         | "T4"
         | "T4G"
+        | "Trainium3"
         | "V100"
         | "V100S"
         | "V620"

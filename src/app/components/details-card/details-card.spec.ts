@@ -53,6 +53,47 @@ describe("DetailsCard", () => {
     );
   });
 
+  it("spans the full width when requested", () => {
+    fixture.componentRef.setInput("fullWidth", true);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector("#availability")?.className,
+    ).toContain("sc-chart-block--full");
+  });
+
+  it("centers the requested columns and colors status icons", () => {
+    fixture.componentRef.setInput("sections", [
+      {
+        name: "Storage",
+        columns: ["Storage", "Status"],
+        centeredColumns: [1],
+        noWrap: true,
+        rows: [{ id: "a", name: "Disk", values: ["circle-x"] }],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const headers = element.querySelectorAll("thead th");
+    const cell = element.querySelectorAll("tbody td")[1];
+
+    expect(headers[0].className).not.toContain("details_card_centered");
+    expect(headers[1].className).toContain("details_card_centered");
+    expect(cell.className).toContain("details_card_centered");
+    expect(element.querySelector("table")?.className).toContain(
+      "whitespace-nowrap",
+    );
+    expect(cell.querySelector(".property_value")?.className).toContain(
+      "text-red-500",
+    );
+    expect(cell.querySelector("svg")).not.toBeNull();
+    expect(cell.querySelector("svg title")?.textContent).toBe("Inactive");
+    expect(cell.querySelector("svg")?.getAttribute("aria-hidden")).not.toBe(
+      "true",
+    );
+  });
+
   it("emits a toggle request from the show more button", () => {
     const toggleSpy = jasmine.createSpy("toggle");
     component.toggleRequested.subscribe(toggleSpy);

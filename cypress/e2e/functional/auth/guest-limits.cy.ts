@@ -30,10 +30,10 @@ function expandGeoSection(titleSelector: string): void {
   cy.get(titleSelector).should("be.visible");
   cy.get(titleSelector)
     .parent()
-    .find("svg.cursor-pointer")
+    .find(".search-bar-geo-filters__row-toggle")
     .should("have.length.at.least", 1)
-    .each(($chevron) => {
-      cy.wrap($chevron).click({ force: true });
+    .each(($rowToggle) => {
+      cy.wrap($rowToggle).click({ force: true });
     });
 }
 
@@ -109,7 +109,9 @@ describe("Guest feature limits", () => {
 
   it("opens register from the listing page-header bookmark", () => {
     visitWithClerk("/servers");
-    cy.get("button.page-header__bookmark--locked").should("be.visible").click();
+    cy.get("sc-page-header button.page-bookmark__button--locked")
+      .should("be.visible")
+      .click();
     assertRegisterModalOpened();
   });
 

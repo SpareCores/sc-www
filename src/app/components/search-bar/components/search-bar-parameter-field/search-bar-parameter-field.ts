@@ -6,6 +6,7 @@ import {
   inject,
   input,
   output,
+  signal,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
@@ -50,6 +51,21 @@ import {
 } from "../../utils/search-bar.utils";
 import { SearchBarMultiSelect } from "../search-bar-multi-select/search-bar-multi-select";
 import { formatKebabTitle } from "../../../../pipes/pipe-utils";
+import { TooltipTrigger } from "../../../../directives/tooltip-trigger";
+import { Button } from "../../../button/button";
+
+const COLLAPSED_ENUM_OPTION_COUNT = 4;
+
+function responsiveDisplayClass(
+  visibleBelowXl: boolean,
+  visibleFromXl: boolean,
+): string {
+  if (visibleBelowXl) {
+    return visibleFromXl ? "flex" : "flex xl:hidden";
+  }
+
+  return visibleFromXl ? "hidden xl:flex" : "hidden";
+}
 
 type CpuCacheRangeFocusLossSkip = {
   target: HTMLInputElement | null;
@@ -59,6 +75,7 @@ type CpuCacheRangeFocusLossSkip = {
 @Component({
   selector: "sc-search-bar-parameter-field",
   imports: [
+    TooltipTrigger,
     CommonModule,
     FormsModule,
     LucideDynamicIcon,
@@ -67,6 +84,7 @@ type CpuCacheRangeFocusLossSkip = {
     BenchmarkIconPipe,
     NumbersOnly,
     SearchBarMultiSelect,
+    Button,
   ],
   templateUrl: "./search-bar-parameter-field.html",
 })
@@ -86,6 +104,10 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
   vendors = input<VendorMetadata[]>([]);
   storageIds = input<StorageMetadata[]>([]);
   warning = input<string | undefined>(undefined);
+  idPrefix = input("");
+  compactFromXl = input(false);
+
+  readonly enumOptionsExpanded = signal(false);
 
   valueChanged = output<void>();
   filterServers = output<void>();
@@ -313,6 +335,58 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
     this.filterServers.emit();
   }
 
+  hasCollapsibleEnumOptions(parameter: SearchBarParameter): boolean {
+    return (parameter.schema.enum?.length ?? 0) > COLLAPSED_ENUM_OPTION_COUNT;
+  }
+
+  getHiddenEnumOptionCount(parameter: SearchBarParameter): number {
+    return (parameter.schema.enum ?? []).filter(
+      (option, index) =>
+        index >= COLLAPSED_ENUM_OPTION_COUNT && !this.isEnumSelected(option),
+    ).length;
+  }
+
+  getEnumOptionClass(
+    parameter: SearchBarParameter,
+    option: BenchmarkFilterOption,
+    index: number,
+  ): string {
+    const hiddenBeyond = (limit: number) =>
+      !this.enumOptionsExpanded() &&
+      index >= limit &&
+      !this.isEnumSelected(option);
+
+    return responsiveDisplayClass(
+      !(
+        this.hasCollapsibleEnumOptions(parameter) &&
+        hiddenBeyond(COLLAPSED_ENUM_OPTION_COUNT)
+      ),
+      !(
+        this.collapsesFromXl(parameter) &&
+        hiddenBeyond(COLLAPSED_ENUM_OPTION_COUNT)
+      ),
+    );
+  }
+
+  getEnumToggleClass(parameter: SearchBarParameter): string {
+    const hasToggle =
+      this.enumOptionsExpanded() ||
+      this.getHiddenEnumOptionCount(parameter) > 0;
+
+    return responsiveDisplayClass(
+      this.hasCollapsibleEnumOptions(parameter) && hasToggle,
+      this.collapsesFromXl(parameter) && hasToggle,
+    );
+  }
+
+  private collapsesFromXl(parameter: SearchBarParameter): boolean {
+    return !this.compactFromXl() && this.hasCollapsibleEnumOptions(parameter);
+  }
+
+  toggleEnumOptions() {
+    this.enumOptionsExpanded.update((expanded) => !expanded);
+  }
+
   isEnumSelected(valueOrObj: BenchmarkFilterOption): boolean {
     const parameter = this.parameter();
     const value =
@@ -448,7 +522,7 @@ export class SearchBarParameterField implements DoCheck, OnDestroy {
   }
 
   emitTooltip(
-    event: MouseEvent | FocusEvent,
+    event: Element | Event,
     content: string | undefined,
     variant?: TooltipVariant,
   ) {
