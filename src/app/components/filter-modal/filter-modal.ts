@@ -67,6 +67,7 @@ export class FilterModal implements OnInit {
   useTopSearchInput = input(false);
   topSearchPlaceholder = input("Search vendor or API reference");
   clearIcon = input("funnel-x");
+  clearAllLabel = input("Clear all");
   applyIcon = input("check");
   showClearFilters = input(false);
   clearableControlCount = input(0);

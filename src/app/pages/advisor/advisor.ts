@@ -1023,7 +1023,8 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
   );
 
   readonly advisorFilterCategoryCounts = computed(() => ({
-    advisor: this.advisorControlChangeCount(),
+    baseline: this.requiredControlChangeCount(),
+    constraints: this.optionalControlChangeCount(),
   }));
 
   private readonly areRequiredControlsCleared = signal(false);
@@ -1147,7 +1148,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     const controls: SearchBarCustomControl[] = [
       {
         name: "baseline_server",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "serverAutocomplete",
         title: ADVISOR_BASELINE_SERVER_TITLE,
         placeholder: "Search for server...",
@@ -1164,7 +1165,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "server_workload",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "benchmarkConfigSelect",
         title: ADVISOR_BASELINE_WORKLOAD_TITLE,
         placeholder: "Search benchmark or browse categories...",
@@ -1184,7 +1185,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "optimization_goal",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "singleSelect",
         title: ADVISOR_OPTIMIZATION_GOAL_TITLE,
         required: true,
@@ -1195,7 +1196,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "average_cpu_utilization",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "rangeSlider",
         title: ADVISOR_AVERAGE_UTILIZATION_TITLE,
         required: true,
@@ -1212,7 +1213,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "minimum_memory",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "powerOfTwoStepper",
         title: ADVISOR_REQUIRED_MEMORY_TITLE,
         description:
@@ -1224,7 +1225,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "peak_gpu_memory",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "powerOfTwoStepper",
         title: ADVISOR_REQUIRED_GPU_MEMORY_TITLE,
         description:
@@ -1238,7 +1239,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "limit_cpu_allocation",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "checkbox",
         sectionHeader: "Limit search for matching:",
         title: this.selectedBaselineServer()?.cpu_allocation
@@ -1249,7 +1250,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "limit_architecture",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "checkbox",
         title: this.selectedBaselineServer()?.cpu_architecture
           ? `CPU architecture (${this.selectedBaselineServer()?.cpu_architecture})`
@@ -1259,7 +1260,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "price_allocation_enabled",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "checkbox",
         title: "Price allocation",
         checked: this.isPriceAllocationEnabled(),
@@ -1270,7 +1271,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     controls.push({
       name: "price_allocation",
-      category_id: "advisor",
+      category_id: "constraints",
       type: "singleSelect",
       title: "Price allocation type",
       nested: true,
@@ -1286,7 +1287,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     controls.push({
       name: "baseline_region_enabled",
-      category_id: "advisor",
+      category_id: "constraints",
       type: "checkbox",
       title: "Region",
       checked: this.isBaselineRegionEnabled(),
@@ -1297,7 +1298,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     controls.push({
       name: "baseline_region",
-      category_id: "advisor",
+      category_id: "constraints",
       type: "singleSelect",
       title: "Available region",
       nested: true,

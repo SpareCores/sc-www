@@ -103,6 +103,7 @@
         [showClearFilters]="true"
         [clearableControlCount]="optionalControlChangeCount()"
         clearIcon="bot-x"
+        clearAllLabel="Reset baseline"
         applyIcon="bot-check"
         (searchChanged)="onSearchChanged($event)"
         (customControlChanged)="onCustomControlChanged($event)"
@@ -168,7 +169,7 @@
                 (buttonClick)="clearFilters()"
               ></sc-button>
               <sc-button
-                label="Clear all"
+                label="Reset baseline"
                 icon="bot-x"
                 iconPosition="start"
                 size="small"
@@ -1479,6 +1480,8 @@
   [ariaLabel]="filterButtonLabel"
   icon="bot"
   clearIcon="bot-x"
+  clearLabel="Reset baseline"
+  clearAriaLabel="Reset baseline"
   (openFilters)="openFilterModal()"
   (clearFilters)="clearAll()"
 ></sc-listing-floating-actions>

@@ -37,12 +37,18 @@ export const ADVISOR_DEFAULT_SERVER_COLUMNS = [
 
 export const ADVISOR_FILTER_CATEGORIES: SearchBarFilterCategory[] = [
   {
-    category_id: "advisor",
-    name: "Advisor",
+    category_id: "baseline",
+    name: "Baseline",
     icon: "bot",
     collapsed: false,
     alwaysExpanded: true,
     hideHeader: true,
+  },
+  {
+    category_id: "constraints",
+    name: "Constraints",
+    icon: "funnel",
+    collapsed: false,
   },
   {
     category_id: "vendor",
@@ -56,22 +62,22 @@ export const ADVISOR_FILTER_CATEGORIES: SearchBarFilterCategory[] = [
 export const ADVISOR_PARAMETER_PLACEMENTS: SearchBarParameterPlacement[] = [
   {
     parameterName: "extra_storage_size",
-    categoryId: "advisor",
+    categoryId: "constraints",
     afterControlName: "peak_gpu_memory",
   },
   {
     parameterName: "extra_storage_type",
-    categoryId: "advisor",
+    categoryId: "constraints",
     afterControlName: "peak_gpu_memory",
   },
   {
     parameterName: "monthly_inbound_traffic",
-    categoryId: "advisor",
+    categoryId: "constraints",
     afterControlName: "peak_gpu_memory",
   },
   {
     parameterName: "monthly_outbound_traffic",
-    categoryId: "advisor",
+    categoryId: "constraints",
     afterControlName: "peak_gpu_memory",
   },
 ];
