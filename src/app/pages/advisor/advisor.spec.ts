@@ -684,7 +684,7 @@ describe("Advisor", () => {
     ).toBe("tooltip");
 
     const advisorCategory = fixture.nativeElement.querySelector(
-      '[data-category-id="constraints"]',
+      '[data-category-id="advisor"]',
     ) as HTMLElement;
     const peakGpuMemory = advisorCategory.querySelector(
       "#custom_control_numeric_peak_gpu_memory",
@@ -813,7 +813,7 @@ describe("Advisor", () => {
   it("keeps the outer sidebar collapser while removing advisor section chrome", () => {
     const host = fixture.nativeElement as HTMLElement;
     const advisorCategory = host.querySelector(
-      '[data-category-id="baseline"]',
+      '[data-category-id="advisor"]',
     ) as HTMLElement | null;
 
     expect(host.querySelector(".advisor-filter-bar-collapser")).not.toBeNull();

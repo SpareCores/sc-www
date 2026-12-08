@@ -59,6 +59,20 @@ export const ADVISOR_FILTER_CATEGORIES: SearchBarFilterCategory[] = [
   { category_id: "region", name: "Region", icon: "hotel", collapsed: true },
 ];
 
+export const ADVISOR_SIDEBAR_CATEGORY_ID = "advisor";
+
+export const ADVISOR_SIDEBAR_FILTER_CATEGORIES: SearchBarFilterCategory[] = [
+  {
+    category_id: ADVISOR_SIDEBAR_CATEGORY_ID,
+    name: "Advisor",
+    icon: "bot",
+    collapsed: false,
+    alwaysExpanded: true,
+    hideHeader: true,
+  },
+  ...ADVISOR_FILTER_CATEGORIES.slice(2),
+];
+
 export const ADVISOR_PARAMETER_PLACEMENTS: SearchBarParameterPlacement[] = [
   {
     parameterName: "extra_storage_size",

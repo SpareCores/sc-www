@@ -138,6 +138,8 @@ import {
   ADVISOR_PAGE_LIMITS,
   ADVISOR_PAGE_TITLE,
   ADVISOR_PARAMETER_PLACEMENTS,
+  ADVISOR_SIDEBAR_CATEGORY_ID,
+  ADVISOR_SIDEBAR_FILTER_CATEGORIES,
   ADVISOR_PRICE_ALLOCATION_TOOLTIP,
   ADVISOR_REQUIRED_GPU_MEMORY_TITLE,
   ADVISOR_REQUIRED_INPUT_LABELS,
@@ -1326,8 +1328,17 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
   readonly sidebarExtraParameters = this.freezeWhileFilterModalOpen(() =>
     this.advisorSearchBarExtraParameters(),
   );
+  readonly sidebarFilterCategories = ADVISOR_SIDEBAR_FILTER_CATEGORIES;
+  readonly sidebarParameterPlacements: SearchBarParameterPlacement[] =
+    ADVISOR_PARAMETER_PLACEMENTS.map((placement) => ({
+      ...placement,
+      categoryId: ADVISOR_SIDEBAR_CATEGORY_ID,
+    }));
   readonly sidebarCustomControls = this.freezeWhileFilterModalOpen(() =>
-    this.customControls(),
+    this.customControls().map((control) => ({
+      ...control,
+      category_id: ADVISOR_SIDEBAR_CATEGORY_ID,
+    })),
   );
   readonly sidebarActiveFilterCount = this.freezeWhileFilterModalOpen(() =>
     this.activeFilterCount(),
