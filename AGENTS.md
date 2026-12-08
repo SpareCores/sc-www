@@ -106,7 +106,7 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
   - _Static example_: `<svg lucideCircleCheck></svg>`
   - _Dynamic example_: `<svg [lucideIcon]="item.icon"></svg>`
   - Icons used by name must be registered in `lucideIcons` (`src/app/lucide-icons.ts`).
-  - Brand icons (`github`, `linkedin`, `twitter`, `facebook`, `youtube`) are custom definitions in that file with no static directive; use them by name, e.g. `<svg lucideIcon="github"></svg>`.
+  - Brand icons (`github`, `linkedin`, `twitter`, `youtube`) are custom definitions in that file with no static directive; use them by name, e.g. `<svg lucideIcon="github"></svg>`.
 - **Analytics**: Always use PostHog autocapture HTML attributes (for example: `data-ph-capture-attribute-sc-event="landing slot machine start"` + context targets like `data-ph-capture-attribute-slot-machine-action="start"`). Avoid manual TS tracking.
 
 ## Styling (`*.html`, `*.css`)
