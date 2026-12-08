@@ -32,6 +32,8 @@ Fixes:
 
 - The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
   instead of a missing section of the landing page (#353)
+- The Group boxes of the CPU and System Topology diagram use the dark theme colors
+  instead of a bright lime-green background (#360)
 
 ## November 2026
 
