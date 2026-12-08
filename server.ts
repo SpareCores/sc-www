@@ -292,10 +292,6 @@ export function app(): express.Express {
     next();
   });
 
-  server.get("/navigator/benchmark-workloads", (req, res) => {
-    res.redirect(301, "https://docs.sparecores.com/benchmarks");
-  });
-
   // cache headers for the static files
   server.use((req, res, next) => {
     const generatedJsPattern = /-[A-Z0-9]+\.(js|css|woff2)$/;
@@ -331,6 +327,10 @@ export function app(): express.Express {
       301,
       req.originalUrl.replace(/^\/compare/, "/servers/compare"),
     );
+  });
+
+  server.get("/navigator/benchmark-workloads", (req, res) => {
+    return res.redirect(301, "https://docs.sparecores.com/benchmarks");
   });
 
   // Serve static files
