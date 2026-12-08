@@ -41,6 +41,9 @@ Fixes:
 
 - The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
   instead of a missing section of the landing page (#353)
+- The Advisor's baseline server list closes once a server is selected, also when the
+  Advisor opens from a link with the server already filled in, and the selected server's
+  vCPUs, memory and storage show in a card below the field (#355)
 
 ## November 2026
 

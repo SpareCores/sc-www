@@ -338,4 +338,54 @@ describe("SearchBarCustomControls", () => {
 
     expect(setSlider.classList).not.toContain("custom-slider__input--unset");
   });
+
+  it("shows the selected server's details instead of the options", () => {
+    const servers = [
+      {
+        vendor_id: "upcloud",
+        api_reference: "1xCPU-1GB",
+        vcpus: 1,
+        memory_amount: 1024,
+      },
+      { vendor_id: "upcloud", api_reference: "1xCPU-1GB-25GB" },
+    ];
+    const control: SearchBarCustomControl = {
+      name: "baseline_server",
+      category_id: "advisor",
+      type: "serverAutocomplete",
+      title: "Baseline server",
+      minCharacters: 2,
+      inputValue: "upcloud 1xCPU-1GB",
+      selectedServer: null,
+      options: servers,
+    };
+    fixture.componentRef.setInput("controls", [control]);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelectorAll(".custom-autocomplete__option")
+        .length,
+    ).toBe(2);
+
+    fixture.componentRef.setInput("controls", [
+      { ...control, selectedServer: servers[0] },
+    ]);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector(
+      "#custom_control_input_baseline_server",
+    ) as HTMLInputElement;
+    const details = fixture.nativeElement.querySelector(
+      ".custom-autocomplete__selected",
+    ) as HTMLElement;
+
+    expect(
+      fixture.nativeElement.querySelector(".custom-autocomplete__option"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(".custom-autocomplete__hint"),
+    ).toBeNull();
+    expect(details.textContent?.trim()).toBe("1 vCPU | 1.0 GiB RAM");
+    expect(input.getAttribute("aria-describedby")).toBe(details.id);
+  });
 });
