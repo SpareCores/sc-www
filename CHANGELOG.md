@@ -21,9 +21,9 @@ Improvements:
   documentation icon opens the docs site, the About Navigator components table
   links each component's docs, and the landing page, About Navigator page and articles
   link the data, API, SQLite, benchmark and container image docs (#353)
-- The Workloads menu item opens the [benchmark docs](https://docs.sparecores.com/benchmarks),
-  which replace the Benchmark Workloads page; `/navigator/benchmark-workloads`
-  redirects there (#364)
+- The Workloads menu item opens the
+  [benchmark docs](https://docs.sparecores.com/benchmarks), which replace the
+  Benchmark Workloads page; `/navigator/benchmark-workloads` redirects there (#364)
 
 Fixes:
 
