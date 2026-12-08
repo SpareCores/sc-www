@@ -784,7 +784,7 @@
           </div>
           <div>
             <sc-table-footer
-              baseURL="/servers"
+              [baseURL]="baseUrl"
               pageSizeEvent="server listing page size select"
               [limit]="limit"
               [pageLimits]="pageLimits"

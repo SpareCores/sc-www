@@ -270,6 +270,10 @@ export class ServerListing implements OnInit, OnDestroy {
   };
   private readonly noParameterWarnings: Record<string, string> = {};
 
+  get baseUrl(): string {
+    return this.specialList ? `/servers/${this.specialList.id}` : "/servers";
+  }
+
   get parameterWarnings(): Record<string, string> {
     return this.orderBy && this.priceOrderFields.includes(this.orderBy)
       ? this.priceOrderWarnings
