@@ -23,7 +23,7 @@ New features:
 Improvements:
 
 - The floating Filters button of the Benchmark Coverage page appears only once the
-  server table header is fully in view, not over the vendor summary table
+  server table header is fully in view, not over the vendor summary table (#366)
 - Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
   top-level entries named "Server Compare" and "Database Compare" (#355)
 - Even spacing above the "Status" filter in the Servers listing sidebar (#355)
