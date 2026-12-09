@@ -16,8 +16,16 @@ describe("VendorDetails", () => {
   let component: VendorDetails;
   let fixture: ComponentFixture<VendorDetails>;
   const getVendors = jasmine.createSpy("getVendors");
+  const searchServers = jasmine.createSpy("searchServers");
 
   beforeEach(async () => {
+    searchServers.calls.reset();
+    searchServers.and.resolveTo({
+      body: [],
+      headers: {
+        get: (name: string) => (name === "x-total-count" ? "10" : null),
+      },
+    });
     getVendors.calls.reset();
     getVendors.and.resolveTo({
       body: [
@@ -93,29 +101,7 @@ describe("VendorDetails", () => {
                   },
                 ],
               }),
-            getDebugInfo: () =>
-              Promise.resolve({
-                body: {
-                  vendors: [
-                    {
-                      vendor_id: "aws",
-                      all: 10,
-                      active: 8,
-                      evaluated: 5,
-                      missing: 3,
-                      inactive: 2,
-                    },
-                    {
-                      vendor_id: "gcp",
-                      all: 7,
-                      active: 6,
-                      evaluated: 4,
-                      missing: 1,
-                      inactive: 1,
-                    },
-                  ],
-                },
-              }),
+            searchServers,
             searchDatabases: () =>
               Promise.resolve({
                 body: [],
@@ -149,7 +135,28 @@ describe("VendorDetails", () => {
     expect(component.regionCount).toBe(1);
     expect(component.zoneCount).toBe(1);
     expect(component.serverCount).toBe(10);
+    expect(searchServers).toHaveBeenCalledWith({
+      vendor: "aws",
+      only_orderable: false,
+      add_total_count_header: true,
+      limit: 1,
+    });
     expect(component.databaseCount).toBe(4);
+  });
+
+  it("hides the server count when the server count request fails", async () => {
+    searchServers.and.rejectWith({ status: 500 });
+
+    fixture = TestBed.createComponent(VendorDetails);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.vendor?.vendor_id).toBe("aws");
+    expect(component.serverCount).toBe(0);
+    expect(
+      component.features.some((feature) => feature.name === "Servers"),
+    ).toBeFalse();
   });
 
   it("shows http error toast when vendor load fails with 500", async () => {

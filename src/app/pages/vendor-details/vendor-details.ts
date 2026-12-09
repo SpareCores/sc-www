@@ -14,8 +14,8 @@ import { LucideCheck, LucideChevronRight, LucideX } from "@lucide/angular";
 import { Subscription } from "rxjs";
 import {
   Region,
+  SearchServersServersGetParams,
   Vendor,
-  VendorDebugInfo,
   Zone,
 } from "../../../../sdk/data-contracts";
 import openApiSpec from "../../../../sdk/openapi.json";
@@ -168,7 +168,14 @@ export class VendorDetails implements OnInit, OnDestroy {
       this.keeperAPI.getVendors(),
       this.keeperAPI.getRegions(),
       this.keeperAPI.getZones(),
-      this.keeperAPI.getDebugInfo().catch(() => ({ body: { vendors: [] } })),
+      this.keeperAPI
+        .searchServers({
+          vendor: vendorId as SearchServersServersGetParams["vendor"],
+          only_orderable: false,
+          add_total_count_header: true,
+          limit: 1,
+        })
+        .catch(() => null),
       this.keeperAPI
         .searchDatabases({
           vendor: vendorId as any,
@@ -182,7 +189,7 @@ export class VendorDetails implements OnInit, OnDestroy {
           vendorsResponse,
           regionsResponse,
           zonesResponse,
-          debugResponse,
+          serversResponse,
           databasesResponse,
         ]) => {
           if (this.destroyRef.destroyed || loadId !== this.vendorLoadId) {
@@ -192,8 +199,6 @@ export class VendorDetails implements OnInit, OnDestroy {
           const vendors = (vendorsResponse?.body || []) as Vendor[];
           const regions = (regionsResponse?.body || []) as Region[];
           const zones = (zonesResponse?.body || []) as Zone[];
-          const vendorDebugList = (debugResponse?.body?.vendors ||
-            []) as VendorDebugInfo[];
 
           const vendor = vendors.find((item) => item.vendor_id === vendorId);
           if (!vendor) {
@@ -209,9 +214,10 @@ export class VendorDetails implements OnInit, OnDestroy {
           this.zoneCount = zones.filter(
             (zone) => zone.vendor_id === vendorId,
           ).length;
-          this.serverCount =
-            vendorDebugList.find((item) => item.vendor_id === vendorId)?.all ??
-            0;
+          this.serverCount = parseInt(
+            serversResponse?.headers?.get("x-total-count") || "0",
+            10,
+          );
 
           if (databasesResponse?.headers) {
             this.databaseCount = parseInt(
