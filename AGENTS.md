@@ -58,6 +58,7 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 - Linear IDs are tracked via the branch name; add one to the message only when referencing a different issue.
 - Order commits so each one builds on its own.
 - Open PRs as drafts, and never mark one ready for review. Use `.github/pull_request_template.md` for the PR description. Leave the Summary for the author to write in their own words, and put your own text under Details, marked as AI-generated (e.g. "From AI:"). Tick only the checks that were actually done, and never tick "Read every changed line myself" for the author.
+- Title a PR `<Linear ID> <Linear issue title>`, e.g. `DEV-1304 Drop /debug calls from vendor pages`: the ID in uppercase from the branch name, and the title from the Linear issue. Never use a commit subject or the Conventional Commits format as the PR title. If the Linear issue cannot be read, ask for the title.
 - **Never add `Co-Authored-By` or any other AI attribution trailer** to commits or PR descriptions, even if older commits contain one.
 
 ### Auth (Clerk)
