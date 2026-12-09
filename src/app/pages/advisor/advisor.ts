@@ -32,7 +32,6 @@ import {
   Benchmark,
   BenchmarkConfig,
   BenchmarkScore,
-  BenchmarkScoreStatsItem,
   OrderDir,
   SearchServerPricesServerPricesGetParams,
   SearchServersServersGetData,
@@ -2514,78 +2513,53 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     Promise.all([
       this.keeperApi.getServerBenchmarkMeta(),
       this.keeperApi.getBenchmarkConfigs(),
-      this.keeperApi.getBenchmarkWorkloads(),
     ])
-      .then(
-        ([
-          benchmarkMetaResponse,
-          benchmarkConfigResponse,
-          benchmarkWorkloadsResponse,
-        ]) => {
-          if (
-            this.destroyRef.destroyed ||
-            loadId !== this.benchmarkConfigsLoadId
-          ) {
-            return;
-          }
+      .then(([benchmarkMetaResponse, benchmarkConfigResponse]) => {
+        if (
+          this.destroyRef.destroyed ||
+          loadId !== this.benchmarkConfigsLoadId
+        ) {
+          return;
+        }
 
-          const benchmarkMeta = (benchmarkMetaResponse?.body ||
-            []) as Benchmark[];
-          const benchmarkConfigs = (benchmarkConfigResponse?.body ||
-            []) as BenchmarkConfig[];
-          const benchmarkWorkloads = (benchmarkWorkloadsResponse?.body ||
-            []) as BenchmarkScoreStatsItem[];
-          const benchmarkPolarityById = new Map<string, boolean>(
-            benchmarkWorkloads.map((workload) => [
-              workload.benchmark_id,
-              workload.higher_is_better,
-            ]),
-          );
+        const benchmarkMeta = (benchmarkMetaResponse?.body ||
+          []) as Benchmark[];
+        const benchmarkConfigs = (benchmarkConfigResponse?.body ||
+          []) as BenchmarkConfig[];
 
-          const options = benchmarkConfigs.map(
-            (config): SearchBarBenchmarkConfigOption => {
-              const benchmarkTemplateFromMeta =
-                benchmarkMeta.find(
-                  (benchmark) => benchmark.benchmark_id === config.benchmark_id,
-                ) || null;
-              const benchmarkTemplate = benchmarkTemplateFromMeta
-                ? {
-                    ...benchmarkTemplateFromMeta,
-                    higher_is_better:
-                      benchmarkPolarityById.get(config.benchmark_id) ??
-                      benchmarkTemplateFromMeta.higher_is_better,
-                  }
-                : null;
-              const groupLabel = buildAdvisorBenchmarkGroupLabel(
-                config,
-                benchmarkTemplate,
-              );
-              const configTitle = buildAdvisorConfigTitle(config.config);
-              const displayName = buildAdvisorBenchmarkDisplayName(
-                config,
-                benchmarkTemplate,
-              );
+        const options = benchmarkConfigs.map(
+          (config): SearchBarBenchmarkConfigOption => {
+            const benchmarkTemplate =
+              benchmarkMeta.find(
+                (benchmark) => benchmark.benchmark_id === config.benchmark_id,
+              ) || null;
+            const groupLabel = buildAdvisorBenchmarkGroupLabel(
+              config,
+              benchmarkTemplate,
+            );
+            const configTitle = buildAdvisorConfigTitle(config.config);
+            const displayName = buildAdvisorBenchmarkDisplayName(
+              config,
+              benchmarkTemplate,
+            );
 
-              return {
-                ...config,
-                benchmarkTemplate,
-                groupLabel,
-                configTitle,
-                displayName,
-                framework:
-                  benchmarkTemplate?.framework ||
-                  groupLabel ||
-                  config.benchmark_id,
-              };
-            },
-          );
+            return {
+              ...config,
+              benchmarkTemplate,
+              groupLabel,
+              configTitle,
+              displayName,
+              framework:
+                benchmarkTemplate?.framework ||
+                groupLabel ||
+                config.benchmark_id,
+            };
+          },
+        );
 
-          this.benchmarkConfigOptions.set(options);
-          this.toastService.removeToast(
-            ADVISOR_BENCHMARK_CONFIGS_ERROR_TOAST_ID,
-          );
-        },
-      )
+        this.benchmarkConfigOptions.set(options);
+        this.toastService.removeToast(ADVISOR_BENCHMARK_CONFIGS_ERROR_TOAST_ID);
+      })
       .catch((error) => {
         if (
           this.destroyRef.destroyed ||

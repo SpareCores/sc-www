@@ -329,6 +329,10 @@ export function app(): express.Express {
     );
   });
 
+  server.get("/navigator/benchmark-workloads", (req, res) => {
+    return res.redirect(301, "https://docs.sparecores.com/benchmarks");
+  });
+
   // Serve static files
   server.get("*.*", express.static(browserDistFolder));
 

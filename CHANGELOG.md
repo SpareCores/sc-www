@@ -36,6 +36,9 @@ Improvements:
   documentation icon opens the docs site, the About Navigator components table
   links each component's docs, and the landing page, About Navigator page and articles
   link the data, API, SQLite, benchmark and container image docs (#353)
+- The Workloads menu item opens the
+  [benchmark docs](https://docs.sparecores.com/benchmarks), which replace the
+  Benchmark Workloads page; `/navigator/benchmark-workloads` redirects there (#364)
 - Separate "Clear filters" and "Reset baseline" buttons in the Advisor's sidebar and filter
   modal: "Clear filters" keeps the baseline server, baseline workload, optimization goal
   and average utilization, while "Reset baseline" resets them too and can be applied from
@@ -43,9 +46,8 @@ Improvements:
   Advisor filter modal groups its fields into Baseline, Constraints, Vendor and Region tabs (#359)
 - The Advisor shows the selected baseline workload with its config (e.g. algorithm,
   cores and unit) in a card below the workload field, like the selected baseline server
-- Tooltips on the Servers, Databases, Server prices, Advisor, About Navigator and
-  Benchmark Workloads pages open below the hovered icon when there is room, and above it
-  otherwise (#361)
+- Tooltips on the Servers, Databases, Server prices, Advisor and About Navigator pages
+  open below the hovered icon when there is room, and above it otherwise (#361)
 
 Fixes:
 
@@ -58,6 +60,8 @@ Fixes:
   instead of a bright lime-green background (#360)
 - Info tooltips appear next to the hovered icon when hovering one icon after another,
   instead of floating too far from it or covering it (#361)
+- The Advisor's baseline workload list no longer fails to load when the benchmark
+  statistics service is unavailable (#364)
 
 ## November 2026
 

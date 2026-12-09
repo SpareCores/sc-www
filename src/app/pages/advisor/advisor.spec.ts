@@ -59,7 +59,6 @@ describe("Advisor", () => {
   const getServersSelect = jasmine.createSpy("getServersSelect");
   const getServerBenchmarkMeta = jasmine.createSpy("getServerBenchmarkMeta");
   const getBenchmarkConfigs = jasmine.createSpy("getBenchmarkConfigs");
-  const getBenchmarkWorkloads = jasmine.createSpy("getBenchmarkWorkloads");
   const getServerBenchmark = jasmine.createSpy("getServerBenchmark");
   const getServerPrices = jasmine.createSpy("getServerPrices");
   const searchServerPrices = jasmine.createSpy("searchServerPrices");
@@ -99,7 +98,6 @@ describe("Advisor", () => {
     getServersSelect.calls.reset();
     getServerBenchmarkMeta.calls.reset();
     getBenchmarkConfigs.calls.reset();
-    getBenchmarkWorkloads.calls.reset();
     getServerBenchmark.calls.reset();
     getServerPrices.calls.reset();
     searchServerPrices.calls.reset();
@@ -178,6 +176,7 @@ describe("Advisor", () => {
           benchmark_id: "stress_ng:bestn",
           name: "Stress-ng Bestn",
           framework: "stress-ng",
+          higher_is_better: true,
         },
       ],
     });
@@ -187,14 +186,6 @@ describe("Advisor", () => {
           benchmark_id: "stress_ng:bestn",
           config: "{}",
           category: "stress-ng",
-        },
-      ],
-    });
-    getBenchmarkWorkloads.and.resolveTo({
-      body: [
-        {
-          benchmark_id: "stress_ng:bestn",
-          higher_is_better: true,
         },
       ],
     });
@@ -318,7 +309,6 @@ describe("Advisor", () => {
             getServersSelect,
             getServerBenchmarkMeta,
             getBenchmarkConfigs,
-            getBenchmarkWorkloads,
             getServerBenchmark,
             getServerPrices,
             searchServerPrices,
