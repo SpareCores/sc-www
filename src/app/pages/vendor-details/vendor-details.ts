@@ -14,6 +14,7 @@ import { LucideCheck, LucideChevronRight, LucideX } from "@lucide/angular";
 import { Subscription } from "rxjs";
 import {
   Region,
+  SearchDatabasesDatabasesGetParams,
   SearchServersServersGetParams,
   Vendor,
   Zone,
@@ -178,7 +179,7 @@ export class VendorDetails implements OnInit, OnDestroy {
         .catch(() => null),
       this.keeperAPI
         .searchDatabases({
-          vendor: vendorId as any,
+          vendor: vendorId as SearchDatabasesDatabasesGetParams["vendor"],
           add_total_count_header: true,
           limit: 1,
         })
