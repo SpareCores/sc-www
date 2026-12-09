@@ -18,7 +18,7 @@ New features:
   embedded (#358)
 - Server categories filter in the Servers listing (e.g. "Compute Optimized" or "GPU
   Accelerated"); the category badges of the Server details page and its AI summary open
-  the Servers listing filtered by the clicked category
+  the Servers listing filtered by the clicked category (#366)
 
 Improvements:
 
