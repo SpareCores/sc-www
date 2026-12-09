@@ -16,9 +16,14 @@ New features:
   options that can be attached to the server with their type, size range, max IOPS and
   throughput, and whether they can be used as the boot disk; the card can also be
   embedded (#358)
+- Server categories filter in the Servers listing (e.g. "Compute Optimized" or "GPU
+  Accelerated"); the category badges of the Server details page and its AI summary open
+  the Servers listing filtered by the clicked category (#366)
 
 Improvements:
 
+- The floating Filters button of the Benchmark Coverage page appears only once the
+  server table header is fully in view, not over the vendor summary table (#366)
 - Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
   top-level entries named "Server Compare" and "Database Compare" (#355)
 - Even spacing above the "Status" filter in the Servers listing sidebar (#355)
@@ -49,6 +54,9 @@ Improvements:
 
 Fixes:
 
+- Link buttons across the site (e.g. the header menu, pagination and the Server details
+  page) take a single Tab stop, and Ctrl/Cmd+click or middle-click opens the link only
+  in a new tab instead of also navigating the current one (#366)
 - The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
   instead of a missing section of the landing page (#353)
 - The Advisor's baseline server list closes once a server is selected, also when the
