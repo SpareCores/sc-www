@@ -52,6 +52,9 @@ Improvements:
 
 Fixes:
 
+- Link buttons across the site (e.g. the header menu, pagination and the Server details
+  page) take a single Tab stop, and Ctrl/Cmd+click or middle-click opens the link only
+  in a new tab instead of also navigating the current one (#366)
 - The "Crawler project" link of the Vendors and Regions pages opens the Crawler docs
   instead of a missing section of the landing page (#353)
 - The Advisor's baseline server list closes once a server is selected, also when the
