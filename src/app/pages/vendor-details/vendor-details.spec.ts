@@ -154,9 +154,11 @@ describe("VendorDetails", () => {
 
     expect(component.vendor?.vendor_id).toBe("aws");
     expect(component.serverCount).toBe(0);
-    expect(
-      component.features.some((feature) => feature.name === "Servers"),
-    ).toBeFalse();
+    expect(component.features.map((feature) => feature.name)).toEqual([
+      "Regions",
+      "Zones",
+      "Databases",
+    ]);
   });
 
   it("shows http error toast when vendor load fails with 500", async () => {
