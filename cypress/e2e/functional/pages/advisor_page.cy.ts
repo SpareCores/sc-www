@@ -134,7 +134,7 @@ describe("Advisor filter modal", () => {
     cy.get(FILTER_MODAL).should("be.visible");
 
     cy.get(FILTER_MODAL)
-      .find('[id="filter_modal_filter_tab_advisor"]')
+      .find('[id="filter_modal_filter_tab_baseline"]')
       .should("have.attr", "aria-selected", "true");
     cy.get(FILTER_MODAL).find(APPLY_FILTERS_BUTTON).should("be.disabled");
 

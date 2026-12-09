@@ -36,6 +36,13 @@ Improvements:
   documentation icon opens the docs site, the About Navigator components table
   links each component's docs, and the landing page, About Navigator page and articles
   link the data, API, SQLite, benchmark and container image docs (#353)
+- Separate "Clear filters" and "Reset baseline" buttons in the Advisor's sidebar and filter
+  modal: "Clear filters" keeps the baseline server, baseline workload, optimization goal
+  and average utilization, while "Reset baseline" resets them too and can be applied from
+  the modal. The floating clear button is labeled "Reset baseline" as well, and the
+  Advisor filter modal groups its fields into Baseline, Constraints, Vendor and Region tabs (#359)
+- The Advisor shows the selected baseline workload with its config (e.g. algorithm,
+  cores and unit) in a card below the workload field, like the selected baseline server
 
 Fixes:
 
