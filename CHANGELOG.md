@@ -56,6 +56,8 @@ Fixes:
   vCPUs, memory and storage show in a card below the field (#355)
 - The Group boxes of the CPU and System Topology diagram use the dark theme colors
   instead of a bright lime-green background (#360)
+- The Advisor's baseline workload list no longer fails to load when the benchmark
+  statistics service is unavailable (#364)
 
 ## November 2026
 
