@@ -36,6 +36,9 @@ Improvements:
   documentation icon opens the docs site, the About Navigator components table
   links each component's docs, and the landing page, About Navigator page and articles
   link the data, API, SQLite, benchmark and container image docs (#353)
+- The Workloads menu item opens the
+  [benchmark docs](https://docs.sparecores.com/benchmarks), which replace the
+  Benchmark Workloads page; `/navigator/benchmark-workloads` redirects there (#364)
 - Separate "Clear filters" and "Reset baseline" buttons in the Advisor's sidebar and filter
   modal: "Clear filters" keeps the baseline server, baseline workload, optimization goal
   and average utilization, while "Reset baseline" resets them too and can be applied from
@@ -53,6 +56,8 @@ Fixes:
   vCPUs, memory and storage show in a card below the field (#355)
 - The Group boxes of the CPU and System Topology diagram use the dark theme colors
   instead of a bright lime-green background (#360)
+- The Advisor's baseline workload list no longer fails to load when the benchmark
+  statistics service is unavailable (#364)
 
 ## November 2026
 

@@ -64,8 +64,9 @@ You can find these links on the following pages:
   replacing the separate link buttons of the server comparison page
 - [vendor pages](/vendors/aws): the details, metadata, billing, and regions
   sections
-- [benchmark workloads](/navigator/benchmark-workloads): each benchmark
-  framework, such as `bogomips` or `bw_mem`
+- [benchmark docs](https://docs.sparecores.com/benchmarks): each benchmark
+  framework and workload on the category pages, such as
+  [`bw_mem`](https://docs.sparecores.com/benchmarks/memory-bandwidth#bw_mem)
 - blog articles, including this one: every section heading
 - the landing page and the [about](/about/spare-cores) and
   [partners](/about/partners) pages

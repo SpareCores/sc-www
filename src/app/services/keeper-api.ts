@@ -28,7 +28,6 @@ import { V2 } from "../../../sdk/V2";
 import { TrafficPrices } from "../../../sdk/TrafficPrices";
 import { BenchmarkConfigs } from "../../../sdk/BenchmarkConfigs";
 import { Debug } from "../../../sdk/Debug";
-import { BenchmarkScoreStats } from "../../../sdk/BenchmarkScoreStats";
 import { Databases } from "../../../sdk/Databases";
 import { Database } from "../../../sdk/Database";
 import type { RequestParams } from "../../../sdk/http-client";
@@ -74,8 +73,6 @@ export class KeeperAPI {
   public BenchmarksController: BenchmarkConfigs = new BenchmarkConfigs(
     this.httpClient,
   );
-  public BenchmarkScoreStatsController: BenchmarkScoreStats =
-    new BenchmarkScoreStats(this.httpClient);
   public V2Controller: V2 = new V2(this.httpClient);
   public debugController: Debug = new Debug(this.httpClient);
 
@@ -289,12 +286,6 @@ export class KeeperAPI {
 
   public getServerBenchmarkMeta(params: RequestParams = {}): Promise<any> {
     return this.TableController.tableBenchmarkTableBenchmarkGet(params);
-  }
-
-  public getBenchmarkWorkloads(params: RequestParams = {}): Promise<any> {
-    return this.BenchmarkScoreStatsController.getBenchmarkScoreStatsBenchmarkScoreStatsGet(
-      params,
-    );
   }
 
   public getStorages(params: RequestParams = {}): Promise<any> {
