@@ -16,6 +16,9 @@ New features:
   options that can be attached to the server with their type, size range, max IOPS and
   throughput, and whether they can be used as the boot disk; the card can also be
   embedded (#358)
+- Server categories filter in the Servers listing (e.g. "Compute Optimized" or "GPU
+  Accelerated"); the category badges of the Server details page and its AI summary open
+  the Servers listing filtered by the clicked category
 
 Improvements:
 
