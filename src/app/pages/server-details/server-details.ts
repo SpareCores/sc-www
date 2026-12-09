@@ -38,6 +38,7 @@ import { formatNumberWithCommas } from "../../components/charts/shared/server-co
 import { LoadingSpinner } from "../../components/loading-spinner/loading-spinner";
 import { Modal } from "../../components/modals/modal/modal";
 import { ServerCharts } from "../../components/server-charts/server-charts";
+import { ServerLshw } from "../../components/server-lshw/server-lshw";
 import { ServerLstopo } from "../../components/server-lstopo/server-lstopo";
 import { HeaderAnchor } from "../../components/header-anchor/header-anchor";
 import { ServerDescriptionSummary } from "../../components/server-description-summary/server-description-summary";
@@ -109,6 +110,7 @@ function createEmptyBarChartData(): ChartData<"bar"> {
     BaseChartDirective,
     AcceleratorCountPipe,
     ServerCharts,
+    ServerLshw,
     ServerLstopo,
     DetailsCard,
     ServerDescriptionSummary,
@@ -154,6 +156,7 @@ export class ServerDetails implements OnInit, OnDestroy {
   serverDetails!: ExtendedServerDetails;
   lstopoSvgExists: boolean | null = null;
   lstopoSvgWidth: number = 0;
+  lshwDataExists: boolean | null = null;
   private lstopoLoaded: Promise<void> = Promise.resolve();
   private resolveLstopoLoaded: () => void = () => {};
   serverZones: string[] = [];
@@ -871,6 +874,7 @@ export class ServerDetails implements OnInit, OnDestroy {
     this.serverDetails = undefined as never;
     this.lstopoSvgExists = null;
     this.lstopoSvgWidth = 0;
+    this.lshwDataExists = null;
     this.lstopoLoaded = new Promise((resolve) => {
       this.resolveLstopoLoaded = resolve;
     });

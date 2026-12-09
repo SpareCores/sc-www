@@ -297,6 +297,21 @@
             </p>
           </div>
         }
+        @if (lshwDataExists !== false) {
+          <div
+            class="sc-chart-block sc-chart-block--half sc-chart-block--half-from-xl"
+            id="lshw"
+          >
+            <sc-server-lshw
+              ngSkipHydration
+              class="flex min-h-0 flex-1 flex-col"
+              [vendorId]="serverDetails.vendor_id"
+              [apiReference]="serverDetails.api_reference"
+              [anchored]="true"
+              (treeExists)="lshwDataExists = $event"
+            ></sc-server-lshw>
+          </div>
+        }
         <div class="mt-4 sm:my-2 w-full">
           <h2 class="text-2xl font-bold sm:text-3xl sc-header-anchor-host">
             Economics

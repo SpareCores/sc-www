@@ -1,0 +1,114 @@
+<div class="flex min-h-0 flex-1 flex-col">
+  <div
+    class="relative mb-4 flex min-h-9.5 items-center justify-between gap-2 sc-header-anchor-host"
+  >
+    <h3 class="sc-chart-title pr-40">
+      <sc-truncated-title text="Hardware Lister"></sc-truncated-title>
+      @if (anchored) {
+        <sc-header-anchor
+          anchorId="lshw"
+          label="Hardware Lister"
+          [withTarget]="false"
+        ></sc-header-anchor>
+      }
+    </h3>
+    @if (tree()) {
+      <sc-button
+        class="absolute right-0 top-1/2 -translate-y-1/2"
+        label="Open fullscreen"
+        [compact]="true"
+        ariaLabel="Open fullscreen"
+        icon="maximize-2"
+        iconPosition="start"
+        [attr.aria-haspopup]="'dialog'"
+        ariaControls="lshw-modal"
+        (click)="openLshwModal()"
+      ></sc-button>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex flex-1 items-center justify-center">
+      <svg
+        aria-hidden="true"
+        class="inline h-12 w-12 animate-spin fill-emerald-400 text-gray-200"
+        viewBox="0 0 100 101"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082ZM9.08144 50.5908C9.08144 73.1892 27.4018 91.5096 50 91.5096C72.5982 91.5096 90.9186 73.1892 90.9186 50.5908C90.9186 27.9924 72.5982 9.672 50 9.672C27.4018 9.672 9.08144 27.9924 9.08144 50.5908Z"
+          fill="currentColor"
+        />
+        <path
+          d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8229 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8828 10.7237 75.2121 7.41289C69.5415 4.10207 63.2749 1.94019 56.7698 1.05111C51.7657 0.367573 46.6961 0.446843 41.7328 1.27827C39.2601 1.69377 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5692 10.4718 44.0505 10.1074C47.8511 9.54855 51.7192 9.5269 55.5401 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2553C75.2734 17.9649 79.3349 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+          fill="currentFill"
+        />
+      </svg>
+    </div>
+  }
+
+  @if (hasError()) {
+    <p class="flex flex-1 items-center justify-center text-center">
+      Hardware data could not be loaded.
+    </p>
+  }
+
+  @if (tree(); as hardwareTree) {
+    <div
+      class="min-h-0 flex-1 overflow-hidden rounded-lg border border-solid border-emerald-400/30"
+    >
+      <ng-container
+        [ngTemplateOutlet]="treeContent"
+        [ngTemplateOutletContext]="{ $implicit: hardwareTree }"
+      ></ng-container>
+    </div>
+  }
+</div>
+
+<ng-template #treeContent let-hardwareTree>
+  <div
+    class="h-full overflow-auto p-2 text-white"
+    aria-label="Hardware hierarchy"
+  >
+    <ng-container
+      [ngTemplateOutlet]="treeNode"
+      [ngTemplateOutletContext]="{ $implicit: hardwareTree }"
+    ></ng-container>
+  </div>
+</ng-template>
+
+<ng-template #treeNode let-node>
+  @if (node.children.length) {
+    <details class="min-w-0" [open]="node.expanded">
+      <summary class="cursor-pointer rounded px-2 py-1 hover:bg-primary/10">
+        {{ node.label }}
+      </summary>
+      <div class="ml-3 border-l border-emerald-400/30 pl-3">
+        @for (child of node.children; track $index) {
+          <ng-container
+            [ngTemplateOutlet]="treeNode"
+            [ngTemplateOutletContext]="{ $implicit: child }"
+          ></ng-container>
+        }
+      </div>
+    </details>
+  } @else {
+    <div class="break-all py-1 pl-2">{{ node.label }}</div>
+  }
+</ng-template>
+
+<ng-template #lshwModalTemplate>
+  <sc-modal id="lshw-modal" modalTitle="Hardware Lister" size="wide">
+    <div
+      class="lshw-modal-body min-h-0 flex-1 overflow-auto scrollbar-hidden sm:flex-initial sm:max-h-[80vh]"
+    >
+      @if (tree(); as hardwareTree) {
+        <ng-container
+          [ngTemplateOutlet]="treeContent"
+          [ngTemplateOutletContext]="{ $implicit: hardwareTree }"
+        ></ng-container>
+      }
+    </div>
+  </sc-modal>
+</ng-template>
