@@ -208,6 +208,10 @@
     @apply flex w-full flex-col gap-1 border-b border-solid border-gray-700 px-3 py-3 text-left transition-colors duration-150 hover:bg-secondary;
   }
 
+  .custom-autocomplete__selected {
+    @apply flex w-full flex-col gap-1 px-3 py-3 text-left;
+  }
+
   .custom-autocomplete__option:last-child {
     border-bottom: 0;
   }
@@ -404,6 +408,10 @@
 
   .search_bar_tabs__panel .custom-autocomplete__input {
     field-sizing: content;
+  }
+
+  .search_bar_tabs__panel .search_bar_field > input[inputmode="decimal"] {
+    @apply w-0 min-w-full;
   }
 
   .search_bar_tabs__grid > *,

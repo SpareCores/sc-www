@@ -118,6 +118,11 @@
             [value]="control.inputValue || ''"
             [placeholder]="control.placeholder || ''"
             [disabled]="control.disabled"
+            [attr.aria-describedby]="
+              control.selectedServer
+                ? idPrefix() + 'custom_control_details_' + control.name
+                : null
+            "
             (input)="onCustomControlInput(control, $event)"
             class="custom-autocomplete__input"
           />
@@ -133,41 +138,60 @@
           }
         </div>
 
-        @if (!customControlHasEnoughInput(control)) {
-          <div class="custom-autocomplete__hint">
-            Enter at least
-            {{ getCustomControlMinCharacters(control) }} characters to search.
-          </div>
-        } @else if ((control.options || []).length > 0) {
+        @if (control.selectedServer) {
           <div class="custom-autocomplete__panel">
-            @for (
-              server of control.options || [];
-              track server.vendor_id +
-                "_" +
-                (server.server_id || server.api_reference)
-            ) {
-              <button
-                type="button"
-                class="custom-autocomplete__option"
-                (click)="selectServerAutocompleteOption(control, server)"
-              >
-                <span class="custom-autocomplete__label">
-                  {{ server.vendor_id }} / {{ server.api_reference }}
-                </span>
-                <span class="custom-autocomplete__meta">
-                  {{ formatServerAutocompleteDescription(server) }}
-                </span>
-              </button>
-            }
+            <div
+              [id]="idPrefix() + 'custom_control_details_' + control.name"
+              class="custom-autocomplete__selected"
+            >
+              <span class="custom-autocomplete__meta">
+                {{
+                  formatServerAutocompleteDescription(control.selectedServer)
+                }}
+              </span>
+            </div>
           </div>
         } @else {
-          <div class="custom-autocomplete__hint">
-            {{ control.emptyMessage || "No matching servers found." }}
-          </div>
+          @if (!customControlHasEnoughInput(control)) {
+            <div class="custom-autocomplete__hint">
+              Enter at least
+              {{ getCustomControlMinCharacters(control) }} characters to search.
+            </div>
+          } @else if ((control.options || []).length > 0) {
+            <div class="custom-autocomplete__panel">
+              @for (
+                server of control.options || [];
+                track server.vendor_id +
+                  "_" +
+                  (server.server_id || server.api_reference)
+              ) {
+                <button
+                  type="button"
+                  class="custom-autocomplete__option"
+                  (click)="selectServerAutocompleteOption(control, server)"
+                >
+                  <span class="custom-autocomplete__label">
+                    {{ server.vendor_id }} / {{ server.api_reference }}
+                  </span>
+                  <span class="custom-autocomplete__meta">
+                    {{ formatServerAutocompleteDescription(server) }}
+                  </span>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="custom-autocomplete__hint">
+              {{ control.emptyMessage || "No matching servers found." }}
+            </div>
+          }
         }
       </div>
     }
     @if (control.type === "benchmarkConfigSelect") {
+      @let selectedBenchmarkDescription =
+        control.selectedBenchmarkConfig
+          ? formatBenchmarkConfigDescription(control.selectedBenchmarkConfig)
+          : "";
       <div class="custom-autocomplete mt-4 search_bar_field">
         <div class="custom-autocomplete__input-wrap">
           <input
@@ -182,6 +206,12 @@
               !(control.inputValue || control.selectedBenchmarkConfig)
             "
             [attr.aria-busy]="control.loading ? 'true' : null"
+            [attr.aria-describedby]="
+              selectedBenchmarkDescription &&
+              !isBenchmarkConfigDropdownOpen(control)
+                ? idPrefix() + 'custom_control_config_' + control.name
+                : null
+            "
             (input)="onCustomControlInput(control, $event)"
             (focus)="handleBenchmarkConfigInputFocus(control)"
             (blur)="restoreBenchmarkConfigInput(control)"
@@ -204,6 +234,23 @@
             </button>
           }
         </div>
+
+        @if (
+          control.selectedBenchmarkConfig &&
+          selectedBenchmarkDescription &&
+          !isBenchmarkConfigDropdownOpen(control)
+        ) {
+          <div class="custom-autocomplete__panel">
+            <div
+              [id]="idPrefix() + 'custom_control_config_' + control.name"
+              class="custom-autocomplete__selected"
+            >
+              <span class="custom-autocomplete__meta">
+                {{ selectedBenchmarkDescription }}
+              </span>
+            </div>
+          </div>
+        }
 
         @if (
           !customControlHasEnoughInput(control) &&

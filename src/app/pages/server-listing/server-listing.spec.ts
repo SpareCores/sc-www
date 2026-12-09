@@ -6,6 +6,7 @@ import {
 } from "@angular/core/testing";
 import {
   ActivatedRoute,
+  ParamMap,
   Params,
   Router,
   convertToParamMap,
@@ -460,6 +461,7 @@ describe("ServerListing query param handling", () => {
   let component: ServerListing;
   let keeperAPI: KeeperAPI;
   let queryParams: BehaviorSubject<Params>;
+  let routeParamMap: ParamMap;
 
   const defaultConfig = {
     benchmark_id: "stress_ng:bestn",
@@ -471,6 +473,7 @@ describe("ServerListing query param handling", () => {
 
   beforeEach(async () => {
     queryParams = new BehaviorSubject<Params>({});
+    routeParamMap = convertToParamMap({});
     benchmarkMeta = () =>
       Promise.resolve({
         body: [{ benchmark_id: "stress_ng:bestn", unit: "score" }],
@@ -487,7 +490,9 @@ describe("ServerListing query param handling", () => {
             params: of({}),
             snapshot: {
               queryParams: {},
-              paramMap: convertToParamMap({}),
+              get paramMap() {
+                return routeParamMap;
+              },
             },
           },
         },
@@ -529,11 +534,63 @@ describe("ServerListing query param handling", () => {
 
     const columns = component.possibleColumns
       .map((column) => (column.type === "benchmark" ? 0 : column.show ? 1 : 0))
-      .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+      .reduce((acc: number, bit) => acc * 2 + bit, 0);
     queryParams.next({ columns: String(columns) });
     tick();
 
     expect(benchmarkColumn()?.show).toBeFalse();
+  }));
+
+  function columnMask() {
+    return component.possibleColumns
+      .map((column) => (column.show ? 1 : 0))
+      .reduce((acc: number, bit) => acc * 2 + bit, 0);
+  }
+
+  it("applies the special list columns when the URL mask does not fit", fakeAsync(() => {
+    routeParamMap = convertToParamMap({ id: "retiring" });
+    queryParams.next({ columns: "1" });
+    create();
+    tick();
+
+    expect(columnMask()).toBe(
+      Number(
+        component.specialServerLists.find((list) => list.id === "retiring")
+          ?.columns,
+      ),
+    );
+    expect(component.hasCustomColumns).toBeFalse();
+  }));
+
+  it("resets to the default columns when a later URL mask does not fit", fakeAsync(() => {
+    create();
+    tick();
+    const defaultMask = columnMask();
+
+    queryParams.next({ columns: String(defaultMask - 1) });
+    tick();
+    expect(component.hasCustomColumns).toBeTrue();
+
+    queryParams.next({ columns: "1" });
+    tick();
+
+    expect(columnMask()).toBe(defaultMask);
+    expect(component.hasCustomColumns).toBeFalse();
+  }));
+
+  it("ignores a negative URL mask that would hide the name column", fakeAsync(() => {
+    create();
+    tick();
+    const defaultMask = columnMask();
+
+    queryParams.next({
+      columns: String(-(2 ** (component.possibleColumns.length - 2))),
+    });
+    tick();
+
+    expect(component.possibleColumns[0].show).toBeTrue();
+    expect(columnMask()).toBe(defaultMask);
+    expect(component.hasCustomColumns).toBeFalse();
   }));
 
   it("selects the default benchmark once a bad benchmark param is gone", fakeAsync(() => {

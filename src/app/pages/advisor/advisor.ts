@@ -138,6 +138,8 @@ import {
   ADVISOR_PAGE_LIMITS,
   ADVISOR_PAGE_TITLE,
   ADVISOR_PARAMETER_PLACEMENTS,
+  ADVISOR_SIDEBAR_CATEGORY_ID,
+  ADVISOR_SIDEBAR_FILTER_CATEGORIES,
   ADVISOR_PRICE_ALLOCATION_TOOLTIP,
   ADVISOR_REQUIRED_GPU_MEMORY_TITLE,
   ADVISOR_REQUIRED_INPUT_LABELS,
@@ -978,14 +980,21 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     };
   });
 
-  readonly advisorControlChangeCount = computed(
+  private readonly requiredControlChangeCount = computed(
     () =>
       [
         this.selectedBaselineServer() !== null,
         this.selectedBenchmarkConfig() !== null,
         this.optimizationGoal() !== ADVISOR_DEFAULT_OPTIMIZATION_GOAL,
         this.averageCpuUtilization() !== null,
-        this.minimumMemoryGiB() !== ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB,
+      ].filter(Boolean).length,
+  );
+
+  readonly optionalControlChangeCount = computed(
+    () =>
+      [
+        this.minimumMemoryGiB() !== ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB &&
+          this.minimumMemoryGiB() !== this.derivedMinimumMemoryGiB(),
         this.peakGpuMemoryGiB() !== ADVISOR_DEFAULT_PEAK_GPU_MEMORY_GIB,
         this.limitToSameArchitecture(),
         this.limitToSameCpuAllocation(),
@@ -994,25 +1003,45 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       ].filter(Boolean).length,
   );
 
+  readonly advisorControlChangeCount = computed(
+    () => this.requiredControlChangeCount() + this.optionalControlChangeCount(),
+  );
+
+  private readonly queryFilterCount = computed(() =>
+    countActiveFilters(
+      this.query(),
+      this.searchParameters,
+      this.advisorFilterCategories,
+      this.advisorParameterPlacements,
+    ),
+  );
+
   readonly activeFilterCount = computed(
-    () =>
-      countActiveFilters(
-        this.query(),
-        this.searchParameters,
-        this.advisorFilterCategories,
-        this.advisorParameterPlacements,
-      ) + this.advisorControlChangeCount(),
+    () => this.queryFilterCount() + this.advisorControlChangeCount(),
+  );
+
+  readonly canClearFilters = computed(
+    () => this.queryFilterCount() + this.optionalControlChangeCount() > 0,
   );
 
   readonly advisorFilterCategoryCounts = computed(() => ({
-    advisor: this.advisorControlChangeCount(),
+    baseline: this.requiredControlChangeCount(),
+    constraints: this.optionalControlChangeCount(),
   }));
 
-  readonly filterModalApplyDisabledReason = computed(() =>
-    this.missingRequiredInputs().length === 0
+  private readonly areRequiredControlsCleared = signal(false);
+
+  readonly filterModalApplyDisabledReason = computed(() => {
+    const isFullyCleared =
+      this.areRequiredControlsCleared() &&
+      this.requiredControlChangeCount() === 0 &&
+      !this.baselineServerInput().trim() &&
+      !this.benchmarkConfigInput().trim();
+
+    return this.missingRequiredInputs().length === 0 || isFullyCleared
       ? null
-      : "Fill in the required fields first.",
-  );
+      : "Fill in the required fields first.";
+  });
 
   readonly recommendationQuery = computed<SearchServersServersGetParams | null>(
     () => {
@@ -1121,7 +1150,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     const controls: SearchBarCustomControl[] = [
       {
         name: "baseline_server",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "serverAutocomplete",
         title: ADVISOR_BASELINE_SERVER_TITLE,
         placeholder: "Search for server...",
@@ -1138,7 +1167,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "server_workload",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "benchmarkConfigSelect",
         title: ADVISOR_BASELINE_WORKLOAD_TITLE,
         placeholder: "Search benchmark or browse categories...",
@@ -1158,7 +1187,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "optimization_goal",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "singleSelect",
         title: ADVISOR_OPTIMIZATION_GOAL_TITLE,
         required: true,
@@ -1169,7 +1198,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "average_cpu_utilization",
-        category_id: "advisor",
+        category_id: "baseline",
         type: "rangeSlider",
         title: ADVISOR_AVERAGE_UTILIZATION_TITLE,
         required: true,
@@ -1186,7 +1215,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "minimum_memory",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "powerOfTwoStepper",
         title: ADVISOR_REQUIRED_MEMORY_TITLE,
         description:
@@ -1198,7 +1227,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "peak_gpu_memory",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "powerOfTwoStepper",
         title: ADVISOR_REQUIRED_GPU_MEMORY_TITLE,
         description:
@@ -1212,7 +1241,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "limit_cpu_allocation",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "checkbox",
         sectionHeader: "Limit search for matching:",
         title: this.selectedBaselineServer()?.cpu_allocation
@@ -1223,7 +1252,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "limit_architecture",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "checkbox",
         title: this.selectedBaselineServer()?.cpu_architecture
           ? `CPU architecture (${this.selectedBaselineServer()?.cpu_architecture})`
@@ -1233,7 +1262,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       },
       {
         name: "price_allocation_enabled",
-        category_id: "advisor",
+        category_id: "constraints",
         type: "checkbox",
         title: "Price allocation",
         checked: this.isPriceAllocationEnabled(),
@@ -1244,7 +1273,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     controls.push({
       name: "price_allocation",
-      category_id: "advisor",
+      category_id: "constraints",
       type: "singleSelect",
       title: "Price allocation type",
       nested: true,
@@ -1260,7 +1289,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     controls.push({
       name: "baseline_region_enabled",
-      category_id: "advisor",
+      category_id: "constraints",
       type: "checkbox",
       title: "Region",
       checked: this.isBaselineRegionEnabled(),
@@ -1271,7 +1300,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     controls.push({
       name: "baseline_region",
-      category_id: "advisor",
+      category_id: "constraints",
       type: "singleSelect",
       title: "Available region",
       nested: true,
@@ -1294,6 +1323,29 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
 
     return controls;
   });
+
+  readonly sidebarQuery = this.freezeWhileFilterModalOpen(() => this.query());
+  readonly sidebarExtraParameters = this.freezeWhileFilterModalOpen(() =>
+    this.advisorSearchBarExtraParameters(),
+  );
+  readonly sidebarFilterCategories = ADVISOR_SIDEBAR_FILTER_CATEGORIES;
+  readonly sidebarParameterPlacements: SearchBarParameterPlacement[] =
+    ADVISOR_PARAMETER_PLACEMENTS.map((placement) => ({
+      ...placement,
+      categoryId: ADVISOR_SIDEBAR_CATEGORY_ID,
+    }));
+  readonly sidebarCustomControls = this.freezeWhileFilterModalOpen(() =>
+    this.customControls().map((control) => ({
+      ...control,
+      category_id: ADVISOR_SIDEBAR_CATEGORY_ID,
+    })),
+  );
+  readonly sidebarActiveFilterCount = this.freezeWhileFilterModalOpen(() =>
+    this.activeFilterCount(),
+  );
+  readonly sidebarCanClearFilters = this.freezeWhileFilterModalOpen(() =>
+    this.canClearFilters(),
+  );
 
   constructor() {
     this.compareSubscription.add(
@@ -2202,6 +2254,7 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
       const value = state();
       return () => state.set(value);
     });
+    this.areRequiredControlsCleared.set(false);
     this.isFilterModalOpen.set(true);
 
     this.filterModalRef = this.modalDialog.open(this.filterModalTemplate());
@@ -2347,11 +2400,18 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     this.page.set(1);
   }
 
+  clearAll(): void {
+    this.query.set({});
+    this.clearAllControls();
+  }
+
   clearFilters(): void {
     this.query.set({});
+    this.clearFilterControls();
+  }
+
+  clearAllControls(): void {
     this.selectedBaselineServer.set(null);
-    this.limitToSameArchitecture.set(false);
-    this.limitToSameCpuAllocation.set(false);
     this.baselineServerInput.set("");
     this.pendingBaselineVendorId.set(null);
     this.pendingBaselineApiReference.set(null);
@@ -2362,6 +2422,14 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     this.toastService.removeToast(BAD_ADVISOR_BASELINE_URL_TOAST_ID);
     this.optimizationGoal.set(ADVISOR_DEFAULT_OPTIMIZATION_GOAL);
     this.averageCpuUtilization.set(null);
+    this.baselineServerPrices.set([]);
+    this.areRequiredControlsCleared.set(true);
+    this.clearFilterControls();
+  }
+
+  clearFilterControls(): void {
+    this.limitToSameArchitecture.set(false);
+    this.limitToSameCpuAllocation.set(false);
     this.minimumMemoryGiB.set(ADVISOR_DEFAULT_MINIMUM_MEMORY_GIB);
     this.peakGpuMemoryGiB.set(ADVISOR_DEFAULT_PEAK_GPU_MEMORY_GIB);
     this.selectedCurrency.set(this.defaultCurrency);
@@ -2370,7 +2438,6 @@ export class Advisor implements OnInit, AfterViewInit, OnDestroy {
     this.isPriceAllocationEnabled.set(false);
     this.isBaselineRegionEnabled.set(false);
     this.selectedBaselineVendorRegion.set(null);
-    this.baselineServerPrices.set([]);
     this.possibleColumns.set(
       buildAdvisorColumns(ADVISOR_WORKLOAD_SCORE_TOOLTIP),
     );

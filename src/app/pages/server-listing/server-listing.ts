@@ -39,6 +39,8 @@ import { SeoHandler } from "../../services/seo-handler";
 import { FormsModule } from "@angular/forms";
 import {
   LucideDynamicIcon,
+  LucideBot,
+  LucidePcCase,
   LucideCheck,
   LucideChevronLeft,
   LucideChevronRight,
@@ -73,7 +75,7 @@ import {
 import { INVALID_BENCHMARK_URL_TOAST_BODY } from "../../services/url-toast-content";
 import { UiTooltip } from "../../services/ui-tooltip";
 import { LoadingSpinner } from "../../components/loading-spinner/loading-spinner";
-import { Subscription } from "rxjs";
+import { combineLatest, Subscription } from "rxjs";
 import openApiSpec from "../../../../sdk/openapi.json";
 import specialServerListsData from "./special-lists.js";
 import { AcceleratorCountPipe } from "../../pipes/accelerator-count-pipe";
@@ -117,6 +119,8 @@ import { countActiveFilters } from "../../components/search-bar/utils/search-bar
     FormsModule,
     Breadcrumbs,
     LucideDynamicIcon,
+    LucideBot,
+    LucidePcCase,
     LucideCheck,
     LucideChevronLeft,
     LucideChevronRight,
@@ -266,6 +270,10 @@ export class ServerListing implements OnInit, OnDestroy {
   };
   private readonly noParameterWarnings: Record<string, string> = {};
 
+  get baseUrl(): string {
+    return this.specialList ? `/servers/${this.specialList.id}` : "/servers";
+  }
+
   get parameterWarnings(): Record<string, string> {
     return this.orderBy && this.priceOrderFields.includes(this.orderBy)
       ? this.priceOrderWarnings
@@ -347,6 +355,7 @@ export class ServerListing implements OnInit, OnDestroy {
   private benchmarkLoadAbortController: AbortController | null = null;
   private searchAbortController: AbortController | null = null;
   private previousSearchParams: Record<string, unknown> | null = null;
+  private searchedListId: string | undefined;
 
   constructor() {
     effect(() => {
@@ -449,104 +458,102 @@ export class ServerListing implements OnInit, OnDestroy {
     let benchmarkDataEncoded: string | null = null;
 
     this.subscription.add(
-      this.route.queryParams.subscribe((params: Params) => {
-        const query: any = normalizeSearchQuery(
-          JSON.parse(JSON.stringify(params || {})),
-        );
-        this.query = query;
+      combineLatest([this.route.params, this.route.queryParams]).subscribe(
+        ([, params]: [Params, Params]) => {
+          const query: any = normalizeSearchQuery(
+            JSON.parse(JSON.stringify(params || {})),
+          );
+          this.query = query;
 
-        if (query.page) {
-          this.page = parseInt(query.page);
-        }
-
-        if (query.limit) {
-          this.limit = parseInt(query.limit);
-        }
-
-        this.setSpecialList();
-
-        const tableColumns: string = this.specialList?.columns || query.columns;
-        if (tableColumns && parseInt(tableColumns)) {
-          const tableColumnsArray: number[] = Number(tableColumns)
-            .toString(2)
-            .split("")
-            .map(Number);
-          if (tableColumnsArray.length === this.possibleColumns.length) {
-            this.hasCustomColumns = query.columns !== undefined;
-            this.possibleColumns.forEach((column, index) => {
-              column.show = tableColumnsArray[index] === 1;
-            });
+          if (query.page) {
+            this.page = parseInt(query.page);
           }
-        }
 
-        if (this.specialList?.order_by && this.specialList?.order_dir) {
-          this.orderBy = this.specialList.order_by;
-          this.orderDir = this.specialList.order_dir;
-        }
-
-        if (query.order_by && query.order_dir) {
-          this.orderBy = query.order_by;
-          this.orderDir = query.order_dir;
-        }
-
-        if (
-          this.orderBy &&
-          this.possibleColumns.find(
-            (column) => column.orderField === this.orderBy,
-          )
-        ) {
-          this.possibleColumns.find(
-            (column) => column.orderField === this.orderBy,
-          )!.show = true;
-        }
-
-        if (query.currency) {
-          this.selectedCurrency =
-            this.availableCurrencies.find(
-              (currency) => currency.slug === query.currency,
-            ) || this.availableCurrencies[0];
-        } else {
-          this.selectedCurrency = this.availableCurrencies[0];
-        }
-
-        if (query.best_price_allocation) {
-          this.bestPriceAllocation =
-            this.bestPriceAllocationTypes.find(
-              (allocation) => allocation.slug === query.best_price_allocation,
-            ) || this.bestPriceAllocationTypes[0];
-        } else {
-          this.bestPriceAllocation = this.bestPriceAllocationTypes[0];
-        }
-
-        this.refreshColumns(false);
-
-        // will process later
-        benchmarkDataEncoded = query.benchmark || null;
-
-        // we don't want to search yet on initial load
-        // as we need to decode the benchmark URL param first,
-        // and will do the search after getBenchmarkConfigs is called
-        if (!isInitialLoad) {
-          if (this.benchmarksLoaded) {
-            this.syncSelectedBenchmarkConfig(benchmarkDataEncoded);
+          if (query.limit) {
+            this.limit = parseInt(query.limit);
           }
+
+          this.setSpecialList();
+
+          const listChanged =
+            !isInitialLoad && this.specialList?.id !== this.searchedListId;
+          this.searchedListId = this.specialList?.id;
+          if (listChanged && !query.page) {
+            this.page = 1;
+          }
+
+          this.applyColumnMask(query.columns);
+
+          if (this.specialList?.order_by && this.specialList?.order_dir) {
+            this.orderBy = this.specialList.order_by;
+            this.orderDir = this.specialList.order_dir;
+          }
+
+          if (query.order_by && query.order_dir) {
+            this.orderBy = query.order_by;
+            this.orderDir = query.order_dir;
+          }
+
           if (
-            this.previousSearchParams === null ||
-            !areSearchParamsEqual(this.previousSearchParams, query)
+            this.orderBy &&
+            this.possibleColumns.find(
+              (column) => column.orderField === this.orderBy,
+            )
           ) {
-            this.previousSearchParams = toSearchParams(query);
-            this._searchServers(true);
+            this.possibleColumns.find(
+              (column) => column.orderField === this.orderBy,
+            )!.show = true;
           }
+
+          if (query.currency) {
+            this.selectedCurrency =
+              this.availableCurrencies.find(
+                (currency) => currency.slug === query.currency,
+              ) || this.availableCurrencies[0];
+          } else {
+            this.selectedCurrency = this.availableCurrencies[0];
+          }
+
+          if (query.best_price_allocation) {
+            this.bestPriceAllocation =
+              this.bestPriceAllocationTypes.find(
+                (allocation) => allocation.slug === query.best_price_allocation,
+              ) || this.bestPriceAllocationTypes[0];
+          } else {
+            this.bestPriceAllocation = this.bestPriceAllocationTypes[0];
+          }
+
+          this.refreshColumns(false);
+
+          // will process later
+          benchmarkDataEncoded = query.benchmark || null;
+
+          // we don't want to search yet on initial load
+          // as we need to decode the benchmark URL param first,
+          // and will do the search after getBenchmarkConfigs is called
+          if (!isInitialLoad) {
+            if (this.benchmarksLoaded) {
+              this.syncSelectedBenchmarkConfig(benchmarkDataEncoded);
+            }
+            if (
+              listChanged ||
+              this.previousSearchParams === null ||
+              !areSearchParamsEqual(this.previousSearchParams, query)
+            ) {
+              this.previousSearchParams = toSearchParams(query);
+              this._searchServers(true);
+            }
+            this.syncSavedSearchChrome();
+            return;
+          }
+
+          if (!query.benchmark) {
+            shouldSearchAfterBenchmarks = true;
+          }
+
           this.syncSavedSearchChrome();
-          return;
-        }
-
-        if (!query.benchmark) {
-          shouldSearchAfterBenchmarks = true;
-        }
-
-        this.syncSavedSearchChrome();
-      }),
+        },
+      ),
     );
 
     this.toastService.removeToast(SERVER_LISTING_BENCHMARK_ERROR_TOAST_ID);
@@ -953,7 +960,7 @@ export class ServerListing implements OnInit, OnDestroy {
     if (this.hasCustomColumns) {
       let columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       queryParams.columns = columns;
     }
 
@@ -1136,7 +1143,7 @@ export class ServerListing implements OnInit, OnDestroy {
     if (this.hasCustomColumns) {
       let columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       paramObject.columns = columns;
     }
 
@@ -1162,6 +1169,36 @@ export class ServerListing implements OnInit, OnDestroy {
     });
   }
 
+  private applyColumnMask(queryColumns: string | undefined) {
+    const queryMask = this.parseColumnMask(queryColumns);
+    const mask = queryMask ?? this.parseColumnMask(this.specialList?.columns);
+
+    if (mask) {
+      this.hasCustomColumns = queryMask !== null;
+      this.possibleColumns.forEach((column, index) => {
+        column.show = mask[index] === 1;
+      });
+    } else if (queryColumns !== undefined || this.specialList?.columns) {
+      this.hasCustomColumns = false;
+      const defaults = buildServerListingColumns();
+      this.possibleColumns.forEach((column, index) => {
+        column.show = defaults[index].show;
+      });
+    }
+  }
+
+  private parseColumnMask(value: string | undefined): number[] | null {
+    if (!value || !parseInt(value)) {
+      return null;
+    }
+
+    const bits = Number(value).toString(2);
+    if (!/^1[01]*$/.test(bits) || bits.length !== this.possibleColumns.length) {
+      return null;
+    }
+    return bits.split("").map(Number);
+  }
+
   setColumnVisibility(columnName: string, show: boolean) {
     const column = this.possibleColumns.find(
       (item) => item.name === columnName,
@@ -1178,7 +1215,7 @@ export class ServerListing implements OnInit, OnDestroy {
       this.hasCustomColumns = true;
       const columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       this.updateQueryParams({ columns });
     }
   }
@@ -1433,7 +1470,7 @@ export class ServerListing implements OnInit, OnDestroy {
     if (enableBenchmarkColumn && this.hasCustomColumns) {
       query.columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
     }
     this.updateQueryParams(query);
   }

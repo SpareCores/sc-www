@@ -5,6 +5,7 @@ describe("ChartTooltip", () => {
   let service: ChartTooltip;
   const originalInnerWidth = window.innerWidth;
   const originalInnerHeight = window.innerHeight;
+  let pageYOffsetSpy: jasmine.Spy<() => number>;
 
   function setWindowInnerWidth(width: number): void {
     Object.defineProperty(window, "innerWidth", {
@@ -25,6 +26,12 @@ describe("ChartTooltip", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(ChartTooltip);
+    spyOnProperty(window, "pageXOffset", "get").and.returnValue(0);
+    pageYOffsetSpy = spyOnProperty(
+      window,
+      "pageYOffset",
+      "get",
+    ).and.returnValue(0);
   });
 
   afterEach(() => {
@@ -86,7 +93,7 @@ describe("ChartTooltip", () => {
     tooltip.style.position = "fixed";
     setWindowInnerWidth(1280);
     setWindowInnerHeight(720);
-    spyOnProperty(window, "pageYOffset", "get").and.returnValue(250);
+    pageYOffsetSpy.and.returnValue(250);
     spyOn(target, "getBoundingClientRect").and.returnValue({
       left: 80,
       right: 100,
