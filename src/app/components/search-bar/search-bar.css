@@ -410,6 +410,10 @@
     field-sizing: content;
   }
 
+  .search_bar_tabs__panel .search_bar_field > input[inputmode="decimal"] {
+    @apply w-0 min-w-full;
+  }
+
   .search_bar_tabs__grid > *,
   .search_bar_tabs__grid > sc-search-bar-custom-controls > * {
     @apply min-w-0 basis-full;

@@ -39,6 +39,13 @@ Improvements:
 - The Workloads menu item opens the
   [benchmark docs](https://docs.sparecores.com/benchmarks), which replace the
   Benchmark Workloads page; `/navigator/benchmark-workloads` redirects there (#364)
+- Separate "Clear filters" and "Reset baseline" buttons in the Advisor's sidebar and filter
+  modal: "Clear filters" keeps the baseline server, baseline workload, optimization goal
+  and average utilization, while "Reset baseline" resets them too and can be applied from
+  the modal. The floating clear button is labeled "Reset baseline" as well, and the
+  Advisor filter modal groups its fields into Baseline, Constraints, Vendor and Region tabs (#359)
+- The Advisor shows the selected baseline workload with its config (e.g. algorithm,
+  cores and unit) in a card below the workload field, like the selected baseline server
 
 Fixes:
 

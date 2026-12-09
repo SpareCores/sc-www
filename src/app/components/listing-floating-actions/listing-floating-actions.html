@@ -22,12 +22,12 @@
       <sc-button
         labelClass="sc-button__label--fit"
         buttonClass="sc-button--floating"
-        label="Clear"
+        [label]="clearLabel()"
         [icon]="clearIcon()"
         iconPosition="start"
         color="danger"
-        ariaLabel="Clear filters"
-        title="Clear filters"
+        [ariaLabel]="clearAriaLabel()"
+        [title]="clearAriaLabel()"
         data-ph-capture-attribute-sc-event="listing filters clear"
         (buttonClick)="clearFilters.emit()"
       ></sc-button>

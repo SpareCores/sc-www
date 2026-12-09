@@ -8,6 +8,7 @@ describe("ChartTooltip", () => {
   let requestAnimationFrameSpy: jasmine.Spy<
     (callback: FrameRequestCallback) => number
   >;
+  let pageYOffsetSpy: jasmine.Spy<() => number>;
 
   function setWindowInnerWidth(width: number): void {
     Object.defineProperty(window, "innerWidth", {
@@ -36,6 +37,12 @@ describe("ChartTooltip", () => {
       return 1;
     });
     spyOn(window, "cancelAnimationFrame");
+    spyOnProperty(window, "pageXOffset", "get").and.returnValue(0);
+    pageYOffsetSpy = spyOnProperty(
+      window,
+      "pageYOffset",
+      "get",
+    ).and.returnValue(0);
   });
 
   afterEach(() => {
@@ -96,7 +103,7 @@ describe("ChartTooltip", () => {
     tooltip.style.position = "fixed";
     setWindowInnerWidth(1280);
     setWindowInnerHeight(720);
-    spyOnProperty(window, "pageYOffset", "get").and.returnValue(250);
+    pageYOffsetSpy.and.returnValue(250);
     spyOn(target, "getBoundingClientRect").and.returnValue({
       left: 80,
       right: 100,
