@@ -51,7 +51,8 @@ Improvements:
   Advisor filter modal groups its fields into Baseline, Constraints, Vendor and Region tabs (#359)
 - The Advisor shows the selected baseline workload with its config (e.g. algorithm,
   cores and unit) in a card below the workload field, like the selected baseline server
-- The Vendor details page loads faster (#368)
+- The Vendor details page loads faster, and its Databases figure counts every database
+  of the vendor, including inactive ones, like the Servers figure (#368)
 
 Fixes:
 
