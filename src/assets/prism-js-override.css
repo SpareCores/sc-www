@@ -6,13 +6,13 @@ div.code-toolbar {
 }
 div.code-toolbar > .toolbar {
   position: absolute !important;
-  top: 0px !important;
-  right: 5px !important;
+  top: 0.5rem !important;
+  right: 0.5rem !important;
   transition: opacity 0.3s ease-in-out !important;
   opacity: 1 !important;
   z-index: 10 !important;
   width: auto !important;
-  max-width: calc(100% - 10px) !important;
+  max-width: calc(100% - 1rem) !important;
 }
 @media (hover: hover) {
   div.code-toolbar > .toolbar {
