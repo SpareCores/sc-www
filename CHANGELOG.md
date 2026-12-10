@@ -25,6 +25,7 @@ Improvements:
 - Header menus work like the menus of the [Spare Cores documentation](https://docs.sparecores.com):
   the About, Navigator, account and compare menus open on mouse hover, and About,
   Navigator and the account menu show a chevron that points up while the menu is open
+  (#369)
 - The floating Filters button of the Benchmark Coverage page appears only once the
   server table header is fully in view, not over the vendor summary table (#366)
 - Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
