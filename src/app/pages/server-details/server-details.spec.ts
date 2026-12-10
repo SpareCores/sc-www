@@ -5,7 +5,7 @@ import {
   tick,
 } from "@angular/core/testing";
 import { Location } from "@angular/common";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { BehaviorSubject } from "rxjs";
 
 import { ServerDetails } from "./server-details";
@@ -308,6 +308,12 @@ describe("ServerDetails similar servers options", () => {
     ]);
   }));
 
+  it("offers all options for a server with a CPU performance score of 0", fakeAsync(() => {
+    const component = setup([{ benchmark_id: "stress_ng:bestn", score: 0 }]);
+
+    expect(component.availableSimilarOptions.length).toBe(3);
+  }));
+
   it("selects the similar category from the URL when it is available", fakeAsync(() => {
     queryParams = { similarCategory: "byScore" };
 
@@ -324,12 +330,17 @@ describe("ServerDetails similar servers options", () => {
   }));
 
   it("falls back to specs and cleans the URL without benchmark data", fakeAsync(() => {
-    queryParams = { similarCategory: "byScore", openFAQ: "2" };
+    queryParams = { similarCategory: "byScore" };
+    spyOnProperty(TestBed.inject(Router), "url").and.returnValue(
+      "/server/aws/m5.large?similarCategory=byScore&tag=a&tag=b#similar_servers",
+    );
     const replaceState = spyOn(TestBed.inject(Location), "replaceState");
 
     const component = setup([]);
 
     expect(component.selectedSimilarOption.key).toBe("bySpecs");
-    expect(replaceState).toHaveBeenCalledWith("server/aws/m5.large?openFAQ=2");
+    expect(replaceState).toHaveBeenCalledWith(
+      "/server/aws/m5.large?tag=a&tag=b#similar_servers",
+    );
   }));
 });

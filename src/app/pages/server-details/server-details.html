@@ -86,7 +86,8 @@
                   class="underline font-semibold"
                   [routerLink]="[]"
                   fragment="similar_servers"
-                  queryParamsHandling="preserve"
+                  [queryParams]="{ similarCategory: null }"
+                  queryParamsHandling="merge"
                   data-ph-capture-attribute-sc-event="server details scroll to similar servers from retirement banner"
                 >
                   alternative options using similar vCPU and memory sizes</a

@@ -15,7 +15,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, RouterModule } from "@angular/router";
+import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { LucideOctagonMinus, LucideTriangleAlert } from "@lucide/angular";
 import { Chart, ChartConfiguration, ChartData } from "chart.js";
 import { BaseChartDirective } from "ng2-charts";
@@ -134,6 +134,7 @@ export class ServerDetails implements OnInit, OnDestroy {
   private serverCompare = inject(CompareSelection);
   private renderer = inject(Renderer2);
   private location = inject(Location);
+  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private memoryChartBuilder = inject(MemoryChartBuilder);
   private multiBarChartBuilder = inject(BenchmarkMultiBarChartBuilder);
@@ -206,7 +207,6 @@ export class ServerDetails implements OnInit, OnDestroy {
       apiCategory: "score_per_price",
     },
   ];
-  availableSimilarOptions: SimilarServerOption[] = this.similarOptions;
   selectedSimilarOption: SimilarServerOption = this.similarOptions[0];
 
   metadataSections: DetailsCardSection[] = [];
@@ -359,9 +359,6 @@ export class ServerDetails implements OnInit, OnDestroy {
                 this.serverDetails.benchmark_scores?.find(
                   (b) => b.benchmark_id === "stress_ng:bestn",
                 )?.score;
-              this.availableSimilarOptions = this.serverDetails.score
-                ? this.similarOptions
-                : this.similarOptions.filter((o) => o.key === "bySpecs");
 
               this.hasInactivePrices = false;
 
@@ -904,7 +901,6 @@ export class ServerDetails implements OnInit, OnDestroy {
     this.similarByFamily = [];
     this.similarBySpecs = [];
     this.similarServers = [];
-    this.availableSimilarOptions = this.similarOptions;
     this.selectedSimilarOption = this.similarOptions[0];
     this.metadataSections = [];
     this.processorSections = [];
@@ -1316,9 +1312,14 @@ export class ServerDetails implements OnInit, OnDestroy {
     );
   }
 
+  get availableSimilarOptions(): SimilarServerOption[] {
+    return this.serverDetails?.score != null
+      ? this.similarOptions
+      : this.similarOptions.filter((o) => o.key === "bySpecs");
+  }
+
   private applySimilarCategoryParam() {
-    const { queryParams, fragment } = this.route.snapshot;
-    const similarCategory = queryParams["similarCategory"];
+    const similarCategory = this.route.snapshot.queryParams["similarCategory"];
     if (!similarCategory) {
       return;
     }
@@ -1331,14 +1332,9 @@ export class ServerDetails implements OnInit, OnDestroy {
       return;
     }
 
-    const otherParams = { ...queryParams };
-    delete otherParams["similarCategory"];
-    const query = new URLSearchParams(otherParams).toString();
-    this.location.replaceState(
-      `server/${this.serverDetails.vendor_id}/${this.serverDetails.api_reference}` +
-        (query ? `?${query}` : "") +
-        (fragment ? `#${fragment}` : ""),
-    );
+    const urlTree = this.router.parseUrl(this.router.url);
+    delete urlTree.queryParams["similarCategory"];
+    this.location.replaceState(this.router.serializeUrl(urlTree));
   }
 
   selectSimilarServerOption(
