@@ -1,11 +1,11 @@
-import { Component, ElementRef, viewChild } from "@angular/core";
+import { Component, ElementRef, signal, viewChild } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { UiTooltip } from "./ui-tooltip";
 
 @Component({
   template: `
     <div #tooltip>
-      @for (line of lines; track $index) {
+      @for (line of lines(); track $index) {
         <div>{{ line }}</div>
       }
     </div>
@@ -13,7 +13,7 @@ import { UiTooltip } from "./ui-tooltip";
 })
 class TooltipHost {
   readonly tooltip = viewChild.required<ElementRef<HTMLElement>>("tooltip");
-  lines = ["Short"];
+  readonly lines = signal(["Short"]);
 }
 
 describe("UiTooltip", () => {
@@ -75,7 +75,7 @@ describe("UiTooltip", () => {
       bottom: 320,
     } as DOMRect);
 
-    host.lines = ["Line 1", "Line 2", "Line 3", "Line 4"];
+    host.lines.set(["Line 1", "Line 2", "Line 3", "Line 4"]);
     service.show(tooltip, target, {
       left: "anchor-right",
       top: "anchor-above",
