@@ -728,6 +728,7 @@ export namespace ServerPrices {
         | "A100"
         | "A10G"
         | "A16"
+        | "A40"
         | "B200"
         | "B300"
         | "G59"
