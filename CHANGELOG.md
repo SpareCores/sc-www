@@ -71,7 +71,7 @@ Fixes:
 - The Advisor's baseline workload list no longer fails to load when the benchmark
   statistics service is unavailable (#364)
 - The "Copy" button of code blocks in articles and the Embed Widget dialog keeps the
-  same distance from the top and right edges instead of touching the top border
+  same distance from the top and right edges instead of touching the top border (#371)
 
 ## November 2026
 
