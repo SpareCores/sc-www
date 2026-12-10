@@ -154,6 +154,12 @@ describe("InlineDropdown", () => {
       expect(isOpen()).toBeTrue();
     });
 
+    it("ignores hover while a button is pressed", () => {
+      pointer(trigger, "pointerenter", { buttons: 1 });
+
+      expect(isOpen()).toBeFalse();
+    });
+
     it("stays open on leave while keyboard focus is in the panel", async () => {
       trigger.click();
       await fixture.whenStable();

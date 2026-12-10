@@ -114,7 +114,7 @@ export class InlineDropdown {
   }
 
   protected onPointerEnter(event: PointerEvent) {
-    if (!this.isHoverPointer(event)) {
+    if (!this.isHoverPointer(event) || event.buttons !== 0) {
       return;
     }
 
