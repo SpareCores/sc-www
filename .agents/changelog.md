@@ -27,7 +27,7 @@ Rules for writing `CHANGELOG.md` entries. Readers are end users of sparecores.co
 - Focus on the benefit and the visible behavior, not implementation details (components, services, libraries).
 - Name pages and controls as they appear in the UI (Servers listing, Server details page, Compare page), and use backticks for URL paths and query params (`/servers/compare`, `columns`).
 - Group related small changes into one entry, and be specific: name the page, filter, column or chart instead of writing "various improvements".
-- End each entry with the PR number(s) when known, e.g. `(#123)` or `(#251, #254)`; no trailing period.
+- End each entry with the PR number(s), e.g. `(#123)` or `(#251, #254)`; no trailing period. Before the PR is opened, use the number it will likely get: one more than the newest issue or PR number, as they share one sequence (`gh api 'repos/{owner}/{repo}/issues?state=all&per_page=1' --jq '.[0].number'`). When reviewing a PR, check that its entries carry its number.
 
 ## New content
 
