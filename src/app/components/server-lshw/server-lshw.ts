@@ -19,7 +19,7 @@ import { Button } from "../button/button";
 import { HeaderAnchor } from "../header-anchor/header-anchor";
 import { Modal } from "../modals/modal/modal";
 import { TruncatedTitle } from "../truncated-title/truncated-title";
-import { LshwData, HardwareTreeNode } from "../../services/lshw-data";
+import { HardwareListerData, LshwData } from "../../services/lshw-data";
 import { ModalDialog } from "../../services/modal-dialog";
 
 @Component({
@@ -38,7 +38,7 @@ export class ServerLshw implements OnChanges {
   private platformId = inject(PLATFORM_ID);
   private destroyRef = inject(DestroyRef);
 
-  tree = signal<HardwareTreeNode | null>(null);
+  hardwareData = signal<HardwareListerData | null>(null);
   isLoading = signal(true);
   hasError = signal(false);
 
@@ -57,7 +57,7 @@ export class ServerLshw implements OnChanges {
 
   ngOnChanges(): void {
     this.requestSub?.unsubscribe();
-    this.tree.set(null);
+    this.hardwareData.set(null);
     this.hasError.set(false);
 
     if (!this.vendorId || !this.apiReference) {
@@ -72,10 +72,10 @@ export class ServerLshw implements OnChanges {
     }
 
     this.requestSub = this.lshwData
-      .getTree(this.vendorId, this.apiReference)
+      .getHardware(this.vendorId, this.apiReference)
       .subscribe({
-        next: (tree) => {
-          this.tree.set(tree);
+        next: (hardwareData) => {
+          this.hardwareData.set(hardwareData);
           this.isLoading.set(false);
           this.treeExists.emit(true);
         },
@@ -91,7 +91,7 @@ export class ServerLshw implements OnChanges {
   }
 
   openLshwModal(): void {
-    if (this.dialogRef || !this.tree() || !this.lshwModalTemplate) {
+    if (this.dialogRef || !this.hardwareData() || !this.lshwModalTemplate) {
       return;
     }
 

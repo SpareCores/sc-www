@@ -16,8 +16,9 @@ New features:
   options that can be attached to the server with their type, size range, max IOPS and
   throughput, and whether they can be used as the boot disk; the card can also be
   embedded (#358)
-- Hardware Lister card on the Server details page: explore the server's hardware
-  hierarchy and open it in a full-screen view
+- Hardware Lister card on the Server details page: view key hardware facts and
+  grouped devices, inspect technical details and the full raw hierarchy, and open
+  the card in a full-screen view (#367)
 
 Improvements:
 

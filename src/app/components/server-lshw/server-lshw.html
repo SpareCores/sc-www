@@ -12,9 +12,9 @@
         ></sc-header-anchor>
       }
     </h3>
-    @if (tree()) {
+    @if (hardwareData()) {
       <sc-button
-        class="absolute right-0 top-1/2 -translate-y-1/2"
+        class="lshw-fullscreen-button absolute right-0 top-1/2 -translate-y-1/2"
         label="Open fullscreen"
         [compact]="true"
         ariaLabel="Open fullscreen"
@@ -41,7 +41,7 @@
           fill="currentColor"
         />
         <path
-          d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8229 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8828 10.7237 75.2121 7.41289C69.5415 4.10207 63.2749 1.94019 56.7698 1.05111C51.7657 0.367573 46.6961 0.446843 41.7328 1.27827C39.2601 1.69377 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5692 10.4718 44.0505 10.1074C47.8511 9.54855 51.7192 9.5269 55.5401 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2553C75.2734 17.9649 79.3349 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+          d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9113 97.0079 33.5539C95.2932 28.8229 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8828 10.7237 75.2121 7.41289C69.5415 4.10207 63.2749 1.94025 56.7698 1.05111C51.7661 0.367541 46.6965 0.446843 41.7331 1.27827C39.2611 1.69377 37.813 4.19778 38.4505 6.62326C39.0878 9.04874 41.5692 10.4718 44.0505 10.1074C47.8511 9.54855 51.7192 9.5269 55.5401 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2553C75.2734 17.9649 79.3349 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
           fill="currentFill"
         />
       </svg>
@@ -54,59 +54,163 @@
     </p>
   }
 
-  @if (tree(); as hardwareTree) {
+  @if (hardwareData(); as data) {
     <div
       class="min-h-0 flex-1 overflow-hidden rounded-lg border border-solid border-emerald-400/30"
     >
-      <ng-container
-        [ngTemplateOutlet]="treeContent"
-        [ngTemplateOutletContext]="{ $implicit: hardwareTree }"
-      ></ng-container>
+      <div class="h-full overflow-y-auto p-3 text-white">
+        <ng-container
+          [ngTemplateOutlet]="hardwareSummary"
+          [ngTemplateOutletContext]="{ $implicit: data }"
+        ></ng-container>
+      </div>
     </div>
   }
 </div>
 
-<ng-template #treeContent let-hardwareTree>
-  <div
-    class="h-full overflow-auto p-2 text-white"
-    aria-label="Hardware hierarchy"
-  >
-    <ng-container
-      [ngTemplateOutlet]="treeNode"
-      [ngTemplateOutletContext]="{ $implicit: hardwareTree }"
-    ></ng-container>
+<ng-template #hardwareSummary let-data>
+  <div class="flex flex-col gap-3" aria-label="Hardware summary">
+    <div>
+      <h4 class="font-semibold">{{ data.summary.title }}</h4>
+      @if (data.summary.vendor) {
+        <p class="text-sm text-gray-300">{{ data.summary.vendor }}</p>
+      }
+    </div>
+
+    @if (data.summary.facts.length) {
+      <dl class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        @for (fact of data.summary.facts; track fact.name) {
+          <div class="rounded border border-solid border-emerald-400/30 p-2">
+            <dt class="text-xs text-gray-300">{{ fact.name }}</dt>
+            <dd class="font-medium">{{ fact.value }}</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p class="text-sm text-gray-300">
+        No summary data is available. Explore the hardware details below.
+      </p>
+    }
+
+    @for (category of data.categories; track category.id) {
+      <details
+        class="rounded border border-solid border-emerald-400/30"
+        [open]="category.id === 'processor' || category.id === 'memory'"
+      >
+        <summary
+          class="flex cursor-pointer items-center justify-between gap-2 rounded px-3 py-2 font-semibold hover:bg-primary/10"
+        >
+          <span>{{ category.name }}</span>
+          <span class="text-sm text-gray-300">
+            {{ category.devices.length }}
+          </span>
+        </summary>
+        <div class="flex flex-col gap-2 px-2 pb-2">
+          @for (device of category.devices; track device.id) {
+            <article
+              class="rounded border border-solid border-emerald-400/20 p-2"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <h5 class="font-medium">{{ device.title }}</h5>
+                <span class="rounded bg-primary px-2 py-0.5 text-xs">
+                  {{ device.deviceClass }}
+                </span>
+                @if (device.status) {
+                  <span class="text-xs text-gray-300">{{ device.status }}</span>
+                }
+              </div>
+              @if (device.path.length) {
+                <p class="mt-1 break-words text-xs text-gray-300">
+                  {{ device.path.join(" / ") }}
+                </p>
+              }
+              @if (device.highlights.length) {
+                <dl
+                  class="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 sm:grid-cols-2"
+                >
+                  @for (attribute of device.highlights; track attribute.name) {
+                    <div class="min-w-0">
+                      <dt class="text-xs text-gray-300">
+                        {{ attribute.label }}
+                      </dt>
+                      <dd class="break-words text-sm">{{ attribute.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
+              @if (device.technicalDetails.length) {
+                <details class="mt-2 border-t border-emerald-400/20 pt-2">
+                  <summary class="cursor-pointer text-sm text-emerald-400">
+                    Technical details
+                  </summary>
+                  <dl
+                    class="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 sm:grid-cols-2"
+                  >
+                    @for (
+                      attribute of device.technicalDetails;
+                      track attribute.name
+                    ) {
+                      <div class="min-w-0">
+                        <dt class="text-xs text-gray-300">
+                          {{ attribute.label }}
+                        </dt>
+                        <dd class="break-all text-sm">{{ attribute.value }}</dd>
+                      </div>
+                    }
+                  </dl>
+                </details>
+              }
+            </article>
+          }
+        </div>
+      </details>
+    }
+
+    <details class="lshw-raw-tree rounded border border-solid border-gray-600">
+      <summary class="cursor-pointer rounded px-3 py-2 font-semibold">
+        Raw hardware hierarchy
+      </summary>
+      <div class="border-t border-gray-600 p-2">
+        <ng-container
+          [ngTemplateOutlet]="rawTree"
+          [ngTemplateOutletContext]="{ $implicit: data.rawTree }"
+        ></ng-container>
+      </div>
+    </details>
   </div>
 </ng-template>
 
-<ng-template #treeNode let-node>
-  @if (node.children.length) {
-    <details class="min-w-0" [open]="node.expanded">
-      <summary class="cursor-pointer rounded px-2 py-1 hover:bg-primary/10">
-        {{ node.label }}
-      </summary>
-      <div class="ml-3 border-l border-emerald-400/30 pl-3">
-        @for (child of node.children; track $index) {
-          <ng-container
-            [ngTemplateOutlet]="treeNode"
-            [ngTemplateOutletContext]="{ $implicit: child }"
-          ></ng-container>
-        }
-      </div>
-    </details>
-  } @else {
-    <div class="break-all py-1 pl-2">{{ node.label }}</div>
-  }
+<ng-template #rawTree let-node>
+  <div class="min-w-0">
+    @if (node.children.length) {
+      <details class="min-w-0" [open]="node.expanded">
+        <summary class="cursor-pointer rounded px-2 py-1 hover:bg-primary/10">
+          {{ node.label }}
+        </summary>
+        <div class="ml-3 border-l border-emerald-400/30 pl-3">
+          @for (child of node.children; track $index) {
+            <ng-container
+              [ngTemplateOutlet]="rawTree"
+              [ngTemplateOutletContext]="{ $implicit: child }"
+            ></ng-container>
+          }
+        </div>
+      </details>
+    } @else {
+      <div class="break-all py-1 pl-2">{{ node.label }}</div>
+    }
+  </div>
 </ng-template>
 
 <ng-template #lshwModalTemplate>
   <sc-modal id="lshw-modal" modalTitle="Hardware Lister" size="wide">
     <div
-      class="lshw-modal-body min-h-0 flex-1 overflow-auto scrollbar-hidden sm:flex-initial sm:max-h-[80vh]"
+      class="lshw-modal-body min-h-0 flex-1 overflow-y-auto p-4 text-white scrollbar-hidden sm:max-h-[80vh]"
     >
-      @if (tree(); as hardwareTree) {
+      @if (hardwareData(); as data) {
         <ng-container
-          [ngTemplateOutlet]="treeContent"
-          [ngTemplateOutletContext]="{ $implicit: hardwareTree }"
+          [ngTemplateOutlet]="hardwareSummary"
+          [ngTemplateOutletContext]="{ $implicit: data }"
         ></ng-container>
       }
     </div>
