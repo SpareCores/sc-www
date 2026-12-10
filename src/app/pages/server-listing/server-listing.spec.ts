@@ -454,6 +454,37 @@ describe("ServerListing benchmark bootstrap", () => {
         .benchmark_id,
     ).toBeUndefined();
   }));
+
+  function benchmarkButton(): HTMLButtonElement {
+    return fixture.nativeElement.querySelector(
+      "#benchmark_select_button button",
+    );
+  }
+
+  it("keeps the benchmark button disabled when bootstrap fails", fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    expect(benchmarkButton().disabled).toBeTrue();
+  }));
+
+  it("disables the benchmark button while benchmarks load", fakeAsync(() => {
+    (keeperAPI.getServerBenchmarkMeta as jasmine.Spy).and.returnValue(
+      new Promise(() => {}),
+    );
+    const openSpy = spyOn(TestBed.inject(ModalDialog), "open");
+
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    expect(benchmarkButton().disabled).toBeTrue();
+
+    component.openModal();
+
+    expect(openSpy).not.toHaveBeenCalled();
+  }));
 });
 
 describe("ServerListing query param handling", () => {
@@ -476,7 +507,13 @@ describe("ServerListing query param handling", () => {
     routeParamMap = convertToParamMap({});
     benchmarkMeta = () =>
       Promise.resolve({
-        body: [{ benchmark_id: "stress_ng:bestn", unit: "score" }],
+        body: [
+          {
+            benchmark_id: "stress_ng:bestn",
+            name: "stress-ng",
+            unit: "score",
+          },
+        ],
       });
 
     await TestBed.configureTestingModule({
@@ -525,6 +562,17 @@ describe("ServerListing query param handling", () => {
       (column) => column.type === "benchmark",
     );
   }
+
+  it("enables the benchmark button once benchmarks are loaded", fakeAsync(() => {
+    create();
+    tick();
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      "#benchmark_select_button button",
+    );
+    expect(button.disabled).toBeFalse();
+  }));
 
   it("keeps the benchmark column hidden after unticking it", fakeAsync(() => {
     create();

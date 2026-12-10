@@ -351,7 +351,7 @@ export class ServerListing implements OnInit, OnDestroy {
 
   private subscription = new Subscription();
   private searchRequestId = 0;
-  private benchmarksLoaded = false;
+  protected readonly benchmarksLoaded = signal(false);
   private benchmarkLoadAbortController: AbortController | null = null;
   private searchAbortController: AbortController | null = null;
   private previousSearchParams: Record<string, unknown> | null = null;
@@ -532,7 +532,7 @@ export class ServerListing implements OnInit, OnDestroy {
           // as we need to decode the benchmark URL param first,
           // and will do the search after getBenchmarkConfigs is called
           if (!isInitialLoad) {
-            if (this.benchmarksLoaded) {
+            if (this.benchmarksLoaded()) {
               this.syncSelectedBenchmarkConfig(benchmarkDataEncoded);
             }
             if (
@@ -558,7 +558,7 @@ export class ServerListing implements OnInit, OnDestroy {
 
     this.toastService.removeToast(SERVER_LISTING_BENCHMARK_ERROR_TOAST_ID);
     this.benchmarkLoadAbortController?.abort();
-    this.benchmarksLoaded = false;
+    this.benchmarksLoaded.set(false);
     const benchmarkLoadAbortController = new AbortController();
     this.benchmarkLoadAbortController = benchmarkLoadAbortController;
 
@@ -578,7 +578,7 @@ export class ServerListing implements OnInit, OnDestroy {
           return;
         }
 
-        this.benchmarksLoaded = true;
+        this.benchmarksLoaded.set(true);
         this.toastService.removeToast(SERVER_LISTING_BENCHMARK_ERROR_TOAST_ID);
         this.benchmarkMetadata = data[0]?.body;
 
@@ -1417,7 +1417,7 @@ export class ServerListing implements OnInit, OnDestroy {
 
   openModal() {
     this.modalText = "Select Benchmark Category";
-    if (this.benchmarkDialogRef) {
+    if (this.benchmarkDialogRef || !this.benchmarksLoaded()) {
       return;
     }
 
