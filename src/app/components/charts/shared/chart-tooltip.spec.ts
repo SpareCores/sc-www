@@ -5,9 +5,6 @@ describe("ChartTooltip", () => {
   let service: ChartTooltip;
   const originalInnerWidth = window.innerWidth;
   const originalInnerHeight = window.innerHeight;
-  let requestAnimationFrameSpy: jasmine.Spy<
-    (callback: FrameRequestCallback) => number
-  >;
   let pageYOffsetSpy: jasmine.Spy<() => number>;
 
   function setWindowInnerWidth(width: number): void {
@@ -29,15 +26,15 @@ describe("ChartTooltip", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(ChartTooltip);
-    requestAnimationFrameSpy = spyOn(
-      window,
-      "requestAnimationFrame",
-    ).and.callFake((callback: FrameRequestCallback) => {
-      callback(0);
-      return 1;
-    });
-    spyOn(window, "cancelAnimationFrame");
     spyOnProperty(window, "pageXOffset", "get").and.returnValue(0);
+    spyOnProperty(
+      document.documentElement,
+      "scrollLeft",
+      "get",
+    ).and.returnValue(0);
+    spyOnProperty(document.documentElement, "scrollTop", "get").and.returnValue(
+      0,
+    );
     pageYOffsetSpy = spyOnProperty(
       window,
       "pageYOffset",
@@ -66,13 +63,13 @@ describe("ChartTooltip", () => {
       currentTarget: target,
       target: document.createElement("span"),
     } as unknown as MouseEvent);
+    TestBed.tick();
 
     expect(tooltip.style.left).toBe("105px");
     expect(tooltip.style.top).toBe("75px");
     expect(tooltip.style.display).toBe("block");
     expect(tooltip.style.opacity).toBe("1");
     expect(tooltip.style.visibility).toBe("visible");
-    expect(requestAnimationFrameSpy).toHaveBeenCalled();
   });
 
   it("shows a tooltip below and left of the trigger when requested", () => {
@@ -92,6 +89,7 @@ describe("ChartTooltip", () => {
       left: "anchor-left",
       top: "anchor-below",
     });
+    TestBed.tick();
 
     expect(tooltip.style.left).toBe("51px");
     expect(tooltip.style.top).toBe("75px");
@@ -118,6 +116,7 @@ describe("ChartTooltip", () => {
       left: "anchor-left",
       top: "anchor-below",
     });
+    TestBed.tick();
 
     expect(tooltip.style.top).toBe("75px");
   });
@@ -139,6 +138,7 @@ describe("ChartTooltip", () => {
       left: "anchor-right",
       top: "anchor-below",
     });
+    TestBed.tick();
 
     expect(tooltip.style.left).toBe("124px");
     expect(tooltip.style.top).toBe("75px");
@@ -158,6 +158,7 @@ describe("ChartTooltip", () => {
     } as DOMRect);
 
     service.show(tooltip, { currentTarget: target } as unknown as MouseEvent);
+    TestBed.tick();
 
     expect(tooltip.style.top).toBe("55px");
   });

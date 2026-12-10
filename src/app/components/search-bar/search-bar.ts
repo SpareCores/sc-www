@@ -1158,7 +1158,6 @@ export class SearchBar implements OnInit, OnDestroy {
   showTooltip(
     event: Element | Event,
     content: string,
-    autoHide = false,
     variant: TooltipVariant = "default",
   ) {
     this.tooltipContent = content;
@@ -1172,12 +1171,6 @@ export class SearchBar implements OnInit, OnDestroy {
       },
       variant,
     );
-
-    if (autoHide) {
-      setTimeout(() => {
-        this.hideTooltip();
-      }, 3000);
-    }
   }
 
   hideTooltip() {

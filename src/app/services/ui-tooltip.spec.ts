@@ -1,5 +1,20 @@
+import { Component, ElementRef, signal, viewChild } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { UiTooltip } from "./ui-tooltip";
+
+@Component({
+  template: `
+    <div #tooltip>
+      @for (line of lines(); track $index) {
+        <div>{{ line }}</div>
+      }
+    </div>
+  `,
+})
+class TooltipHost {
+  readonly tooltip = viewChild.required<ElementRef<HTMLElement>>("tooltip");
+  readonly lines = signal(["Short"]);
+}
 
 describe("UiTooltip", () => {
   let service: UiTooltip;
@@ -18,13 +33,6 @@ describe("UiTooltip", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(UiTooltip);
-    spyOn(window, "requestAnimationFrame").and.callFake(
-      (callback: FrameRequestCallback) => {
-        callback(0);
-        return 1;
-      },
-    );
-    spyOn(window, "cancelAnimationFrame");
     spyOnProperty(window, "pageXOffset", "get").and.returnValue(0);
     spyOnProperty(window, "pageYOffset", "get").and.returnValue(0);
     spyOnProperty(
@@ -45,11 +53,37 @@ describe("UiTooltip", () => {
       currentTarget: target,
       target,
     } as unknown as MouseEvent);
+    TestBed.tick();
 
     expect(tooltip.style.left).toBe("105px");
     expect(tooltip.style.top).toBe("75px");
     expect(tooltip.style.display).toBe("block");
     expect(tooltip.style.opacity).toBe("1");
+  });
+
+  it("measures the tooltip after its new content renders", () => {
+    const fixture = TestBed.createComponent(TooltipHost);
+    fixture.detectChanges();
+    const host = fixture.componentInstance;
+    const tooltip = host.tooltip().nativeElement;
+    tooltip.style.position = "fixed";
+    const target = document.createElement("button");
+    spyOn(target, "getBoundingClientRect").and.returnValue({
+      left: 80,
+      right: 100,
+      top: 300,
+      bottom: 320,
+    } as DOMRect);
+
+    host.lines.set(["Line 1", "Line 2", "Line 3", "Line 4"]);
+    service.show(tooltip, target, {
+      left: "anchor-right",
+      top: "anchor-above",
+    });
+    TestBed.tick();
+
+    expect(tooltip.childElementCount).toBe(4);
+    expect(tooltip.style.top).toBe(`${300 - tooltip.offsetHeight - 5}px`);
   });
 
   it("shows text in a shared tooltip attached to the body", () => {
@@ -86,13 +120,10 @@ describe("UiTooltip", () => {
     expect(tooltip.style.top).toBe("0px");
   });
 
-  it("does not cancel a pending frame when hiding a different tooltip", () => {
+  it("keeps the pending render when hiding a different tooltip", () => {
     const activeTooltip = document.createElement("div");
     const otherTooltip = document.createElement("div");
     const target = createTooltipTarget();
-
-    (window.requestAnimationFrame as jasmine.Spy).and.returnValue(7);
-    (window.cancelAnimationFrame as jasmine.Spy).calls.reset();
 
     service.show(activeTooltip, {
       currentTarget: target,
@@ -100,8 +131,10 @@ describe("UiTooltip", () => {
     } as unknown as MouseEvent);
 
     service.hide(otherTooltip);
+    TestBed.tick();
 
-    expect(window.cancelAnimationFrame).not.toHaveBeenCalled();
+    expect(activeTooltip.style.left).toBe("105px");
+    expect(activeTooltip.style.opacity).toBe("1");
   });
 
   it("hides the active tooltip when the window scrolls", () => {
