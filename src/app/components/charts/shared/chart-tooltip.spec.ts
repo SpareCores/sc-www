@@ -27,6 +27,14 @@ describe("ChartTooltip", () => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(ChartTooltip);
     spyOnProperty(window, "pageXOffset", "get").and.returnValue(0);
+    spyOnProperty(
+      document.documentElement,
+      "scrollLeft",
+      "get",
+    ).and.returnValue(0);
+    spyOnProperty(document.documentElement, "scrollTop", "get").and.returnValue(
+      0,
+    );
     pageYOffsetSpy = spyOnProperty(
       window,
       "pageYOffset",

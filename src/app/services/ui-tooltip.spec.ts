@@ -34,6 +34,14 @@ describe("UiTooltip", () => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(UiTooltip);
     spyOnProperty(window, "pageXOffset", "get").and.returnValue(0);
+    spyOnProperty(
+      document.documentElement,
+      "scrollLeft",
+      "get",
+    ).and.returnValue(0);
+    spyOnProperty(document.documentElement, "scrollTop", "get").and.returnValue(
+      0,
+    );
     spyOnProperty(window, "pageYOffset", "get").and.returnValue(0);
   });
 
