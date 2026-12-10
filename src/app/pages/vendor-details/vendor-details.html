@@ -52,7 +52,7 @@
                     [queryParams]="{ vendor: vendor.vendor_id, limit: 100 }"
                   ></sc-button>
                 }
-                @if (databaseCount !== null && databaseCount >= 1) {
+                @if (databaseCount >= 1) {
                   <sc-button
                     label="Browse databases"
                     icon="database"
