@@ -16,15 +16,12 @@ describe("VendorDetails", () => {
   let component: VendorDetails;
   let fixture: ComponentFixture<VendorDetails>;
   const getVendors = jasmine.createSpy("getVendors");
-  const searchServers = jasmine.createSpy("searchServers");
+  const getStats = jasmine.createSpy("getStats");
 
   beforeEach(async () => {
-    searchServers.calls.reset();
-    searchServers.and.resolveTo({
-      body: [],
-      headers: {
-        get: (name: string) => (name === "x-total-count" ? "10" : null),
-      },
+    getStats.calls.reset();
+    getStats.and.resolveTo({
+      body: { total_zones: 3, total_servers: 10, total_databases: 4 },
     });
     getVendors.calls.reset();
     getVendors.and.resolveTo({
@@ -86,27 +83,7 @@ describe("VendorDetails", () => {
                   },
                 ],
               }),
-            getZones: () =>
-              Promise.resolve({
-                body: [
-                  {
-                    vendor_id: "aws",
-                    region_id: "us-east-1",
-                    zone_id: "us-east-1a",
-                  },
-                  {
-                    vendor_id: "gcp",
-                    region_id: "us-central1",
-                    zone_id: "us-central1-a",
-                  },
-                ],
-              }),
-            searchServers,
-            searchDatabases: () =>
-              Promise.resolve({
-                body: [],
-                headers: { get: () => "4" },
-              }),
+            getStats,
           },
         },
       ],
@@ -133,19 +110,17 @@ describe("VendorDetails", () => {
     ]);
     expect(component.breadcrumbs[2].url).toBe("/vendors/aws");
     expect(component.regionCount).toBe(1);
-    expect(component.zoneCount).toBe(1);
+    expect(component.zoneCount).toBe(3);
     expect(component.serverCount).toBe(10);
-    expect(searchServers).toHaveBeenCalledWith({
-      vendor: "aws",
-      only_orderable: false,
-      add_total_count_header: true,
-      limit: 1,
-    });
     expect(component.databaseCount).toBe(4);
+    expect(getStats).toHaveBeenCalledWith({
+      vendor: "aws",
+      tables: ["zones", "servers", "databases"],
+    });
   });
 
-  it("hides the server count when the server count request fails", async () => {
-    searchServers.and.rejectWith({ status: 500 });
+  it("hides the record counts when the stats request fails", async () => {
+    getStats.and.rejectWith({ status: 500 });
 
     fixture = TestBed.createComponent(VendorDetails);
     component = fixture.componentInstance;
@@ -156,8 +131,6 @@ describe("VendorDetails", () => {
     expect(component.serverCount).toBe(0);
     expect(component.features.map((feature) => feature.name)).toEqual([
       "Regions",
-      "Zones",
-      "Databases",
     ]);
   });
 
