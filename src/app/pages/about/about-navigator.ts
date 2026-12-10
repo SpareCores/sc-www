@@ -86,8 +86,8 @@ export class AboutNavigator implements OnInit, AfterViewInit {
     "✅ UpCloud (Done)",
     "✅ OVH Cloud (Done)",
     "✅ Alibaba Cloud (Done)",
-    "✅ Vultr (In Progress)",
-    "🗓️ Oracle Cloud Infrastructure (Planned)",
+    "✅ Vultr (Done)",
+    "⚙️ Oracle Cloud Infrastructure (In Progress)",
     "🗓️ Scaleway (Planned)",
   ];
 
