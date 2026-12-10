@@ -18,6 +18,13 @@ describe("VendorDetails", () => {
   const getVendors = jasmine.createSpy("getVendors");
   const getStats = jasmine.createSpy("getStats");
 
+  function browseButtonLabels(): (string | null)[] {
+    const element: HTMLElement = fixture.nativeElement;
+    return Array.from(element.querySelectorAll("sc-button")).map((button) =>
+      button.getAttribute("label"),
+    );
+  }
+
   beforeEach(async () => {
     getStats.calls.reset();
     getStats.and.resolveTo({
@@ -117,6 +124,9 @@ describe("VendorDetails", () => {
       vendor: "aws",
       tables: ["zones", "servers", "databases"],
     });
+    expect(browseButtonLabels()).toEqual(
+      jasmine.arrayContaining(["Browse servers", "Browse databases"]),
+    );
   });
 
   it("hides the record counts when the stats request fails", async () => {
@@ -127,12 +137,59 @@ describe("VendorDetails", () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    fixture.detectChanges();
+
     expect(component.vendor?.vendor_id).toBe("aws");
+    expect(component.zoneCount).toBe(0);
     expect(component.serverCount).toBe(0);
+    expect(component.databaseCount).toBe(0);
     expect(component.features.map((feature) => feature.name)).toEqual([
       "Regions",
     ]);
+    expect(browseButtonLabels()).not.toContain("Browse servers");
+    expect(browseButtonLabels()).not.toContain("Browse databases");
   });
+
+  it("hides the record counts missing from the stats response", async () => {
+    getStats.and.resolveTo({ body: { total_servers: 10 } });
+
+    fixture = TestBed.createComponent(VendorDetails);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.zoneCount).toBe(0);
+    expect(component.serverCount).toBe(10);
+    expect(component.databaseCount).toBe(0);
+    expect(component.features.map((feature) => feature.name)).toEqual([
+      "Regions",
+      "Servers",
+    ]);
+  });
+
+  it("replaces the record counts when the vendor changes", fakeAsync(() => {
+    tick();
+    getStats.and.resolveTo({
+      body: { total_zones: 2, total_servers: 5, total_databases: 0 },
+    });
+
+    component["loadVendor"]("gcp");
+    tick();
+
+    expect(component.vendor?.vendor_id).toBe("gcp");
+    expect(getStats).toHaveBeenCalledWith({
+      vendor: "gcp",
+      tables: ["zones", "servers", "databases"],
+    });
+    expect(component.zoneCount).toBe(2);
+    expect(component.serverCount).toBe(5);
+    expect(component.databaseCount).toBe(0);
+    expect(component.features.map((feature) => feature.name)).toEqual([
+      "Regions",
+      "Zones",
+      "Servers",
+    ]);
+  }));
 
   it("shows http error toast when vendor load fails with 500", async () => {
     const toastService = TestBed.inject(Toast);
