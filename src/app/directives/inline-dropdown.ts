@@ -13,6 +13,7 @@ import {
   signal,
   untracked,
 } from "@angular/core";
+import { DOCUMENT } from "@angular/common";
 import {
   focusFirst,
   focusTarget,
@@ -36,6 +37,7 @@ export class InlineDropdown {
   private renderer = inject(Renderer2);
   private injector = inject(Injector);
   private destroyRef = inject(DestroyRef);
+  private document = inject(DOCUMENT);
 
   scInlineDropdown = input.required<HTMLElement>();
   dropdownEnabled = input(true);
@@ -102,6 +104,9 @@ export class InlineDropdown {
 
     if (this.openedByHover && this.isOpen()) {
       this.openedByHover = false;
+      if (isKeyboardActivation(event)) {
+        focusFirst(this.scInlineDropdown());
+      }
       return;
     }
 
@@ -124,7 +129,8 @@ export class InlineDropdown {
       !this.isHoverPointer(event) ||
       !this.isOpen() ||
       event.buttons !== 0 ||
-      this.containsTarget(event.relatedTarget)
+      this.containsTarget(event.relatedTarget) ||
+      this.hasKeyboardFocusInPanel()
     ) {
       return;
     }
@@ -158,6 +164,15 @@ export class InlineDropdown {
       this.openOnHover() &&
       this.dropdownEnabled() &&
       event.pointerType === "mouse"
+    );
+  }
+
+  private hasKeyboardFocusInPanel(): boolean {
+    const active = this.document.activeElement;
+    return (
+      !!active &&
+      this.scInlineDropdown().contains(active) &&
+      active.matches(":focus-visible")
     );
   }
 

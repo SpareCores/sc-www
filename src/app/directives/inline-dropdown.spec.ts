@@ -154,6 +154,26 @@ describe("InlineDropdown", () => {
       expect(isOpen()).toBeTrue();
     });
 
+    it("stays open on leave while keyboard focus is in the panel", async () => {
+      trigger.click();
+      await fixture.whenStable();
+      pointer(trigger, "pointerenter");
+      pointer(trigger, "pointerleave", {
+        relatedTarget: fixture.nativeElement.querySelector("#outside"),
+      });
+
+      expect(document.activeElement?.id).toBe("first");
+      expect(isOpen()).toBeTrue();
+    });
+
+    it("moves focus into a hover-opened panel on keyboard activation", () => {
+      pointer(trigger, "pointerenter");
+      trigger.click();
+
+      expect(isOpen()).toBeTrue();
+      expect(document.activeElement?.id).toBe("first");
+    });
+
     it("keeps a hover-opened menu open on click, then toggles", () => {
       pointer(trigger, "pointerenter");
       mouseClick(trigger);
