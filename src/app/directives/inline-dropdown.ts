@@ -1,9 +1,11 @@
 import {
+  DestroyRef,
   Directive,
   ElementRef,
   Injector,
   Renderer2,
   afterNextRender,
+  booleanAttribute,
   effect,
   inject,
   input,
@@ -22,6 +24,8 @@ import {
   exportAs: "scInlineDropdown",
   host: {
     "(click)": "onHostClick($event)",
+    "(pointerenter)": "onPointerEnter($event)",
+    "(pointerleave)": "onPointerLeave($event)",
     "(document:click)": "onDocumentClick($event)",
     "(document:focusin)": "onDocumentFocusIn($event)",
     "(document:keydown.escape)": "onEscape()",
@@ -31,13 +35,17 @@ export class InlineDropdown {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private renderer = inject(Renderer2);
   private injector = inject(Injector);
+  private destroyRef = inject(DestroyRef);
 
   scInlineDropdown = input.required<HTMLElement>();
   dropdownEnabled = input(true);
+  openOnHover = input(false, { transform: booleanAttribute });
 
   dropdownOpened = output<void>();
 
   readonly isOpen = signal(false);
+
+  private openedByHover = false;
 
   constructor() {
     effect(() => {
@@ -46,7 +54,10 @@ export class InlineDropdown {
       }
     });
 
-    afterNextRender(() => this.syncAria());
+    afterNextRender(() => {
+      this.syncAria();
+      this.listenToPanelHover();
+    });
   }
 
   open(focusPanel = false) {
@@ -66,6 +77,8 @@ export class InlineDropdown {
   }
 
   hide() {
+    this.openedByHover = false;
+
     if (!this.isOpen()) {
       return;
     }
@@ -87,7 +100,36 @@ export class InlineDropdown {
       return;
     }
 
+    if (this.openedByHover && this.isOpen()) {
+      this.openedByHover = false;
+      return;
+    }
+
     this.toggle(isKeyboardActivation(event));
+  }
+
+  protected onPointerEnter(event: PointerEvent) {
+    if (!this.isHoverPointer(event)) {
+      return;
+    }
+
+    if (!this.isOpen()) {
+      this.open();
+      this.openedByHover = this.isOpen();
+    }
+  }
+
+  protected onPointerLeave(event: PointerEvent) {
+    if (
+      !this.isHoverPointer(event) ||
+      !this.isOpen() ||
+      event.buttons !== 0 ||
+      this.containsTarget(event.relatedTarget)
+    ) {
+      return;
+    }
+
+    this.hide();
   }
 
   protected onDocumentClick(event: MouseEvent) {
@@ -109,6 +151,32 @@ export class InlineDropdown {
 
     this.hide();
     focusTarget(this.host.nativeElement).focus();
+  }
+
+  private isHoverPointer(event: PointerEvent): boolean {
+    return (
+      this.openOnHover() &&
+      this.dropdownEnabled() &&
+      event.pointerType === "mouse"
+    );
+  }
+
+  private listenToPanelHover() {
+    const panel = this.scInlineDropdown();
+    const stopEnter = this.renderer.listen(
+      panel,
+      "pointerenter",
+      (event: PointerEvent) => this.onPointerEnter(event),
+    );
+    const stopLeave = this.renderer.listen(
+      panel,
+      "pointerleave",
+      (event: PointerEvent) => this.onPointerLeave(event),
+    );
+    this.destroyRef.onDestroy(() => {
+      stopEnter();
+      stopLeave();
+    });
   }
 
   private containsTarget(target: EventTarget | null): boolean {
