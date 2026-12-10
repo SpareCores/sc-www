@@ -837,19 +837,10 @@ export class DatabaseListing implements OnInit, OnDestroy {
     );
   }
 
-  showTooltip(el: Element | Event, content: string, autoHide = false) {
+  showTooltip(el: Element | Event, content: string) {
     this.tooltipContent = content;
     const tooltip = this.tooltip.nativeElement;
-    this.uiTooltip.show(tooltip, el, {
-      left: "anchor-right",
-      top: "anchor-above",
-    });
-
-    if (autoHide) {
-      setTimeout(() => {
-        this.hideTooltip();
-      }, 3000);
-    }
+    this.uiTooltip.show(tooltip, el);
   }
 
   hideTooltip() {

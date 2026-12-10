@@ -53,6 +53,8 @@ Improvements:
   cores and unit) in a card below the workload field, like the selected baseline server
 - The Vendor details page loads faster, and its Databases figure counts every database
   of the vendor, including inactive ones, like the Servers figure (#368)
+- Tooltips on the Servers, Databases, Server prices, Advisor and About Navigator pages
+  open below the hovered icon when there is room, and above it otherwise (#361)
 
 Fixes:
 
@@ -66,6 +68,8 @@ Fixes:
   vCPUs, memory and storage show in a card below the field (#355)
 - The Group boxes of the CPU and System Topology diagram use the dark theme colors
   instead of a bright lime-green background (#360)
+- Info tooltips appear next to the hovered icon when hovering one icon after another,
+  instead of floating too far from it or covering it (#361)
 - The Advisor's baseline workload list no longer fails to load when the benchmark
   statistics service is unavailable (#364)
 
