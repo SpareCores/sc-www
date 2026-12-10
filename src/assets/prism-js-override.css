@@ -22,7 +22,8 @@ div.code-toolbar > .toolbar {
     opacity: 1 !important;
   }
 }
-.code-toolbar > .toolbar > .toolbar-item {
+div.code-toolbar > .toolbar > .toolbar-item {
+  display: flex;
   max-width: 100% !important;
 }
 
@@ -37,17 +38,12 @@ div.code-toolbar > .toolbar {
 .code-toolbar > .toolbar > .toolbar-item > button:hover {
   background-color: #34d399;
 }
-@media (hover: none) {
-  div.code-toolbar > .toolbar {
-    top: auto !important;
-    bottom: calc(100% + 6px) !important;
-    right: -1px !important;
+@media (hover: none) and (pointer: coarse) {
+  div.code-toolbar > pre {
+    padding-top: 2.25rem !important;
   }
   .code-toolbar > .toolbar > .toolbar-item > button {
-    padding: 1px 8px;
     min-height: 0;
-    font-size: 0.75rem;
-    line-height: 1rem;
   }
 }
 

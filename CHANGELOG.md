@@ -72,8 +72,8 @@ Fixes:
   statistics service is unavailable (#364)
 - The "Copy" button of code blocks in articles and the Embed Widget dialog keeps the
   same distance from the top and right edges instead of touching the top border, and
-  stays in place when scrolling wide code sideways; on touch screens it sits above the
-  top-right corner of the block instead of covering the code (#371)
+  stays in place when scrolling wide code sideways; on touch screens it has its own row
+  at the top of the block instead of covering the code (#371)
 
 ## November 2026
 

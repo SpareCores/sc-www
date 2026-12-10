@@ -46,12 +46,6 @@ div.giscus {
   margin: 0px 10px;
 }
 
-@media (hover: none) {
-  :host ::ng-deep .sc-prose div.code-toolbar {
-    margin-top: 0.5rem;
-  }
-}
-
 :host ::ng-deep .sc-prose table {
   @apply mx-auto;
   @apply mb-2;
