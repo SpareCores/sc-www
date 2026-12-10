@@ -9,6 +9,12 @@ export interface ExtendedServerPrice extends ServerPrice {
   zone: any;
 }
 
+export interface SimilarServerOption {
+  name: string;
+  key: "bySpecs" | "byScore" | "byPerformancePerPrice";
+  apiCategory: "specs" | "score" | "score_per_price";
+}
+
 export interface ExtendedServerDetails extends ServerPKs {
   benchmark_scores: BenchmarkScore[];
   prices: ExtendedServerPrice[];

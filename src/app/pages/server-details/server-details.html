@@ -646,7 +646,7 @@
     class="w-max min-w-64 max-w-[calc(100vw-2rem)] sc-dropdown"
   >
     <ul class="sc-dropdown__list" aria-labelledby="similar_type_button">
-      @for (option of similarOptions; track option.key) {
+      @for (option of availableSimilarOptions; track option.key) {
         <li>
           <button
             type="button"

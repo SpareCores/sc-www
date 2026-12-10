@@ -84,12 +84,12 @@ import { chartColors } from "../../components/charts/shared/chart-colors.constan
 import {
   ExtendedServerDetails,
   ExtendedServerPrice,
+  SimilarServerOption,
 } from "./server-details.types";
 import {
   DEFAULT_EMBEDDABLE_WIDGETS,
   DEFAULT_SERVER_DETAILS_ERROR_MESSAGE,
   LSTOPO_SCROLL_TIMEOUT_MS,
-  SIMILAR_SERVER_CATEGORIES,
 } from "./server-details.constants";
 
 function createEmptyBarChartData(): ChartData<"bar"> {
@@ -193,12 +193,21 @@ export class ServerDetails implements OnInit, OnDestroy {
   similarServers: GetSimilarServersServerVendorServerSimilarServersByNumGetData =
     [];
 
-  similarOptions: any[] = [
-    { name: "By accelerator, CPU and memory specs", key: "bySpecs" },
-    { name: "By CPU performance", key: "byScore" },
-    { name: "By CPU performance per price", key: "byPerformancePerPrice" },
+  similarOptions: SimilarServerOption[] = [
+    {
+      name: "By accelerator, CPU and memory specs",
+      key: "bySpecs",
+      apiCategory: "specs",
+    },
+    { name: "By CPU performance", key: "byScore", apiCategory: "score" },
+    {
+      name: "By CPU performance per price",
+      key: "byPerformancePerPrice",
+      apiCategory: "score_per_price",
+    },
   ];
-  selectedSimilarOption: any = this.similarOptions[0];
+  availableSimilarOptions: SimilarServerOption[] = this.similarOptions;
+  selectedSimilarOption: SimilarServerOption = this.similarOptions[0];
 
   metadataSections: DetailsCardSection[] = [];
   processorSections: DetailsCardSection[] = [];
@@ -350,6 +359,9 @@ export class ServerDetails implements OnInit, OnDestroy {
                 this.serverDetails.benchmark_scores?.find(
                   (b) => b.benchmark_id === "stress_ng:bestn",
                 )?.score;
+              this.availableSimilarOptions = this.serverDetails.score
+                ? this.similarOptions
+                : this.similarOptions.filter((o) => o.key === "bySpecs");
 
               this.hasInactivePrices = false;
 
@@ -724,8 +736,6 @@ export class ServerDetails implements OnInit, OnDestroy {
                   const showDetails =
                     this.route.snapshot.queryParams["showDetails"];
                   const activeFAQ = this.route.snapshot.queryParams["openFAQ"];
-                  const similarCategory =
-                    this.route.snapshot.queryParams["similarCategory"];
 
                   if (activeFAQ) {
                     this.activeFAQ = parseInt(activeFAQ);
@@ -733,12 +743,6 @@ export class ServerDetails implements OnInit, OnDestroy {
 
                   if (showDetails) {
                     this.setCardState("details", true, false);
-                  }
-
-                  if (similarCategory) {
-                    this.selectedSimilarOption = this.similarOptions.find(
-                      (o) => o.key === similarCategory,
-                    );
                   }
 
                   Promise.race([
@@ -792,6 +796,7 @@ export class ServerDetails implements OnInit, OnDestroy {
                   }
                 }, 250);
 
+                this.applySimilarCategoryParam();
                 this.selectSimilarServerOption(
                   this.selectedSimilarOption,
                   false,
@@ -899,6 +904,7 @@ export class ServerDetails implements OnInit, OnDestroy {
     this.similarByFamily = [];
     this.similarBySpecs = [];
     this.similarServers = [];
+    this.availableSimilarOptions = this.similarOptions;
     this.selectedSimilarOption = this.similarOptions[0];
     this.metadataSections = [];
     this.processorSections = [];
@@ -1310,33 +1316,58 @@ export class ServerDetails implements OnInit, OnDestroy {
     );
   }
 
-  selectSimilarServerOption(event: any, updateURL: boolean = true) {
-    this.selectedSimilarOption = event;
-    const category = SIMILAR_SERVER_CATEGORIES[this.selectedSimilarOption.key];
-    if (category) {
-      this.similarAbortController?.abort();
-      this.similarAbortController = new AbortController();
-      const { signal } = this.similarAbortController;
-
-      this.keeperAPI
-        .getServerSimilarServers(
-          this.serverDetails.vendor_id,
-          this.serverDetails.api_reference,
-          category,
-          7,
-          { signal },
-        )
-        .then((servers: any) => {
-          if (!signal.aborted) {
-            this.similarServers = servers?.body;
-          }
-        })
-        .catch((error) => {
-          if (!signal.aborted) {
-            console.error(error);
-          }
-        });
+  private applySimilarCategoryParam() {
+    const { queryParams, fragment } = this.route.snapshot;
+    const similarCategory = queryParams["similarCategory"];
+    if (!similarCategory) {
+      return;
     }
+
+    const option = this.availableSimilarOptions.find(
+      (o) => o.key === similarCategory,
+    );
+    if (option) {
+      this.selectedSimilarOption = option;
+      return;
+    }
+
+    const otherParams = { ...queryParams };
+    delete otherParams["similarCategory"];
+    const query = new URLSearchParams(otherParams).toString();
+    this.location.replaceState(
+      `server/${this.serverDetails.vendor_id}/${this.serverDetails.api_reference}` +
+        (query ? `?${query}` : "") +
+        (fragment ? `#${fragment}` : ""),
+    );
+  }
+
+  selectSimilarServerOption(
+    option: SimilarServerOption,
+    updateURL: boolean = true,
+  ) {
+    this.selectedSimilarOption = option;
+    this.similarAbortController?.abort();
+    this.similarAbortController = new AbortController();
+    const { signal } = this.similarAbortController;
+
+    this.keeperAPI
+      .getServerSimilarServers(
+        this.serverDetails.vendor_id,
+        this.serverDetails.api_reference,
+        this.selectedSimilarOption.apiCategory,
+        7,
+        { signal },
+      )
+      .then((servers: any) => {
+        if (!signal.aborted) {
+          this.similarServers = servers?.body;
+        }
+      })
+      .catch((error) => {
+        if (!signal.aborted) {
+          console.error(error);
+        }
+      });
 
     if (updateURL) {
       if (this.selectedSimilarOption.key !== this.similarOptions[0].key) {
