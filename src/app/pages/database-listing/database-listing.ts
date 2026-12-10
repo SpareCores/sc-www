@@ -573,7 +573,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
     if (this.hasCustomColumns) {
       const columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       queryParams.columns = columns;
     }
 
@@ -743,7 +743,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
     if (this.hasCustomColumns) {
       const columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       paramObject.columns = columns;
     }
 
@@ -777,7 +777,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
       this.hasCustomColumns = true;
       const columns = this.possibleColumns
         .map((column) => (column.show ? 1 : 0))
-        .reduce((acc: number, bit) => (acc << 1) | bit, 0);
+        .reduce((acc: number, bit) => acc * 2 + bit, 0);
       this.updateQueryParams({ columns });
     }
   }
@@ -837,19 +837,10 @@ export class DatabaseListing implements OnInit, OnDestroy {
     );
   }
 
-  showTooltip(el: Element | Event, content: string, autoHide = false) {
+  showTooltip(el: Element | Event, content: string) {
     this.tooltipContent = content;
     const tooltip = this.tooltip.nativeElement;
-    this.uiTooltip.show(tooltip, el, {
-      left: "anchor-right",
-      top: "anchor-above",
-    });
-
-    if (autoHide) {
-      setTimeout(() => {
-        this.hideTooltip();
-      }, 3000);
-    }
+    this.uiTooltip.show(tooltip, el);
   }
 
   hideTooltip() {

@@ -48,7 +48,7 @@
                     label="Browse servers"
                     icon="pc-case"
                     size="small"
-                    [routerLink]="['/servers']"
+                    [link]="['/servers']"
                     [queryParams]="{ vendor: vendor.vendor_id, limit: 100 }"
                   ></sc-button>
                 }
@@ -57,7 +57,7 @@
                     label="Browse databases"
                     icon="database"
                     size="small"
-                    [routerLink]="['/databases']"
+                    [link]="['/databases']"
                     [queryParams]="{ vendor: vendor.vendor_id }"
                   ></sc-button>
                 }

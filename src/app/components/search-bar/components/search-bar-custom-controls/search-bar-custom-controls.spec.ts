@@ -186,6 +186,56 @@ describe("SearchBarCustomControls", () => {
     expect(hints).not.toContain("No matching workloads found.");
   });
 
+  it("shows the selected workload's config below the input while the dropdown is closed", () => {
+    const control: SearchBarCustomControl = {
+      name: "server_workload",
+      category_id: "advisor",
+      type: "benchmarkConfigSelect",
+      title: "Workload",
+      inputValue: "Compression bandwidth",
+      selectedBenchmarkConfig: {
+        benchmark_id: "compression_text:bandwidth",
+        config: '{"algo":"gzip"}',
+        displayName: "Compression bandwidth",
+        configTitle: "Algo: gzip, Cores: single",
+        framework: "compression_text",
+        groupLabel: "Compression",
+      },
+      benchmarkGroups: [],
+    };
+    const host = fixture.nativeElement as HTMLElement;
+    const configLine = () =>
+      host.querySelector<HTMLElement>("#custom_control_config_server_workload");
+    const input = () =>
+      host.querySelector<HTMLInputElement>(
+        "#custom_control_input_server_workload",
+      );
+
+    fixture.componentRef.setInput("controls", [
+      { ...control, selectedBenchmarkConfig: null, inputValue: "" },
+    ]);
+    fixture.detectChanges();
+
+    expect(configLine()).toBeNull();
+    expect(input()?.getAttribute("aria-describedby")).toBeNull();
+
+    fixture.componentRef.setInput("controls", [control]);
+    fixture.detectChanges();
+
+    expect(
+      configLine()?.querySelector(".custom-autocomplete__meta")?.textContent,
+    ).toContain("Algo: gzip, Cores: single");
+    expect(input()?.getAttribute("aria-describedby")).toBe(
+      "custom_control_config_server_workload",
+    );
+
+    component.openBenchmarkConfigDropdown(control);
+    fixture.detectChanges();
+
+    expect(configLine()).toBeNull();
+    expect(input()?.getAttribute("aria-describedby")).toBeNull();
+  });
+
   it("disables benchmark config inputs", () => {
     fixture.componentRef.setInput("controls", [
       {
@@ -337,5 +387,55 @@ describe("SearchBarCustomControls", () => {
     ) as HTMLInputElement;
 
     expect(setSlider.classList).not.toContain("custom-slider__input--unset");
+  });
+
+  it("shows the selected server's details instead of the options", () => {
+    const servers = [
+      {
+        vendor_id: "upcloud",
+        api_reference: "1xCPU-1GB",
+        vcpus: 1,
+        memory_amount: 1024,
+      },
+      { vendor_id: "upcloud", api_reference: "1xCPU-1GB-25GB" },
+    ];
+    const control: SearchBarCustomControl = {
+      name: "baseline_server",
+      category_id: "advisor",
+      type: "serverAutocomplete",
+      title: "Baseline server",
+      minCharacters: 2,
+      inputValue: "upcloud 1xCPU-1GB",
+      selectedServer: null,
+      options: servers,
+    };
+    fixture.componentRef.setInput("controls", [control]);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelectorAll(".custom-autocomplete__option")
+        .length,
+    ).toBe(2);
+
+    fixture.componentRef.setInput("controls", [
+      { ...control, selectedServer: servers[0] },
+    ]);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector(
+      "#custom_control_input_baseline_server",
+    ) as HTMLInputElement;
+    const details = fixture.nativeElement.querySelector(
+      ".custom-autocomplete__selected",
+    ) as HTMLElement;
+
+    expect(
+      fixture.nativeElement.querySelector(".custom-autocomplete__option"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(".custom-autocomplete__hint"),
+    ).toBeNull();
+    expect(details.textContent?.trim()).toBe("1 vCPU | 1.0 GiB RAM");
+    expect(input.getAttribute("aria-describedby")).toBe(details.id);
   });
 });

@@ -31,7 +31,7 @@
           icon="dices"
           iconPosition="start"
           variant="outline"
-          [routerLink]="['/advisor']"
+          [link]="['/advisor']"
           [queryParams]="advisorExampleQueryParams"
         ></sc-button>
         <sc-button
@@ -100,11 +100,15 @@
         [extraCategoryCounts]="advisorFilterCategoryCounts()"
         [applyDisabledReason]="filterModalApplyDisabledReason()"
         [showTopSection]="false"
+        [showClearFilters]="true"
+        [clearableControlCount]="optionalControlChangeCount()"
         clearIcon="bot-x"
+        clearAllLabel="Reset baseline"
         applyIcon="bot-check"
         (searchChanged)="onSearchChanged($event)"
         (customControlChanged)="onCustomControlChanged($event)"
-        (clearAll)="clearFilters()"
+        (clearAll)="clearAllControls()"
+        (clearFiltersOnly)="clearFilterControls()"
       ></sc-filter-modal>
     </ng-template>
 
@@ -138,12 +142,12 @@
         <div class="advisor-filter-bar-filters overflow-hidden bg-secondary">
           <sc-search-bar
             class="search-bar--borderless"
-            [query]="query()"
-            [extraParameters]="advisorSearchBarExtraParameters()"
-            [filterCategories]="advisorFilterCategories"
+            [query]="sidebarQuery()"
+            [extraParameters]="sidebarExtraParameters()"
+            [filterCategories]="sidebarFilterCategories"
             [searchParameters]="searchParameters"
-            [customControls]="customControls()"
-            [parameterPlacements]="advisorParameterPlacements"
+            [customControls]="sidebarCustomControls()"
+            [parameterPlacements]="sidebarParameterPlacements"
             [showTopSection]="false"
             (searchChanged)="onSearchChanged($event)"
             (customControlChanged)="onCustomControlChanged($event)"
@@ -160,9 +164,21 @@
                 variant="outline"
                 color="danger"
                 class="w-full"
-                data-ph-capture-attribute-sc-event="advisor filters clear"
-                [disabled]="activeFilterCount() === 0"
+                data-ph-capture-attribute-sc-event="advisor filters clear keep required"
+                [disabled]="!sidebarCanClearFilters()"
                 (buttonClick)="clearFilters()"
+              ></sc-button>
+              <sc-button
+                label="Reset baseline"
+                icon="bot-x"
+                iconPosition="start"
+                size="small"
+                variant="outline"
+                color="danger"
+                class="w-full"
+                data-ph-capture-attribute-sc-event="advisor filters clear"
+                [disabled]="sidebarActiveFilterCount() === 0"
+                (buttonClick)="clearAll()"
               ></sc-button>
             </div>
           }
@@ -209,7 +225,7 @@
                 icon="dices"
                 iconPosition="start"
                 variant="outline"
-                [routerLink]="['/advisor']"
+                [link]="['/advisor']"
                 [queryParams]="advisorExampleQueryParams"
               ></sc-button>
               <sc-button
@@ -1458,12 +1474,14 @@
 @let filterButtonLabel =
   missingRequiredInputs().length ? "Get started" : "Fine-tune";
 <sc-listing-floating-actions
-  [filterCount]="activeFilterCount()"
+  [filterCount]="sidebarActiveFilterCount()"
   [sidebarCollapsed]="isCollapsed()"
   [label]="filterButtonLabel"
   [ariaLabel]="filterButtonLabel"
   icon="bot"
   clearIcon="bot-x"
+  clearLabel="Reset baseline"
+  clearAriaLabel="Reset baseline"
   (openFilters)="openFilterModal()"
-  (clearFilters)="clearFilters()"
+  (clearFilters)="clearAll()"
 ></sc-listing-floating-actions>

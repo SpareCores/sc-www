@@ -28,6 +28,26 @@ describe("BenchmarkCoverage", () => {
     expect(component).toBeTruthy();
   });
 
+  it("shows the floating filter actions once the listing header is in view", () => {
+    const query = () =>
+      fixture.nativeElement.querySelector("sc-listing-floating-actions");
+
+    component.isLoading.set(false);
+    fixture.detectChanges();
+    component.isListingInView.set(false);
+    component.isListingHeaderPassed.set(false);
+    fixture.detectChanges();
+    expect(query()).toBeNull();
+
+    component.isListingInView.set(true);
+    fixture.detectChanges();
+    expect(query()).toBeNull();
+
+    component.isListingHeaderPassed.set(true);
+    fixture.detectChanges();
+    expect(query()).not.toBeNull();
+  });
+
   it("shows transient toast when debug load fails with 500", async () => {
     const toastService = TestBed.inject(Toast);
     const keeperAPI = TestBed.inject(KeeperAPI);

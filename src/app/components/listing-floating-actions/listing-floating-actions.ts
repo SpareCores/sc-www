@@ -13,6 +13,8 @@ export class ListingFloatingActions {
   icon = input("funnel");
   ariaLabel = input("Open filters");
   clearIcon = input("funnel-x");
+  clearLabel = input("Clear");
+  clearAriaLabel = input("Clear filters");
 
   openFilters = output<void>();
   clearFilters = output<void>();

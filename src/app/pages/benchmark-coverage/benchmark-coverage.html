@@ -209,7 +209,7 @@
         ></sc-loading-spinner>
       </div>
     } @else {
-      <div class="flex items-start gap-8 content-gutter">
+      <div #listingSection class="flex items-start gap-8 content-gutter">
         <div
           class="sc-filter-sidebar sc-filter-sidebar--sticky shrink-0 bg-primary"
           [class.sc-filter-sidebar--collapsed]="isCollapsed"
@@ -298,7 +298,7 @@
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody #listingTableBody>
                 @if (errorMessage()) {
                   <tr>
                     <td
@@ -550,12 +550,14 @@
         </div>
       </div>
 
-      <sc-listing-floating-actions
-        [filterCount]="activeFilterCount()"
-        [sidebarCollapsed]="isCollapsed"
-        (openFilters)="openFilterModal()"
-        (clearFilters)="clearFilters()"
-      ></sc-listing-floating-actions>
+      @if (showFloatingActions()) {
+        <sc-listing-floating-actions
+          [filterCount]="activeFilterCount()"
+          [sidebarCollapsed]="isCollapsed"
+          (openFilters)="openFilterModal()"
+          (clearFilters)="clearFilters()"
+        ></sc-listing-floating-actions>
+      }
     }
   </div>
 </div>
