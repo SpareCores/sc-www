@@ -73,7 +73,7 @@ Fixes:
 - The Advisor's baseline workload list no longer fails to load when the benchmark
   statistics service is unavailable (#364)
 - The "Select Benchmark" button of the Servers listing is disabled until the benchmarks
-  are loaded, instead of opening an empty benchmark picker
+  are loaded, instead of opening an empty benchmark picker (#372)
 
 ## November 2026
 
