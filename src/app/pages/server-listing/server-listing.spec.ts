@@ -564,6 +564,15 @@ describe("ServerListing query param handling", () => {
   }
 
   it("enables the benchmark button once benchmarks are loaded", fakeAsync(() => {
+    const closed = new Subject<void>();
+    const dialogRef = {
+      closed,
+      close: () => closed.next(),
+    } as unknown as DialogRef;
+    const openSpy = spyOn(TestBed.inject(ModalDialog), "open").and.returnValue(
+      dialogRef,
+    );
+
     create();
     tick();
     fixture.detectChanges();
@@ -572,6 +581,25 @@ describe("ServerListing query param handling", () => {
       "#benchmark_select_button button",
     );
     expect(button.disabled).toBeFalse();
+
+    component.openModal();
+
+    expect(openSpy).toHaveBeenCalledTimes(1);
+  }));
+
+  it("keeps the benchmark button disabled when processing the benchmarks fails", fakeAsync(() => {
+    (keeperAPI.getBenchmarkConfigs as jasmine.Spy).and.resolveTo({
+      body: [{ ...defaultConfig, config: null }],
+    } as never);
+
+    create();
+    tick();
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      "#benchmark_select_button button",
+    );
+    expect(button.disabled).toBeTrue();
   }));
 
   it("keeps the benchmark column hidden after unticking it", fakeAsync(() => {

@@ -578,7 +578,6 @@ export class ServerListing implements OnInit, OnDestroy {
           return;
         }
 
-        this.benchmarksLoaded.set(true);
         this.toastService.removeToast(SERVER_LISTING_BENCHMARK_ERROR_TOAST_ID);
         this.benchmarkMetadata = data[0]?.body;
 
@@ -608,6 +607,7 @@ export class ServerListing implements OnInit, OnDestroy {
           }
         });
 
+        this.benchmarksLoaded.set(true);
         this.syncSelectedBenchmarkConfig(benchmarkDataEncoded);
 
         if (
