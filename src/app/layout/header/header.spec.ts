@@ -7,6 +7,7 @@ import { Header } from "./header";
 import { CompareSelection } from "../../services/compare-selection";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 import { AuthState } from "../../core/auth";
+import { NeetoCal } from "../../services/neeto-cal";
 
 describe("Header", () => {
   let component: Header;
@@ -371,6 +372,37 @@ describe("Header", () => {
 
       expect(element.querySelector(panel)?.closest("[hidden]")).toBeNull();
     }
+  });
+
+  it("closes the other header menus when one opens on hover", () => {
+    openDropdown("#navigator_button");
+
+    fixture.nativeElement
+      .querySelector("#about_button")
+      .dispatchEvent(
+        new PointerEvent("pointerenter", { pointerType: "mouse" }),
+      );
+    fixture.detectChanges();
+
+    expect(component.aboutDropdown()?.isOpen()).toBeTrue();
+    expect(component.navigatorDropdown()?.isOpen()).toBeFalse();
+  });
+
+  it("loads the meeting scheduler only when Book a Call is approached", () => {
+    const neetoCal = TestBed.inject(NeetoCal);
+    const initialize = spyOn(neetoCal, "initialize");
+
+    const bookACall = openDropdown("#about_button").querySelector(
+      "#meeting-header-demo",
+    ) as HTMLButtonElement;
+
+    expect(initialize).not.toHaveBeenCalled();
+
+    bookACall.dispatchEvent(
+      new PointerEvent("pointerenter", { pointerType: "mouse" }),
+    );
+
+    expect(initialize).toHaveBeenCalled();
   });
 
   it("exposes the mobile menu trigger as an expandable button", () => {
