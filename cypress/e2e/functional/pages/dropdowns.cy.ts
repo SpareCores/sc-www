@@ -31,6 +31,22 @@ describe("Dropdowns", () => {
       .should("exist");
   });
 
+  it("opens a header dropdown on hover and closes it on leave", () => {
+    const mouse = { eventConstructor: "PointerEvent", pointerType: "mouse" };
+    E2EEvent.visitURL("/");
+
+    cy.get("#navigator_button").trigger("pointerenter", mouse);
+    cy.get("#navigator_options").should("be.visible");
+    cy.get("#navigator_button button").should(
+      "have.attr",
+      "aria-expanded",
+      "true",
+    );
+
+    cy.get("#navigator_button").trigger("pointerleave", mouse);
+    cy.get("#navigator_options").should("not.be.visible");
+  });
+
   it("closes a page dropdown on an outside click", () => {
     E2EEvent.visitURL("/servers");
 

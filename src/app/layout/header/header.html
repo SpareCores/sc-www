@@ -30,9 +30,11 @@
             [scInlineDropdown]="aboutPanelHost"
             (dropdownOpened)="initMeetingButtons()"
             #aboutDropdown="scInlineDropdown"
+            openOnHover
             label="About"
             icon="info"
             iconPosition="start"
+            trailingIcon="chevron-down"
             variant="link"
             color="inverse"
           ></sc-button>
@@ -49,9 +51,11 @@
             id="navigator_button"
             [scInlineDropdown]="navigatorPanelHost"
             #navigatorDropdown="scInlineDropdown"
+            openOnHover
             label="Navigator"
             icon="ship-wheel"
             iconPosition="start"
+            trailingIcon="chevron-down"
             variant="link"
             color="inverse"
           ></sc-button>
@@ -118,11 +122,12 @@
               ></sc-button>
             </div>
           } @else {
-            <div class="relative hidden sm:block">
+            <div class="relative hidden sm:flex">
               <sc-button
                 id="auth_button"
                 [scInlineDropdown]="authPanelHost"
                 #authDropdown="scInlineDropdown"
+                openOnHover
                 size="small"
                 variant="outline"
                 color="brand-inverse"
@@ -130,8 +135,7 @@
                 labelClass="hidden xl:inline max-w-40 truncate"
                 [avatarSrc]="auth.userImageUrl() || null"
                 [avatarAlt]="auth.userName()"
-                icon="chevron-down"
-                iconPosition="end"
+                trailingIcon="chevron-down"
                 buttonClass="min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 max-xl:gap-0 max-xl:px-1"
                 ariaLabel="Account menu"
               ></sc-button>
@@ -145,11 +149,12 @@
             </div>
           }
           @if (showCompareMenu()) {
-            <div class="relative">
+            <div class="relative flex">
               <sc-button
                 id="compare_button"
                 [scInlineDropdown]="comparePanelHost"
                 #compareDropdown="scInlineDropdown"
+                openOnHover
                 icon="scale"
                 size="small"
                 buttonClass="min-h-11 min-w-11 lg:min-h-0 lg:min-w-0"
