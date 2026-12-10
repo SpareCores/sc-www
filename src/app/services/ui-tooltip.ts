@@ -1,5 +1,14 @@
 import { DOCUMENT } from "@angular/common";
-import { DestroyRef, Injectable, NgZone, inject, signal } from "@angular/core";
+import {
+  AfterRenderRef,
+  DestroyRef,
+  Injectable,
+  Injector,
+  NgZone,
+  afterNextRender,
+  inject,
+  signal,
+} from "@angular/core";
 
 export type TooltipPlacement = {
   left: "anchor-left" | "anchor-right" | "fixed-left";
@@ -14,6 +23,7 @@ export type TooltipVariant = "default" | "warning" | "warning-wide";
 export class UiTooltip {
   private readonly ngZone = inject(NgZone);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly activeAnchor = signal<Element | null>(null);
   readonly shownAnchor = this.activeAnchor.asReadonly();
   private readonly viewportPadding = 16;
@@ -28,7 +38,7 @@ export class UiTooltip {
   private textTooltipElement?: HTMLElement;
   private activeTooltipElement?: HTMLElement;
   private activeAnchorElement?: Element;
-  private animationFrameId?: number;
+  private pendingRender?: AfterRenderRef;
   private readonly hideActiveTooltip = () => {
     if (!this.activeTooltipElement) {
       return;
@@ -81,7 +91,7 @@ export class UiTooltip {
       return;
     }
 
-    this.cancelPendingFrame();
+    this.cancelPendingRender();
     this.unregisterDismissListeners();
     this.activeTooltipElement = tooltipElement;
     this.activeAnchorElement = anchorElement;
@@ -91,20 +101,23 @@ export class UiTooltip {
     this.applyVariant(tooltipElement, variant);
     this.prepareTooltipForPositioning(tooltipElement);
 
-    this.animationFrameId = window.requestAnimationFrame(() => {
-      this.animationFrameId = undefined;
+    this.pendingRender = afterNextRender(
+      () => {
+        this.pendingRender = undefined;
 
-      if (
-        this.activeTooltipElement !== tooltipElement ||
-        this.activeAnchorElement !== anchorElement
-      ) {
-        return;
-      }
+        if (
+          this.activeTooltipElement !== tooltipElement ||
+          this.activeAnchorElement !== anchorElement
+        ) {
+          return;
+        }
 
-      this.positionTooltip(tooltipElement, anchorElement, placement);
-      tooltipElement.style.visibility = "visible";
-      tooltipElement.style.opacity = "1";
-    });
+        this.positionTooltip(tooltipElement, anchorElement, placement);
+        tooltipElement.style.visibility = "visible";
+        tooltipElement.style.opacity = "1";
+      },
+      { injector: this.injector },
+    );
   }
 
   showIfPresent<T>(params: {
@@ -133,7 +146,7 @@ export class UiTooltip {
     }
 
     if (this.activeTooltipElement === tooltipElement) {
-      this.cancelPendingFrame();
+      this.cancelPendingRender();
       this.unregisterDismissListeners();
       this.activeTooltipElement = undefined;
       this.activeAnchorElement = undefined;
@@ -269,11 +282,9 @@ export class UiTooltip {
     return target instanceof Element ? target : null;
   }
 
-  private cancelPendingFrame(): void {
-    if (this.animationFrameId !== undefined) {
-      window.cancelAnimationFrame(this.animationFrameId);
-      this.animationFrameId = undefined;
-    }
+  private cancelPendingRender(): void {
+    this.pendingRender?.destroy();
+    this.pendingRender = undefined;
   }
 
   private prepareTooltipForPositioning(tooltipElement: HTMLElement): void {

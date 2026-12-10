@@ -1,5 +1,5 @@
 import { DialogRef } from "@angular/cdk/dialog";
-import { Location, isPlatformBrowser } from "@angular/common";
+import { Location, ViewportScroller, isPlatformBrowser } from "@angular/common";
 import {
   Component,
   DestroyRef,
@@ -16,7 +16,7 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, RouterModule } from "@angular/router";
-import { LucideTriangleAlert } from "@lucide/angular";
+import { LucideOctagonMinus, LucideTriangleAlert } from "@lucide/angular";
 import { Chart, ChartConfiguration, ChartData } from "chart.js";
 import { BaseChartDirective } from "ng2-charts";
 import { Subscription } from "rxjs";
@@ -25,8 +25,9 @@ import {
   GetSimilarServersServerVendorServerSimilarServersByNumGetData,
   ServerDescription,
   ServerPKs,
+  Status,
+  Storage,
 } from "../../../../sdk/data-contracts";
-import type { RequestParams } from "../../../../sdk/http-client";
 import { Accordion, AccordionItem } from "../../components/accordion/accordion";
 import {
   BreadcrumbSegment,
@@ -87,6 +88,7 @@ import {
 import {
   DEFAULT_EMBEDDABLE_WIDGETS,
   DEFAULT_SERVER_DETAILS_ERROR_MESSAGE,
+  LSTOPO_SCROLL_TIMEOUT_MS,
   SIMILAR_SERVER_CATEGORIES,
 } from "./server-details.constants";
 
@@ -99,6 +101,7 @@ function createEmptyBarChartData(): ChartData<"bar"> {
   imports: [
     Button,
     Breadcrumbs,
+    LucideOctagonMinus,
     LucideTriangleAlert,
     Accordion,
     FormsModule,
@@ -137,6 +140,7 @@ export class ServerDetails implements OnInit, OnDestroy {
   private modalDialog = inject(ModalDialog);
   private serverSpecCards = inject(ServerSpecCards);
   private headerAnchorLink = inject(HeaderAnchorLink);
+  private viewportScroller = inject(ViewportScroller);
   private serverLoadId = 0;
   private loadAbortController: AbortController | null = null;
   private similarAbortController: AbortController | null = null;
@@ -145,9 +149,13 @@ export class ServerDetails implements OnInit, OnDestroy {
   readonly burstableInstanceWarningTitle = BURSTABLE_INSTANCE_WARNING_TITLE;
   readonly burstableInstanceWarningBody = BURSTABLE_INSTANCE_WARNING_BODY;
 
+  readonly Status = Status;
+
   serverDetails!: ExtendedServerDetails;
   lstopoSvgExists: boolean | null = null;
   lstopoSvgWidth: number = 0;
+  private lstopoLoaded: Promise<void> = Promise.resolve();
+  private resolveLstopoLoaded: () => void = () => {};
   serverZones: string[] = [];
   serverRegions: string[] = [];
 
@@ -250,7 +258,19 @@ export class ServerDetails implements OnInit, OnDestroy {
         const loadId = ++this.serverLoadId;
         this.resetServerState();
         this.isLoading = true;
+        const fragment = this.route.snapshot.fragment;
+        if (
+          isPlatformBrowser(this.platformId) &&
+          fragment &&
+          !this.document.getElementById(fragment)
+        ) {
+          this.viewportScroller.scrollToPosition([0, 0]);
+        }
         this.toastService.removeToast(SERVER_DETAILS_ERROR_TOAST_ID);
+
+        const serverRequest = this.keeperAPI.getServerV2(vendor, id, {
+          signal: loadAbortController.signal,
+        });
 
         Promise.all([
           this.keeperAPI.getServerMeta({ signal: loadAbortController.signal }),
@@ -269,12 +289,22 @@ export class ServerDetails implements OnInit, OnDestroy {
           this.keeperAPI.getServerBenchmark(vendor, id, {
             signal: loadAbortController.signal,
           }),
-          this.keeperAPI.getServerV2(vendor, id, {
-            signal: loadAbortController.signal,
-          }),
+          serverRequest,
           this.keeperAPI.getVendors({ signal: loadAbortController.signal }),
           this.keeperAPI.getRegions({ signal: loadAbortController.signal }),
           this.keeperAPI.getZones({ signal: loadAbortController.signal }),
+          this.keeperAPI
+            .getServerDescriptions(vendor, id, {
+              signal: loadAbortController.signal,
+            })
+            .catch(() => null),
+          serverRequest.then((response) =>
+            response?.body?.compatible_storage_ids?.length
+              ? this.keeperAPI
+                  .getStorages({ signal: loadAbortController.signal })
+                  .catch(() => null)
+              : null,
+          ),
         ])
           .then((dataAll) => {
             if (this.destroyRef.destroyed || loadId !== this.serverLoadId) {
@@ -283,7 +313,7 @@ export class ServerDetails implements OnInit, OnDestroy {
 
             this.toastService.removeToast(SERVER_DETAILS_ERROR_TOAST_ID);
 
-            const promisAllResponses = dataAll.map((d) => d.body);
+            const promiseAllResponses = dataAll.map((d) => d?.body);
             const [
               serverMeta,
               benchmarkMeta,
@@ -295,7 +325,9 @@ export class ServerDetails implements OnInit, OnDestroy {
               vendors,
               regions,
               zones,
-            ] = promisAllResponses;
+              serverDescription,
+              storages,
+            ] = promiseAllResponses;
 
             this.instanceProperties = serverMeta?.fields || [];
 
@@ -709,7 +741,21 @@ export class ServerDetails implements OnInit, OnDestroy {
                     );
                   }
 
-                  this.headerAnchorLink.scrollToCurrentFragment();
+                  Promise.race([
+                    this.lstopoLoaded,
+                    new Promise((resolve) =>
+                      setTimeout(resolve, LSTOPO_SCROLL_TIMEOUT_MS),
+                    ),
+                  ]).then(() =>
+                    setTimeout(() => {
+                      if (
+                        !this.destroyRef.destroyed &&
+                        loadId === this.serverLoadId
+                      ) {
+                        this.headerAnchorLink.scrollToCurrentFragment();
+                      }
+                    }),
+                  );
                 }, 100);
 
                 // https://github.com/chartjs/Chart.js/issues/5387
@@ -752,21 +798,8 @@ export class ServerDetails implements OnInit, OnDestroy {
                 );
               }
 
-              this.loadServerDescriptions(
-                vendor,
-                id,
-                () =>
-                  !this.destroyRef.destroyed && loadId === this.serverLoadId,
-                { signal: loadAbortController.signal },
-              );
-
-              if (this.serverDetails.compatible_storage_ids?.length) {
-                this.loadCompatibleStorage(
-                  () =>
-                    !this.destroyRef.destroyed && loadId === this.serverLoadId,
-                  { signal: loadAbortController.signal },
-                );
-              }
+              this.applyServerDescription(serverDescription);
+              this.applyCompatibleStorage(storages || []);
             }
           })
           .catch((error) => {
@@ -838,6 +871,9 @@ export class ServerDetails implements OnInit, OnDestroy {
     this.serverDetails = undefined as never;
     this.lstopoSvgExists = null;
     this.lstopoSvgWidth = 0;
+    this.lstopoLoaded = new Promise((resolve) => {
+      this.resolveLstopoLoaded = resolve;
+    });
     this.serverZones = [];
     this.serverRegions = [];
     this.breadcrumbs = [
@@ -1342,69 +1378,34 @@ export class ServerDetails implements OnInit, OnDestroy {
     );
   }
 
-  loadCompatibleStorage(
-    isCurrent: () => boolean = () => true,
-    params: RequestParams = {},
-  ) {
-    this.keeperAPI
-      .getStorages(params)
-      .then((response) => {
-        if (!isCurrent()) {
-          return;
-        }
-        this.compatibleStorageSections =
-          this.serverSpecCards.buildCompatibleStorageSections(
-            this.serverDetails,
-            this.serverSpecCards.buildStorageLookup(
-              response?.body || [],
-              this.serverDetails.vendor_id,
-            ),
-          );
-        this.updateVisibleEmbeddableWidgets();
-      })
-      .catch(() => {
-        if (!isCurrent()) {
-          return;
-        }
-        this.compatibleStorageSections = [];
-        this.updateVisibleEmbeddableWidgets();
-      });
+  applyCompatibleStorage(storages: Storage[]) {
+    this.compatibleStorageSections =
+      this.serverSpecCards.buildCompatibleStorageSections(
+        this.serverDetails,
+        this.serverSpecCards.buildStorageLookup(
+          storages,
+          this.serverDetails.vendor_id,
+        ),
+      );
+    this.updateVisibleEmbeddableWidgets();
   }
 
   onLstopoSvgExists(exists: boolean) {
     this.lstopoSvgExists = exists;
+    this.resolveLstopoLoaded();
     this.updateVisibleEmbeddableWidgets();
   }
 
-  loadServerDescriptions(
-    vendor: string,
-    id: string,
-    isCurrent: () => boolean = () => true,
-    params: RequestParams = {},
-  ) {
-    this.keeperAPI
-      .getServerDescriptions(vendor, id, params)
-      .then((response) => {
-        if (!isCurrent()) {
-          return;
-        }
-        if (response?.body) {
-          this.serverDescription = response.body as ServerDescription;
-          this.descriptionsAvailable = true;
-          this.applyServerDescriptionSeo();
-          this.generateSchemaJSON();
-        } else {
-          this.descriptionsAvailable = false;
-        }
-        this.updateVisibleEmbeddableWidgets();
-      })
-      .catch(() => {
-        if (!isCurrent()) {
-          return;
-        }
-        this.descriptionsAvailable = false;
-        this.updateVisibleEmbeddableWidgets();
-      });
+  applyServerDescription(description: ServerDescription | null | undefined) {
+    if (description) {
+      this.serverDescription = description;
+      this.descriptionsAvailable = true;
+      this.applyServerDescriptionSeo();
+      this.generateSchemaJSON();
+    } else {
+      this.descriptionsAvailable = false;
+    }
+    this.updateVisibleEmbeddableWidgets();
   }
 
   applyServerDescriptionSeo() {

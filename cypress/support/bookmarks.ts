@@ -32,7 +32,7 @@ export function visiblePageBookmarkButton(): Cypress.Chainable<
 
 export function loadAdvisorExample(): void {
   E2EEvent.visitURL("/advisor");
-  cy.get("#advisor_example_button, #advisor_example_button_mobile")
+  cy.get("#advisor_example_button a, #advisor_example_button_mobile a")
     .filter(":visible")
     .first()
     .should("be.visible")

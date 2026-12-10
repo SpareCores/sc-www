@@ -126,9 +126,9 @@
   }
 </ng-template>
 
-@if (routerLink() !== null) {
+@if (link() !== null) {
   <a
-    [routerLink]="routerLink()!"
+    [routerLink]="link()!"
     [queryParams]="queryParams() || undefined"
     [attr.target]="target()"
     [attr.rel]="rel()"

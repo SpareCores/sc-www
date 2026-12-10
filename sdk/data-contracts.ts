@@ -240,6 +240,7 @@ export enum VendorRegions {
   UpcloudNlAms1 = "upcloud~nl-ams1",
   UpcloudNoSvg1 = "upcloud~no-svg1",
   UpcloudPlWaw1 = "upcloud~pl-waw1",
+  UpcloudSePit1 = "upcloud~se-pit1",
   UpcloudSeSto1 = "upcloud~se-sto1",
   UpcloudSgSin1 = "upcloud~sg-sin1",
   UpcloudUkLon1 = "upcloud~uk-lon1",
@@ -599,6 +600,7 @@ export enum Regions {
   SBG7 = "SBG7",
   Scl = "scl",
   Sea = "sea",
+  SePit1 = "se-pit1",
   SeSto1 = "se-sto1",
   Sgp = "sgp",
   SGP = "SGP",
@@ -693,7 +695,6 @@ export enum GpuModels {
   A100 = "A100",
   A10G = "A10G",
   A16 = "A16",
-  A40 = "A40",
   B200 = "B200",
   B300 = "B300",
   G59 = "G59",
@@ -6188,21 +6189,24 @@ export interface SnapshotList {
 /**
  * SnapshotManifest
  * Every file of a database hash's snapshots, sorted by path.
+ *
+ * Columnar, like the snapshots: one array per field, all of the same length, the
+ * i-th element of each describing the i-th file.
  */
 export interface SnapshotManifest {
   /**
    * Path
-   * Route below `/snapshot/{hash}/`, e.g. `server_price/aws`.
+   * Route of each file below `/snapshot/{hash}/`, e.g. `server_price/aws`.
    */
   path: string[];
   /**
    * Rows
-   * Number of rows in the file.
+   * Number of rows in each file.
    */
   rows: number[];
   /**
    * Sha256
-   * SHA-256 of the file's uncompressed JSON, in lowercase hex.
+   * SHA-256 of each file's uncompressed JSON, in lowercase hex.
    */
   sha256: string[];
 }
@@ -7555,6 +7559,7 @@ export interface TableServerPricesTableServerPricesGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -7824,6 +7829,7 @@ export interface TableServerPricesTableServerPricesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -8100,6 +8106,7 @@ export interface TableDatabasePriceTableDatabasePriceGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -8369,6 +8376,7 @@ export interface TableDatabasePriceTableDatabasePriceGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -8952,6 +8960,7 @@ export interface GetSimilarServersServerVendorServerSimilarServersByNumGetParams
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -9267,6 +9276,7 @@ export interface GetSimilarServersServerVendorServerSimilarServersByNumGetParams
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -9628,6 +9638,7 @@ export interface GetServerPricesServerVendorServerPricesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -10010,6 +10021,7 @@ export interface GetDatabasePricesDatabaseVendorDatabasePricesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -10802,6 +10814,17 @@ export interface SearchServersServersGetParams {
    */
   status?: "active" | "planned-for-retirement" | "retired" | "inactive";
   /**
+   * Server categories
+   * Filter for servers in any of the selected categories, as listed in the categories field of the server descriptions. Servers without a description never match.
+   */
+  categories?:
+    | "General Purpose"
+    | "Compute Optimized"
+    | "Memory Optimized"
+    | "Storage & Database"
+    | "GPU Accelerated"
+    | "Burstable & Budget";
+  /**
    * Vendor
    * Identifier of the cloud provider vendor.
    */
@@ -11015,6 +11038,7 @@ export interface SearchServersServersGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -11284,6 +11308,7 @@ export interface SearchServersServersGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -11490,7 +11515,6 @@ export interface SearchServersServersGetParams {
     | "A100"
     | "A10G"
     | "A16"
-    | "A40"
     | "B200"
     | "B300"
     | "G59"
@@ -12103,6 +12127,7 @@ export interface SearchDatabasesDatabasesGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -12372,6 +12397,7 @@ export interface SearchDatabasesDatabasesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -12813,6 +12839,7 @@ export interface SearchServerPricesServerPricesGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -13082,6 +13109,7 @@ export interface SearchServerPricesServerPricesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -13214,7 +13242,6 @@ export interface SearchServerPricesServerPricesGetParams {
     | "A100"
     | "A10G"
     | "A16"
-    | "A40"
     | "B200"
     | "B300"
     | "G59"
@@ -13510,6 +13537,7 @@ export interface SearchStoragePricesStoragePricesGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -13779,6 +13807,7 @@ export interface SearchStoragePricesStoragePricesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -14128,6 +14157,7 @@ export interface SearchDatabaseStoragePricesDatabaseStoragePricesGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -14397,6 +14427,7 @@ export interface SearchDatabaseStoragePricesDatabaseStoragePricesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"
@@ -14742,6 +14773,7 @@ export interface SearchTrafficPricesTrafficPricesGetParams {
     | "SBG7"
     | "scl"
     | "sea"
+    | "se-pit1"
     | "se-sto1"
     | "sgp"
     | "SGP"
@@ -15011,6 +15043,7 @@ export interface SearchTrafficPricesTrafficPricesGetParams {
     | "upcloud~nl-ams1"
     | "upcloud~no-svg1"
     | "upcloud~pl-waw1"
+    | "upcloud~se-pit1"
     | "upcloud~se-sto1"
     | "upcloud~sg-sin1"
     | "upcloud~uk-lon1"

@@ -55,10 +55,6 @@ describe("DatabaseListing", () => {
     expect(showSpy).toHaveBeenCalledOnceWith(
       component.tooltip.nativeElement,
       jasmine.any(Object),
-      {
-        left: "anchor-right",
-        top: "anchor-above",
-      },
     );
 
     component.hideTooltip();
@@ -130,10 +126,7 @@ describe("DatabaseListing", () => {
     const bits = component.possibleColumns.map((_, index) =>
       index === 0 ? 0 : 1,
     );
-    const encoded = bits.reduce(
-      (acc: number, bit: number) => (acc << 1) | bit,
-      0,
-    );
+    const encoded = bits.reduce((acc: number, bit: number) => acc * 2 + bit, 0);
     const restored = Number(encoded)
       .toString(2)
       .padStart(columnCount, "0")
