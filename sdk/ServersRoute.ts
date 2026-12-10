@@ -599,6 +599,17 @@ export namespace Servers {
        */
       status?: "active" | "planned-for-retirement" | "retired" | "inactive";
       /**
+       * Server categories
+       * Filter for servers in any of the selected categories, as listed in the categories field of the server descriptions. Servers without a description never match.
+       */
+      categories?:
+        | "General Purpose"
+        | "Compute Optimized"
+        | "Memory Optimized"
+        | "Storage & Database"
+        | "GPU Accelerated"
+        | "Burstable & Budget";
+      /**
        * Vendor
        * Identifier of the cloud provider vendor.
        */
@@ -812,6 +823,7 @@ export namespace Servers {
         | "SBG7"
         | "scl"
         | "sea"
+        | "se-pit1"
         | "se-sto1"
         | "sgp"
         | "SGP"
@@ -1081,6 +1093,7 @@ export namespace Servers {
         | "upcloud~nl-ams1"
         | "upcloud~no-svg1"
         | "upcloud~pl-waw1"
+        | "upcloud~se-pit1"
         | "upcloud~se-sto1"
         | "upcloud~sg-sin1"
         | "upcloud~uk-lon1"
@@ -1287,7 +1300,6 @@ export namespace Servers {
         | "A100"
         | "A10G"
         | "A16"
-        | "A40"
         | "B200"
         | "B300"
         | "G59"
