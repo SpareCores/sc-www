@@ -45,8 +45,8 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 
 ### User Guide
 
-- When a change alters a feature, limit or rule that `docs/user-guide/` already describes, update the affected pages in the same PR, matching their existing style. Do not add new features to the guide unless asked.
-- Never replace the guide's screenshots (`*.webp`); if one becomes outdated, tell the user.
+- When a change renames, moves, removes or otherwise changes a feature, control, label, limit or rule, search `docs/user-guide/` for it and update the pages that describe it in the same PR, matching their style and fixing links to removed sections. Do not add new features to the guide unless asked.
+- Never replace or delete the guide's screenshots (`*.webp`) or edit their alt text; list outdated ones under Details in the PR description and in your reply.
 
 ### Formatting
 
