@@ -1,4 +1,21 @@
+# Looking for Spare Cores data? Please use our API instead of crawling
+# filtered or paginated listing pages:
+#   API docs: https://docs.sparecores.com/api
+#     (Markdown: https://docs.sparecores.com/api.md)
+#   API: https://keeper.sparecores.net (OpenAPI: /openapi.json)
+#   Full dataset as SQLite: https://docs.sparecores.com/sqlite
+#     (Markdown: https://docs.sparecores.com/sqlite.md)
+#   Docs index for LLMs: https://docs.sparecores.com/llms.txt
+
 User-agent: *
 Allow: /
+Disallow: /servers?
+Disallow: /servers/*?
+Disallow: /server_prices?
+Disallow: /advisor?
+Disallow: /navigator/benchmark-coverage?
+Disallow: /databases?
+Disallow: /storages?
+Disallow: /traffic-prices?
 
 Sitemap: https://sparecores.com/sitemap.xml
