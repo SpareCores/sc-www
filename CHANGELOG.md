@@ -22,8 +22,9 @@ New features:
 
 Improvements:
 
-- The vendor list on the About Navigator page (`/about/navigator`) shows Vultr as done
-  and Oracle Cloud Infrastructure as in progress (#373)
+- The landing page shows the current coverage of 9 providers, 6,500+ cloud servers and
+  3.5M+ benchmarks, and the vendor list on the About Navigator page (`/about/navigator`)
+  shows Vultr as done and Oracle Cloud Infrastructure as in progress (#373)
 - The floating Filters button of the Benchmark Coverage page appears only once the
   server table header is fully in view, not over the vendor summary table (#366)
 - Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
