@@ -336,9 +336,12 @@ export function app(): express.Express {
   // Serve static files
   server.get("*.*", express.static(browserDistFolder));
 
-  // Cache dynamic content for 10 mins
+  // Cache dynamic content for 10 mins, serve stale for a day on origin errors
   server.use((req, res, next) => {
-    res.setHeader("Cache-Control", "public, max-age=600");
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=600, stale-while-revalidate=60, stale-if-error=86400",
+    );
     next();
   });
 
@@ -426,6 +429,7 @@ export function app(): express.Express {
     const renderTimeout = setTimeout(() => {
       if (!res.headersSent) {
         console.error(`SSR timeout for ${originalUrl}`);
+        res.setHeader("Cache-Control", "private, no-store");
         res.status(500).send("Server rendering timeout");
       }
     }, 30000);
@@ -449,6 +453,9 @@ export function app(): express.Express {
       .catch((err) => {
         clearTimeout(renderTimeout);
         console.error("SSR Error:", err);
+        if (!res.headersSent) {
+          res.setHeader("Cache-Control", "private, no-store");
+        }
         next(err);
       });
   });
