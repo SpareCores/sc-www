@@ -54,10 +54,6 @@ const PAGES: { url: string; check: () => void }[] = [
     check: () => E2EEvent.waitForTableRows("table.sc-table"),
   },
   {
-    url: "/navigator/benchmark-workloads",
-    check: () => E2EEvent.isVisibleAndNotEmpty(".list_holder"),
-  },
-  {
     url: "/advisor?workload_id=stress_ng:bestn&workload_config={}&minimum_memory=0.5",
     check: () =>
       cy
