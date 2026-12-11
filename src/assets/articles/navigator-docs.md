@@ -1,9 +1,9 @@
 ---
 # ~50 chars
-title: The Spare Cores Navigator Has Docs!
-date: 2026-11-24
+title: All Spare Cores Docs, Now in One Place
+date: 2026-12-11
 # ~100 character
-teaser: A tour of the new Spare Cores Navigator docs, from a first API call to the benchmark methodology.
+teaser: We gathered the scattered docs of our components on one site, linked them up, and filled the gaps.
 # 320x220
 image: /assets/images/blog/thumbnails/navigator-docs.webp
 image_alt: A green dinosaur reading a book among stacks of servers, under the title Spare Cores Navigator Docs.
@@ -11,11 +11,13 @@ author: [Adam Toth, Gergely Daroczi]
 tags: [data, open-source]
 ---
 
-We never really announced it, but the Spare Cores Navigator now has proper
-docs at
-<a href="https://docs.sparecores.com" target="_blank" rel="noopener">docs.sparecores.com</a>.
-It has been exciting (and a bit tedious) to summarize what we worked on in
-the past three years! 📚
+We always had docs, but they were scattered across the repositories of our
+components, and not always up to date or detailed enough. We have now
+gathered them in one place, at
+<a href="https://docs.sparecores.com" target="_blank" rel="noopener">docs.sparecores.com</a>,
+linked the components' pages to each other, and expanded them to answer more
+of your questions. It has been exciting (and a bit tedious) to summarize what
+we worked on in the past three years! 📚
 
 But why does the Navigator exist at all? When we measured the 2-vCPU servers
 of AWS alone, the fastest ([`m8azn.large`](/server/aws/m8azn.large)) was over
@@ -27,26 +29,9 @@ The Navigator closes that visibility gap: our data holds the specs, prices,
 and benchmark scores of 5,000+ server types across nine vendors. We measure
 the benchmark scores the same way, and the data is open to use.
 
-The docs show how to put that data to work.
-
-## Getting Started
-
-You can get a first result in a few minutes, with or without writing code.
-The
+The docs show how to put that data to work. The
 <a href="https://docs.sparecores.com/getting-started" target="_blank" rel="noopener">Getting started</a>
-page shows how. For example, the command below lists the three cheapest
-server types with at least 8 vCPUs and 32 GB of memory, by their on-demand
-price:
-
-```shell
-curl -G https://keeper.sparecores.net/servers \
-  -d vcpus_min=8 \
-  -d memory_min=32 \
-  -d best_price_allocation=ONDEMAND_ONLY \
-  -d limit=3
-```
-
-You don't need an API key for this command or for most other endpoints.
+page gets you a first result in a few minutes, with or without writing code.
 
 ## Web UI
 
@@ -63,9 +48,21 @@ covers the following:
 
 ## API
 
-To build this data into your own tools, start with the
-<a href="https://docs.sparecores.com/api/examples" target="_blank" rel="noopener">API examples</a>,
-which include examples of
+To build this data into your own tools, use our API. For example, the command
+below lists the three cheapest server types with at least 8 vCPUs and 32 GB
+of memory, by their on-demand price:
+
+```shell
+curl -G https://keeper.sparecores.net/servers \
+  -d vcpus_min=8 \
+  -d memory_min=32 \
+  -d best_price_allocation=ONDEMAND_ONLY \
+  -d limit=3
+```
+
+You don't need an API key for this command or for most other endpoints. The
+<a href="https://docs.sparecores.com/api/examples" target="_blank" rel="noopener">API examples</a>
+include more, such as
 <a href="https://docs.sparecores.com/api/examples#rank-servers-by-a-benchmark" target="_blank" rel="noopener">ranking servers by a benchmark</a>
 (for example, by single-core performance) and
 <a href="https://docs.sparecores.com/api/examples#rank-servers-by-cost-efficiency" target="_blank" rel="noopener">by cost-efficiency</a>.
@@ -113,9 +110,8 @@ servers to inspect their hardware and run benchmarks in the
 <a href="https://docs.sparecores.com/images" target="_blank" rel="noopener">container images</a>.
 The image docs include methodology details. Many also have a Limitations
 section, which explains what a benchmark does not measure and where its
-results need care. As described in our
-[Open Source Is Not Free](/article/open-source-is-not-free) article, all of
-this is public, so you don't need to take our word for a number.
+results need care. All of this is public, so you don't need to take our word
+for a number.
 
 ## AI Assistants
 
