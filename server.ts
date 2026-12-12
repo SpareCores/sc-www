@@ -26,6 +26,10 @@ const CONTACT_FORM_FROM =
 const CONTACT_FORM_TO = process.env["CONTACT_FORM_TO"] || "";
 const POW_SECRET_KEY = process.env["POW_SECRET_KEY"] || "";
 const S3_BUCKET_URL = process.env["S3_BUCKET_URL"] || "";
+const MAX_CONCURRENT_RENDERS = parseInt(
+  process.env["MAX_CONCURRENT_RENDERS"] || "8",
+  10,
+);
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -416,9 +420,22 @@ export function app(): express.Express {
     next();
   });
 
+  let activeRenders = 0;
+
   // All regular routes use the Angular engine
   server.get("*", (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
+
+    if (activeRenders >= MAX_CONCURRENT_RENDERS) {
+      console.error(
+        `SSR overloaded (${activeRenders} renders), rejecting ${originalUrl}`,
+      );
+      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("Retry-After", "30");
+      res.status(503).send("Server busy, please try again later");
+      return;
+    }
+    activeRenders++;
 
     // prevent hanging requests
     const renderTimeout = setTimeout(() => {
@@ -443,15 +460,20 @@ export function app(): express.Express {
       })
       .then((html) => {
         clearTimeout(renderTimeout);
-        res.send(html);
+        if (!res.headersSent) {
+          res.send(html);
+        }
       })
       .catch((err) => {
         clearTimeout(renderTimeout);
         console.error("SSR Error:", err);
         if (!res.headersSent) {
           res.setHeader("Cache-Control", "private, no-store");
+          next(err);
         }
-        next(err);
+      })
+      .finally(() => {
+        activeRenders--;
       });
   });
 
