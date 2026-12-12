@@ -149,6 +149,7 @@
                   : 'Select Benchmark'
               "
               [sublabel]="selectedBenchmarkConfig?.config || null"
+              [disabled]="!benchmarksLoaded()"
               (buttonClick)="openModal()"
             ></sc-button>
           </div>
