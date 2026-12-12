@@ -60,9 +60,22 @@ The anomaly's root cause pointed at two usage types, `DataTransfer-Regional-Byte
 in us-east-1 and `USW2-DataTransfer-Regional-Bytes` in us-west-2. Grouping
 these by API operation in Cost Explorer gave the answer: all of it was
 `PublicIP-In`, data **received** on a public IPv4 address. So this was not
-storage at all, but downloads. We did not find any AWS documentation explaining
-why Cost Explorer shows this usage type under EBS; the AWS Price List lists it
-under EC2 and AWS Data Transfer.
+storage at all, but downloads.
+
+Why EBS, then? In Cost Explorer, these charges belong to the **EC2-Other**
+service, a catch-all bucket that, according to the
+<a href="https://aws.amazon.com/blogs/aws-cloud-financial-management/tips-and-tricks-for-exploring-your-data-in-aws-cost-explorer-part-2/" target="_blank" rel="noopener">AWS Cloud Financial Management blog</a>,
+covers "Amazon EBS volumes and snapshots, elastic IP addresses, NAT gateways,
+data transfer, and more". Cost Anomaly Detection names this bucket "Amazon
+Elastic Block Store", and the Cost Explorer API treats the two names as the
+same service: filtering on either returns exactly the same costs. For our
+account between November 1 and December 11, that was \$333.94, of which
+\$214.01 was same-region data transfer and only \$115.84 was actual EBS
+storage. We did not find this naming documented, and we are not the only ones
+it confused: another AWS customer
+<a href="https://repost.aws/questions/QUZt3CCKmPQM2sVTcDpZiJ2A/anomaly-details-2024-06-17" target="_blank" rel="noopener">asked about</a>
+an "Amazon Elastic Block Store" anomaly caused by
+`USE2-DataTransfer-Regional-Bytes`.
 
 ## Where the Traffic Came From
 
