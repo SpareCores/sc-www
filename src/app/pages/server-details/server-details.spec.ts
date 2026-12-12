@@ -4,7 +4,8 @@ import {
   fakeAsync,
   tick,
 } from "@angular/core/testing";
-import { ActivatedRoute } from "@angular/router";
+import { Location } from "@angular/common";
+import { ActivatedRoute, Router } from "@angular/router";
 import { BehaviorSubject } from "rxjs";
 
 import { ServerDetails } from "./server-details";
@@ -165,6 +166,15 @@ describe("ServerDetails route reloads", () => {
     expect(banner.querySelector("a[href*='/advisor']")).toBeNull();
   }));
 
+  it("offers only the specs option for similar servers without benchmark data", fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+
+    expect(component.availableSimilarOptions.map((o) => o.key)).toEqual([
+      "bySpecs",
+    ]);
+  }));
+
   it("clears stale server details before showing a failed route load", fakeAsync(() => {
     const toastService = TestBed.inject(Toast);
     const showHttpError = spyOn(toastService, "showHttpError");
@@ -191,6 +201,146 @@ describe("ServerDetails route reloads", () => {
         id: SERVER_DETAILS_ERROR_TOAST_ID,
         title: "Failed to load server details.",
       }),
+    );
+  }));
+});
+
+describe("ServerDetails similar servers options", () => {
+  let keeperAPI: jasmine.SpyObj<KeeperAPI>;
+  let queryParams: Record<string, string>;
+
+  const setup = (benchmarks: { benchmark_id: string; score: number }[]) => {
+    keeperAPI.getServerBenchmark.and.returnValue(
+      Promise.resolve({ body: benchmarks }) as never,
+    );
+    const fixture = TestBed.createComponent(ServerDetails);
+    fixture.detectChanges();
+    tick();
+    return fixture.componentInstance;
+  };
+
+  beforeEach(async () => {
+    queryParams = {};
+    keeperAPI = jasmine.createSpyObj<KeeperAPI>("KeeperAPI", [
+      "getServerMeta",
+      "getServerBenchmarkMeta",
+      "getServerSimilarServers",
+      "getServerPrices",
+      "getServerBenchmark",
+      "getServerV2",
+      "getVendors",
+      "getRegions",
+      "getZones",
+      "getStorages",
+      "getServerDescriptions",
+    ]);
+    const empty = Promise.resolve({ body: [] }) as never;
+    keeperAPI.getServerMeta.and.returnValue(
+      Promise.resolve({ body: { fields: [] } }) as never,
+    );
+    keeperAPI.getServerBenchmarkMeta.and.returnValue(empty);
+    keeperAPI.getServerSimilarServers.and.returnValue(empty);
+    keeperAPI.getServerPrices.and.returnValue(empty);
+    keeperAPI.getServerV2.and.returnValue(
+      Promise.resolve({
+        body: {
+          vendor_id: "aws",
+          api_reference: "m5.large",
+          display_name: "m5.large",
+          description: "general purpose",
+          vcpus: 2,
+          memory_amount: 8192,
+          storage_size: 0,
+          server_id: "aws.m5.large",
+          status: "active",
+        },
+      }) as never,
+    );
+    keeperAPI.getVendors.and.returnValue(
+      Promise.resolve({
+        body: [
+          {
+            vendor_id: "aws",
+            name: "AWS",
+            homepage: "",
+            status_page: "",
+            logo: "",
+            country_id: "us",
+          },
+        ],
+      }) as never,
+    );
+    keeperAPI.getRegions.and.returnValue(empty);
+    keeperAPI.getZones.and.returnValue(empty);
+    keeperAPI.getStorages.and.returnValue(empty);
+    keeperAPI.getServerDescriptions.and.returnValue(
+      Promise.resolve({ body: null }) as never,
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [ServerDetails],
+      providers: [
+        ...sharedTestingProviders,
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            params: new BehaviorSubject({ vendor: "aws", id: "m5.large" }),
+            snapshot: {
+              get queryParams() {
+                return queryParams;
+              },
+              fragment: null,
+            },
+          },
+        },
+        { provide: KeeperAPI, useValue: keeperAPI },
+      ],
+    }).compileComponents();
+  });
+
+  it("offers all options for a server with a CPU performance score", fakeAsync(() => {
+    const component = setup([{ benchmark_id: "stress_ng:bestn", score: 1000 }]);
+
+    expect(component.availableSimilarOptions.map((o) => o.key)).toEqual([
+      "bySpecs",
+      "byScore",
+      "byPerformancePerPrice",
+    ]);
+  }));
+
+  it("offers all options for a server with a CPU performance score of 0", fakeAsync(() => {
+    const component = setup([{ benchmark_id: "stress_ng:bestn", score: 0 }]);
+
+    expect(component.availableSimilarOptions.length).toBe(3);
+  }));
+
+  it("selects the similar category from the URL when it is available", fakeAsync(() => {
+    queryParams = { similarCategory: "byScore" };
+
+    const component = setup([{ benchmark_id: "stress_ng:bestn", score: 1000 }]);
+
+    expect(component.selectedSimilarOption.key).toBe("byScore");
+    expect(keeperAPI.getServerSimilarServers).toHaveBeenCalledWith(
+      "aws",
+      "m5.large",
+      "score",
+      7,
+      jasmine.anything(),
+    );
+  }));
+
+  it("falls back to specs and cleans the URL without benchmark data", fakeAsync(() => {
+    queryParams = { similarCategory: "byScore" };
+    spyOnProperty(TestBed.inject(Router), "url").and.returnValue(
+      "/server/aws/m5.large?similarCategory=byScore&tag=a&tag=b#similar_servers",
+    );
+    const replaceState = spyOn(TestBed.inject(Location), "replaceState");
+
+    const component = setup([]);
+
+    expect(component.selectedSimilarOption.key).toBe("bySpecs");
+    expect(replaceState).toHaveBeenCalledWith(
+      "/server/aws/m5.large?tag=a&tag=b#similar_servers",
     );
   }));
 });

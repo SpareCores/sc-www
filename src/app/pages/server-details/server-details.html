@@ -86,7 +86,8 @@
                   class="underline font-semibold"
                   [routerLink]="[]"
                   fragment="similar_servers"
-                  queryParamsHandling="preserve"
+                  [queryParams]="{ similarCategory: null }"
+                  queryParamsHandling="merge"
                   data-ph-capture-attribute-sc-event="server details scroll to similar servers from retirement banner"
                 >
                   alternative options using similar vCPU and memory sizes</a
@@ -646,7 +647,7 @@
     class="w-max min-w-64 max-w-[calc(100vw-2rem)] sc-dropdown"
   >
     <ul class="sc-dropdown__list" aria-labelledby="similar_type_button">
-      @for (option of similarOptions; track option.key) {
+      @for (option of availableSimilarOptions; track option.key) {
         <li>
           <button
             type="button"

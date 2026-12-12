@@ -76,6 +76,10 @@ Fixes:
   instead of floating too far from it or covering it (#361)
 - The Advisor's baseline workload list no longer fails to load when the benchmark
   statistics service is unavailable (#364)
+- The Similar Servers card of the Server details page offers the "By CPU performance"
+  and "By CPU performance per price" options only for servers with benchmark data,
+  instead of showing an empty list; links with `similarCategory` set to one of these
+  options open the specs-based list for servers without benchmark data (#370)
 
 ## November 2026
 
