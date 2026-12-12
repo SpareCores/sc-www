@@ -77,6 +77,11 @@ Fixes:
 - The Advisor's baseline workload list no longer fails to load when the benchmark
   statistics service is unavailable (#364)
 
+New content:
+
+- Articles:
+  - [Downloading Hugging Face Models on AWS Isn't Free](https://sparecores.com/article/hf-download-costs)
+
 ## November 2026
 
 New features:

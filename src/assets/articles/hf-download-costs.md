@@ -1,0 +1,322 @@
+---
+# ~50 chars
+title: "Downloading Hugging Face Models on AWS Isn't Free"
+date: 2026-12-12
+# ~100 character
+teaser: "Our 'EBS' bill was really model downloads: why AWS charged us for 21 TB of Hugging Face traffic."
+# 320x220
+image: /assets/images/blog/thumbnails/hf-download-costs.webp
+image_alt: "Daily model download volume of our AWS benchmark nodes, split into paid and free traffic, with the $0.01/GB price."
+author: Attila Nagy
+tags: [benchmark, aws, llm, cost, kubernetes]
+---
+
+Spare Cores starts every cloud server type we can, inspects its hardware and
+runs a long list of benchmarks on it. Since November, this runs on a single
+Kubernetes cluster that spans nine cloud vendors.
+<a href="https://github.com/SpareCores/scarpenter" target="_blank" rel="noopener">SCarpenter</a>,
+our multi-cloud Karpenter provider, launches the exact instance type we want
+to benchmark as a node in any region of any supported vendor, spot first, with
+an on-demand fallback.
+<a href="https://github.com/SpareCores/k8s-inspector" target="_blank" rel="noopener">k8s-inspector</a>
+decides which servers are due for which benchmarks, asks for a fresh node for
+each run, and runs the benchmarks as Pods on it, one at a time. When the run is
+over, the node goes away. The whole story, from GitHub Actions cron jobs to the
+cluster, is in our earlier article,
+[From Cron to Multi-Cloud Kubernetes Cluster](/article/inspector-journey).
+
+This article is about a small, surprising line on our AWS bill, and what it
+taught us about how AWS charges for data that comes into an instance.
+
+## The AWS Wave
+
+On November 26, we raised the number of parallel AWS runs, and k8s-inspector
+started working through the AWS catalog. Between November 26 and December 9,
+it launched **1,683 AWS nodes** (1,535 spot and 148 on-demand) for 1,444 runs,
+covering 1,241 instance types in 27 regions. The nodes were up for about 2,960
+hours in total, and the runs produced 16,876 task results (16,476 of them
+successful).
+
+Among the benchmarks are two LLM inference speed tests (see our
+[LLM inference speed benchmarks](/article/llm-inference-speed)):
+
+- **llm** runs `llama.cpp` with six GGUF models, from a 135M-parameter SmolLM to
+  Llama 3.3 70B. It finished on 251 nodes in this wave.
+- **vllm** runs vLLM with six models from the same size range, on GPUs and,
+  using CPU builds of vLLM, on CPU-only servers too. It finished on 1,043 nodes.
+
+Both need their models on the node, and each node is fresh, so each node
+downloads its models from Hugging Face.
+
+## The "EBS" Bill
+
+During the wave, AWS Cost Anomaly Detection flagged our
+**Amazon Elastic Block Store** costs were up, with a maximum daily impact of
+\$73 and \$263 in total between November 26 and December 9. That was odd. Our
+nodes have small root volumes that live for a few hours, and when we looked, we
+had no EBS volumes and no snapshots at all in the regions it named.
+
+The anomaly's root cause pointed at two usage types, `DataTransfer-Regional-Bytes`
+in us-east-1 and `USW2-DataTransfer-Regional-Bytes` in us-west-2. Grouping
+these by API operation in Cost Explorer gave the answer: all of it was
+`PublicIP-In`, data **received** on a public IPv4 address. So this was not
+storage at all, but downloads. We did not find any AWS documentation explaining
+why Cost Explorer shows this usage type under EBS; the AWS Price List lists it
+under EC2 and AWS Data Transfer.
+
+## Where the Traffic Came From
+
+From November 26 to December 10, our AWS nodes received **53.9 TB** over their
+public IPv4 addresses. AWS charged \$0.01 per GB for 21.1 TB of it, and nothing
+for the other 32.7 TB:
+
+| Received | Volume | Cost |
+| --- | ---: | ---: |
+| From a server in the same AWS region | 21,121 GB | \$211.21 |
+| From a server in another AWS region | 32,741 GB | \$0.00 |
+| **Total** | **53,862 GB** | **\$211.21** |
+
+<div class="text-center m-2.5 mt-8 mb-6">
+  <img class="zoomin w-full"
+    title="Daily model downloads of our AWS benchmark nodes, paid and free (data collected and visualized by Spare Cores)"
+    src="/assets/images/blog/hf-download-costs-daily.webp"/>
+  <p>Daily downloads of our AWS benchmark nodes, paid and free<br />(data collected and visualized by Spare Cores)</p>
+</div>
+
+The traffic follows the number of nodes per day. On December 5, k8s-inspector
+ran more than a hundred instance types in us-west-2, and the paid part
+jumped to 6.7 TB (\$67) in a single day.
+
+### How we download models
+
+k8s-inspector runs a small fetcher service on every benchmark node. It
+downloads the model files of the next benchmark into a shared folder on the
+node while the current one is still running, and deletes them when they are no
+longer needed. The planner only queues models that fit the node's memory, so a
+small server downloads the small models only. The `llm` task downloads single
+GGUF files by URL, the `vllm` task downloads whole Hugging Face repositories:
+
+| Model | llama.cpp (GGUF, Q4_K_M) | vLLM (safetensors) |
+| --- | ---: | ---: |
+| SmolLM 135M | 0.1 GB | 0.3 GB |
+| Qwen 0.5B | 0.4 GB | 1.0 GB |
+| Gemma 2B | 1.5 GB | 5.2 GB |
+| Llama 7B / 8B | 4.1 GB | 16.1 GB |
+| Phi-4 14B | 9.1 GB | 29.3 GB |
+| Llama 3.3 70B | 42.5 GB | 141.1 GB (39.8 GB as AWQ) |
+| **All six** | **57.7 GB** | **193.0 GB** |
+
+During this wave, vLLM still used the full 16-bit Llama 3.3 70B, 141 GB on its
+own; since December 9, it uses a 4-bit AWQ build of the same model. A node that
+runs both tasks with every model can download more than 250 GB. A spot
+interruption also means a new node, and the new node downloads everything
+again.
+
+### Downloads per region
+
+Cost Explorer reports `PublicIP-In` traffic per receiving region and, for
+traffic between regions, per sending region too. Combined with the run records
+of k8s-inspector, this shows where each node got its models from:
+
+| Our region | Nodes | Downloaded | Served from | Cost |
+| --- | ---: | ---: | --- | ---: |
+| us-west-2 (Oregon) | 335 | 15,225 GB | us-west-2 | \$152.25 |
+| eu-south-2 (Spain) | 140 | 6,870 GB | eu-west-3 | free |
+| ap-south-2 (Hyderabad) | 294 | 6,143 GB | ap-southeast-1 | free |
+| eu-north-1 (Stockholm) | 187 | 5,456 GB | eu-west-3 | free |
+| us-east-1 (N. Virginia) | 182 | 4,450 GB | us-east-1 | \$44.50 |
+| ap-northeast-1 (Tokyo) | 60 | 3,373 GB | ap-southeast-1 | free |
+| us-east-2 (Ohio) | 109 | 2,337 GB | us-east-1 | free |
+| ap-southeast-5 (Malaysia) | 45 | 1,807 GB | ap-southeast-1 | free |
+| ap-southeast-3 (Jakarta) | 85 | 1,592 GB | ap-southeast-1 | free |
+| eu-west-3 (Paris) | 76 | 1,402 GB | eu-west-3 | \$14.01 |
+| ap-southeast-1 (Singapore) | 1 | 43 GB | ap-southeast-1 | \$0.43 |
+| 16 other regions | 169 | 5,164 GB | one of the four above | free |
+
+<div class="text-center m-2.5 mt-8 mb-6">
+  <img class="zoomin w-full"
+    title="Model downloads of our AWS benchmark nodes per region, with the region they came from and their cost (data collected and visualized by Spare Cores)"
+    src="/assets/images/blog/hf-download-costs-regions.webp"/>
+  <p>Model downloads per region, where they came from and what they cost<br />(data collected and visualized by Spare Cores)</p>
+</div>
+
+Every byte came from one of just four regions: us-east-1, us-west-2, eu-west-3
+and ap-southeast-1. Nodes in those four regions paid, everybody else got the
+models for free. A node downloaded 32 GB on average, from about 5 GB to 67 GB
+per region, depending on the instance types benchmarked there.
+
+## Why We Paid for Downloads
+
+### Hugging Face serves from EC2
+
+A model download URL like
+`https://huggingface.co/<repo>/resolve/<revision>/<file>` answers with a
+redirect. The Hub now stores its files on
+<a href="https://huggingface.co/blog/xet-on-the-hub" target="_blank" rel="noopener">Xet</a>,
+the storage backend Hugging Face built after
+<a href="https://huggingface.co/blog/xethub-joins-hf" target="_blank" rel="noopener">acquiring XetHub</a>.
+Xet splits files into ~64 KB chunks with content-defined chunking, groups them
+into ~64 MB blocks and keeps those in Amazon S3. Clients that speak the Xet
+protocol (`hf_xet`, installed with `huggingface_hub` 0.32.0 and newer) fetch
+the chunks themselves. Plain HTTP clients get a redirect to the "LFS Bridge",
+which reassembles the file and serves it from a single URL.
+
+For our GGUF files, the redirect points to a signed URL like
+`https://us.aws.cdn.hf.co/xet-bridge-us/...`. Hugging Face
+<a href="https://huggingface.co/docs/hub/models-downloading" target="_blank" rel="noopener">lists this host</a>
+as a "CDN edge (US)", but it is not a CDN in the CloudFront sense. Looked up
+from different AWS regions, `us.aws.cdn.hf.co` resolves to plain EC2 addresses
+(according to
+<a href="https://ip-ranges.amazonaws.com/ip-ranges.json" target="_blank" rel="noopener">AWS's own IP ranges</a>)
+in the nearest of four regions:
+
+| Looked up from | `us.aws.cdn.hf.co` resolves to |
+| --- | --- |
+| us-west-2 | EC2 in us-west-2 |
+| us-east-1, us-east-2, sa-east-1 | EC2 in us-east-1 |
+| eu-west-3, eu-north-1, eu-south-2 | EC2 in eu-west-3 |
+| ap-southeast-1, ap-south-2, ap-northeast-1 | EC2 in ap-southeast-1 |
+
+These are exactly the four regions our bill shows as the sources. To confirm
+it, we started a single `m7a.large` in us-west-2, downloaded the 42.5 GB Llama
+3.3 70B GGUF twice (about 285 seconds and 150 MB/s each), and terminated it.
+All four servers it got the file from were EC2 addresses in us-west-2, and the
+bill for that day showed 102 GB of `USW2-DataTransfer-Regional-Bytes`, our 85
+GB included, for \$1.02.
+
+### What AWS charges for data coming in
+
+Data from the internet into EC2 is free:
+"There is no charge for inbound data transfer across all services in all
+Regions", as the
+<a href="https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/" target="_blank" rel="noopener">AWS Architecture Blog</a>
+puts it. Data between two EC2 instances is different. The
+<a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">EC2 pricing page</a>
+says data "in" to and "out" from a public or Elastic IPv4 address "is charged
+at \$0.01/GB in each direction" within a region, and the
+<a href="https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html" target="_blank" rel="noopener">Cost and Usage Report documentation</a>
+explains that both resources are metered, so the sender and the receiver pay
+separately. It does not matter that the two instances belong to different
+customers, or even that they are in the same Availability Zone:
+<a href="https://doit.com/aws-data-transfer-in-is-not-always-free" target="_blank" rel="noopener">DoiT measured</a>
+the same charge for a download between two instances in one AZ, over public
+IPs.
+
+Between regions, only the sender pays. The receiving region's inbound line
+(`<region>-<region>-AWS-In-Bytes`) is \$0.00, while the sending region pays the
+inter-region rate, for example \$0.02 per GB from us-west-2 to ap-south-2, and
+\$0.086 per GB the other way around (AWS Price List, December 2026). So when our
+Hyderabad node downloaded a model from Hugging Face's Singapore servers,
+Hugging Face paid for it, and we did not.
+
+Here is how the same download would be billed to us, depending on where it
+comes from and how it gets to the node (prices for us-west-2, from the
+<a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">EC2</a>,
+<a href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener">VPC</a>,
+<a href="https://aws.amazon.com/s3/pricing/" target="_blank" rel="noopener">S3</a>,
+<a href="https://aws.amazon.com/cloudfront/pricing/pay-as-you-go" target="_blank" rel="noopener">CloudFront</a> and
+<a href="https://aws.amazon.com/privatelink/pricing/" target="_blank" rel="noopener">PrivateLink</a>
+pricing pages and the AWS Price List API):
+
+| Source of the download | We pay per GB |
+| --- | ---: |
+| Outside AWS (Cloudflare, Fastly, GitHub, OVHcloud, ...) | free |
+| EC2 in the same region, over public IPs (our case) | \$0.01 |
+| EC2 in another region | free (the sender pays \$0.02 or more) |
+| EC2 in the same AZ, over private IPs | free |
+| EC2 in another AZ of the region, over private IPs | \$0.01 |
+| S3 in the same region | free |
+| CloudFront | free (the distribution owner pays) |
+| Anything through a NAT Gateway | +\$0.045 processing |
+| S3 through a VPC gateway endpoint | free |
+| S3 through a VPC interface endpoint | +\$0.01 processing |
+
+A few notes on the entries that can catch you off guard:
+
+- **CloudFront**: the distribution owner pays for the data CloudFront sends to
+  viewers. CloudFront edge addresses are listed as `CLOUDFRONT`, not `EC2`, in
+  AWS's IP ranges, so we do not expect the EC2 rule to apply to them. Hugging
+  Face's main site, `huggingface.co`, is behind CloudFront, but the file
+  contents come from the EC2 hosts above.
+- **NAT Gateway**: our benchmark nodes have public IPv4 addresses, so none of
+  this went through a NAT Gateway. If it had, the
+  <a href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener">\$0.045 per GB processing charge</a>
+  (plus \$0.045 per hour per gateway) would have applied to all 53.9 TB,
+  about \$2,400, on top of the \$211.
+- **Public IPv4 addresses** are not free either: AWS charges \$0.005 per hour
+  for each one. Our account used 12,454 address-hours between November 1 and
+  December 11, which cost \$62.27.
+- **S3 gateway endpoints** have "no data processing or hourly charges", so S3
+  in the same region stays free even from instances without public IPs.
+  Interface endpoints (PrivateLink) cost \$0.01 per hour per AZ plus \$0.01 per
+  GB.
+- **IPv6** does not avoid it: per the EC2 pricing page, traffic to an IPv6
+  address in a different VPC is also \$0.01 per GB in each direction.
+- **Inter-region** traffic is charged to the sender. Downloading from a
+  bucket of ours in another region would cost us \$0.02 per GB or more instead
+  of \$0.
+
+The rest of our AWS network bill was small in comparison: between November 1
+and December 11, our account paid \$34.86 for 800 GB sent to other AWS regions
+and \$9.84 for 1.4 TB sent to the internet.
+
+## What We Can Do About It
+
+\$211 is about 4% of the \$5,157 the 1,683 nodes cost, as k8s-inspector
+accounts their compute time, and
+this time it was covered by our AWS credits. Still, it grows with every node we
+start in one of the four regions, and it would grow faster with bigger models.
+The options we see:
+
+- **Do nothing.** Nodes outside the four Hugging Face regions download for
+  free, and the paid traffic is a few percent of the compute cost. This depends
+  on where Hugging Face puts its servers, though: if they add servers in
+  Hyderabad tomorrow, our Hyderabad downloads start costing \$0.01 per GB.
+- **Download less.** Use the 4-bit 70B model for vLLM (done since December 9:
+  141 GB down to 40 GB per node), and skip models that cannot run on a node
+  before downloading them (already done). A node that replaces an interrupted
+  spot node still downloads everything again.
+- **Mirror the models to S3 in the four regions.** Nodes in us-east-1,
+  us-west-2, eu-west-3 and ap-southeast-1 would download from an S3 bucket in
+  their own region, for free, and everybody else would keep using Hugging Face.
+  The cost is storage (about 150 GB per region, roughly \$3.50 a month each) and
+  keeping the list of regions in sync with Hugging Face. A single central
+  bucket would be worse: every other region would then pay inter-region rates
+  of \$0.02 per GB or more.
+- **Mirror the models outside AWS.** Inbound traffic from the internet is free
+  on AWS, and some object stores do not charge for egress at all:
+  <a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2</a>
+  says "There are no charges for egress for any storage class", and
+  <a href="https://www.ovhcloud.com/en/public-cloud/object-storage/" target="_blank" rel="noopener">OVHcloud Object Storage</a>
+  charges for neither "API calls, incoming and outgoing data". One bucket
+  would serve all nine of our vendors, not just AWS, and would also protect us
+  from rate limits and from models being removed from the Hub. The open
+  question is speed: Hugging Face served the 70B model at 150 MB/s, and a
+  single bucket far from Tokyo or Hyderabad may be much slower.
+- **Watch it.** A Cost Explorer filter on the `PublicIP-In` operation (or on
+  `*-DataTransfer-Regional-Bytes`) shows this traffic per region and per day,
+  and an anomaly alert catches a new region the day it starts costing money.
+
+## Summary
+
+- During our first big AWS wave (November 26 to December 9), k8s-inspector
+  started 1,683 AWS nodes in 27 regions, and they downloaded **53.9 TB** of
+  LLM models from Hugging Face for our `llama.cpp` and vLLM benchmarks.
+- AWS charged **\$211.21 for 21.1 TB** of it, at \$0.01 per GB, shown in Cost
+  Explorer as **Amazon Elastic Block Store** costs with the `PublicIP-In`
+  operation: us-west-2 \$152.25, us-east-1 \$44.50, eu-west-3 \$14.01 and
+  ap-southeast-1 \$0.43.
+- The reason: Hugging Face serves model files from EC2 servers in those four
+  regions, and AWS bills traffic between public IP addresses in the same region
+  to both sides. The other **32.7 TB** came from another region and was free
+  for us, because only the sender pays for inter-region traffic.
+- Downloads from outside AWS, from CloudFront and from S3 in the same region
+  are free; a NAT Gateway would have added about \$2,400.
+- Fixes, from simple to thorough: download smaller models, mirror the models
+  to S3 in the four Hugging Face regions, or mirror them to an object store
+  with free egress, such as Cloudflare R2 or OVHcloud Object Storage.
+
+## Feedback
+
+Have you been surprised by data transfer costs on AWS? Please share your
+feedback or suggestions in the comment box below!
