@@ -22,6 +22,10 @@ New features:
 
 Improvements:
 
+- Header menus work like the menus of the
+  [Spare Cores documentation](https://docs.sparecores.com): the About, Navigator,
+  account and compare menus open on mouse hover, and About, Navigator and the account
+  menu show a chevron that points up while the menu is open (#369)
 - The landing page and the About Navigator page (`/about/navigator`) show current
   coverage figures (9 providers, 6,500+ cloud servers, 3.5M+ benchmark scores), and the
   About Navigator vendor list shows Vultr as done and Oracle Cloud Infrastructure as in

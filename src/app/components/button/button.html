@@ -123,6 +123,13 @@
         aria-hidden="true"
       ></svg>
     }
+    @if (!loading() && trailingIcon()) {
+      <svg
+        [lucideIcon]="trailingIcon()!"
+        class="sc-button__icon sc-button__trailing-icon"
+        aria-hidden="true"
+      ></svg>
+    }
   }
 </ng-template>
 

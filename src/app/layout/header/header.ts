@@ -102,6 +102,19 @@ export class Header {
   compareDropdown = viewChild<InlineDropdown>("compareDropdown");
   navigatorDropdown = viewChild<InlineDropdown>("navigatorDropdown");
 
+  closeOtherMenus(opened: InlineDropdown) {
+    for (const menu of [
+      this.aboutDropdown(),
+      this.navigatorDropdown(),
+      this.authDropdown(),
+      this.compareDropdown(),
+    ]) {
+      if (menu !== opened) {
+        menu?.hide();
+      }
+    }
+  }
+
   closeMenu() {
     this.menuDropdown()?.hide();
   }

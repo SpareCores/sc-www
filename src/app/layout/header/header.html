@@ -28,11 +28,13 @@
           <sc-button
             id="about_button"
             [scInlineDropdown]="aboutPanelHost"
-            (dropdownOpened)="initMeetingButtons()"
+            (dropdownOpened)="closeOtherMenus(aboutDropdown)"
             #aboutDropdown="scInlineDropdown"
+            openOnHover
             label="About"
             icon="info"
             iconPosition="start"
+            trailingIcon="chevron-down"
             variant="link"
             color="inverse"
           ></sc-button>
@@ -48,10 +50,13 @@
           <sc-button
             id="navigator_button"
             [scInlineDropdown]="navigatorPanelHost"
+            (dropdownOpened)="closeOtherMenus(navigatorDropdown)"
             #navigatorDropdown="scInlineDropdown"
+            openOnHover
             label="Navigator"
             icon="ship-wheel"
             iconPosition="start"
+            trailingIcon="chevron-down"
             variant="link"
             color="inverse"
           ></sc-button>
@@ -118,11 +123,13 @@
               ></sc-button>
             </div>
           } @else {
-            <div class="relative hidden sm:block">
+            <div class="relative hidden sm:flex">
               <sc-button
                 id="auth_button"
                 [scInlineDropdown]="authPanelHost"
+                (dropdownOpened)="closeOtherMenus(authDropdown)"
                 #authDropdown="scInlineDropdown"
+                openOnHover
                 size="small"
                 variant="outline"
                 color="brand-inverse"
@@ -130,8 +137,7 @@
                 labelClass="hidden xl:inline max-w-40 truncate"
                 [avatarSrc]="auth.userImageUrl() || null"
                 [avatarAlt]="auth.userName()"
-                icon="chevron-down"
-                iconPosition="end"
+                trailingIcon="chevron-down"
                 buttonClass="min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 max-xl:gap-0 max-xl:px-1"
                 ariaLabel="Account menu"
               ></sc-button>
@@ -145,11 +151,13 @@
             </div>
           }
           @if (showCompareMenu()) {
-            <div class="relative">
+            <div class="relative flex">
               <sc-button
                 id="compare_button"
                 [scInlineDropdown]="comparePanelHost"
+                (dropdownOpened)="closeOtherMenus(compareDropdown)"
                 #compareDropdown="scInlineDropdown"
+                openOnHover
                 icon="scale"
                 size="small"
                 buttonClass="min-h-11 min-w-11 lg:min-h-0 lg:min-w-0"
@@ -582,7 +590,13 @@
       </li>
       <hr />
       <li class="py-2">
-        <button type="button" id="meeting-header-demo" class="navbar_link">
+        <button
+          type="button"
+          id="meeting-header-demo"
+          class="navbar_link"
+          (pointerenter)="initMeetingButtons()"
+          (focus)="initMeetingButtons()"
+        >
           <span class="navbar_icon">
             <svg lucideCalendarDays class="h-4 w-4"></svg>
           </span>

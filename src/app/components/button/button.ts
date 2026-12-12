@@ -45,6 +45,7 @@ export class Button {
   sublabel = input<string | null>(null);
   icon = input<string | null>(null);
   iconPosition = input<ScButtonIconPosition>("end");
+  trailingIcon = input<string | null>(null);
   type = input<"button" | "submit" | "reset">("button");
   disabled = input(false);
   href = input<string | null>(null);
