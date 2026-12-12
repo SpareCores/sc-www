@@ -11,9 +11,9 @@ import nodemailer from "nodemailer";
 import handlebars from "handlebars";
 import rateLimit from "express-rate-limit";
 import https from "node:https";
+import { readFileSync } from "node:fs";
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
-//const browserDistFolder = resolve(serverDistFolder, '../browser');
 const browserDistFolder = resolve(serverDistFolder, "./static");
 const indexHtml = join(serverDistFolder, "index.server.html");
 
@@ -26,10 +26,8 @@ const CONTACT_FORM_FROM =
 const CONTACT_FORM_TO = process.env["CONTACT_FORM_TO"] || "";
 const POW_SECRET_KEY = process.env["POW_SECRET_KEY"] || "";
 const S3_BUCKET_URL = process.env["S3_BUCKET_URL"] || "";
-const MAX_CONCURRENT_RENDERS = parseInt(
-  process.env["MAX_CONCURRENT_RENDERS"] || "8",
-  10,
-);
+const MAX_CONCURRENT_RENDERS =
+  Number(process.env["MAX_CONCURRENT_RENDERS"]) || 2;
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -418,6 +416,31 @@ export function app(): express.Express {
     res.once("close", closeHandler);
 
     next();
+  });
+
+  // Let bots render the paginated listings on the client-side
+  let csrIndexHtml: string | undefined;
+  const canonicalTag = /(<link href="[^"]*)(" rel="canonical">)/;
+
+  server.get(["/servers", "/server_prices", "/advisor"], (req, res, next) => {
+    if (req.query["page"] === undefined) {
+      return next();
+    }
+    if (csrIndexHtml === undefined) {
+      csrIndexHtml = readFileSync(
+        join(browserDistFolder, "index.csr.html"),
+        "utf-8",
+      );
+      if (!canonicalTag.test(csrIndexHtml)) {
+        console.error("Canonical tag not found in index.csr.html");
+      }
+    }
+    // point canonical and og:url to the listing instead of the homepage
+    const path = req.path.toLowerCase().replace(/\/$/, "");
+    const html = csrIndexHtml
+      .replace(canonicalTag, `$1${path}$2`)
+      .replace(/(<meta property="og:url" content="[^"]*)(">)/, `$1${path}$2`);
+    res.type("html").send(html);
   });
 
   let activeRenders = 0;
