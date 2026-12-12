@@ -197,6 +197,29 @@ All four servers it got the file from were EC2 addresses in us-west-2, and the
 bill for that day showed 102 GB of `USW2-DataTransfer-Regional-Bytes`, our 85
 GB included, for \$1.02.
 
+### Does `hf_xet` avoid it?
+
+Clients that speak Xet skip the LFS Bridge, so we checked whether they also
+skip the charge. They do not. Asked for the 70B GGUF, the Xet CAS server
+(`cas-server.xethub.hf.co`) answers with a list of signed chunk URLs, and all
+of them point to `https://us.aws.cdn.hf.co/xorbs/...`: the same host as the
+bridge, only a different path.
+
+To be sure, we started another `m7a.large` in us-west-2 and downloaded the same
+file with `huggingface_hub` 1.8.0 and `hf_xet` 1.8.2, recording the node's TCP
+connections every 5 seconds. The 42.5 GB took 1,074 seconds, about 40 MB/s,
+slower than the bridge. Every connection that carried file data went to one of
+the 11 addresses `us.aws.cdn.hf.co` resolves to, all of them EC2 in us-west-2,
+and the same servers our `curl` test downloaded from. The sampled connections
+carried 14.7 GB, all from those 11 addresses; the only other peers were the
+Hub's API (CloudFront) and the Xet CAS server (EC2 in us-east-1), with less
+than 10 MB between them.
+
+So switching our fetcher to `hf_xet` would change how the file is put
+together, not where it comes from, and the \$0.01 per GB stays. Its
+chunk-level deduplication only saves traffic when a node already has some of
+the chunks, which a fresh benchmark node never does.
+
 ### What AWS charges for data coming in
 
 Data from the internet into EC2 is free:
@@ -323,6 +346,8 @@ The options we see:
   regions, and AWS bills traffic between public IP addresses in the same region
   to both sides. The other **32.7 TB** came from another region and was free
   for us, because only the sender pays for inter-region traffic.
+- Switching to the `hf_xet` client does not help: it downloads its chunks from
+  the same EC2 servers in the same region.
 - Downloads from outside AWS, from CloudFront and from S3 in the same region
   are free; a NAT Gateway would have added about \$2,400.
 - Fixes, from simple to thorough: download smaller models, mirror the models
