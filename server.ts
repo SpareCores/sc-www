@@ -26,8 +26,9 @@ const CONTACT_FORM_FROM =
 const CONTACT_FORM_TO = process.env["CONTACT_FORM_TO"] || "";
 const POW_SECRET_KEY = process.env["POW_SECRET_KEY"] || "";
 const S3_BUCKET_URL = process.env["S3_BUCKET_URL"] || "";
+const RENDER_LIMIT = Number(process.env["MAX_CONCURRENT_RENDERS"]);
 const MAX_CONCURRENT_RENDERS =
-  Number(process.env["MAX_CONCURRENT_RENDERS"]) || 2;
+  Number.isInteger(RENDER_LIMIT) && RENDER_LIMIT > 0 ? RENDER_LIMIT : 2;
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
