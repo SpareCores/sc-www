@@ -131,20 +131,20 @@ Cost Explorer reports `PublicIP-In` traffic per receiving region and, for
 traffic between regions, per sending region too. Combined with the run records
 of k8s-inspector, this shows where each node got its models from:
 
-| Our region | Nodes | Downloaded | Served from | Cost |
+| Region | Nodes | GB | Source | Cost |
 | --- | ---: | ---: | --- | ---: |
-| us-west-2 (Oregon) | 335 | 15,225 GB | us-west-2 | \$152.25 |
-| eu-south-2 (Spain) | 140 | 6,870 GB | eu-west-3 | free |
-| ap-south-2 (Hyderabad) | 294 | 6,143 GB | ap-southeast-1 | free |
-| eu-north-1 (Stockholm) | 187 | 5,456 GB | eu-west-3 | free |
-| us-east-1 (N. Virginia) | 182 | 4,450 GB | us-east-1 | \$44.50 |
-| ap-northeast-1 (Tokyo) | 60 | 3,373 GB | ap-southeast-1 | free |
-| us-east-2 (Ohio) | 109 | 2,337 GB | us-east-1 | free |
-| ap-southeast-5 (Malaysia) | 45 | 1,807 GB | ap-southeast-1 | free |
-| ap-southeast-3 (Jakarta) | 85 | 1,592 GB | ap-southeast-1 | free |
-| eu-west-3 (Paris) | 76 | 1,402 GB | eu-west-3 | \$14.01 |
-| ap-southeast-1 (Singapore) | 1 | 43 GB | ap-southeast-1 | \$0.43 |
-| 16 other regions | 169 | 5,164 GB | one of the four above | free |
+| us-west-2 (Oregon) | 335 | 15,225 | us-west-2 | \$152.25 |
+| eu-south-2 (Spain) | 140 | 6,870 | eu-west-3 | free |
+| ap-south-2 (Hyderabad) | 294 | 6,143 | ap-southeast-1 | free |
+| eu-north-1 (Stockholm) | 187 | 5,456 | eu-west-3 | free |
+| us-east-1 (N. Virginia) | 182 | 4,450 | us-east-1 | \$44.50 |
+| ap-northeast-1 (Tokyo) | 60 | 3,373 | ap-southeast-1 | free |
+| us-east-2 (Ohio) | 109 | 2,337 | us-east-1 | free |
+| ap-southeast-5 (Malaysia) | 45 | 1,807 | ap-southeast-1 | free |
+| ap-southeast-3 (Jakarta) | 85 | 1,592 | ap-southeast-1 | free |
+| eu-west-3 (Paris) | 76 | 1,402 | eu-west-3 | \$14.01 |
+| ap-southeast-1 (Singapore) | 1 | 43 | ap-southeast-1 | \$0.43 |
+| 16 other regions | 169 | 5,164 | the four above | free |
 
 <div class="text-center m-2.5 mt-8 mb-6">
   <img class="zoomin w-full"
@@ -233,13 +233,13 @@ pricing pages and the AWS Price List API):
 
 | Source of the download | We pay per GB |
 | --- | ---: |
-| Outside AWS (Cloudflare, Fastly, GitHub, OVHcloud, ...) | free |
-| EC2 in the same region, over public IPs (our case) | \$0.01 |
-| EC2 in another region | free (the sender pays \$0.02 or more) |
+| Outside AWS (Cloudflare, GitHub, OVHcloud, ...) | free |
+| Same-region EC2, public IPs (our case) | \$0.01 |
+| EC2 in another region | free (the sender pays) |
 | EC2 in the same AZ, over private IPs | free |
-| EC2 in another AZ of the region, over private IPs | \$0.01 |
+| EC2 in another AZ, over private IPs | \$0.01 |
 | S3 in the same region | free |
-| CloudFront | free (the distribution owner pays) |
+| CloudFront | free (the owner pays) |
 | Anything through a NAT Gateway | +\$0.045 processing |
 | S3 through a VPC gateway endpoint | free |
 | S3 through a VPC interface endpoint | +\$0.01 processing |
