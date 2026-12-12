@@ -315,9 +315,9 @@ The options we see:
 - During our first big AWS wave (November 26 to December 9), k8s-inspector
   started 1,683 AWS nodes in 27 regions, and they downloaded **53.9 TB** of
   LLM models from Hugging Face for our `llama.cpp` and vLLM benchmarks.
-- AWS charged **\$211.21 for 21.1 TB** of it, at \$0.01 per GB, shown in Cost
-  Explorer as **Amazon Elastic Block Store** costs with the `PublicIP-In`
-  operation: us-west-2 \$152.25, us-east-1 \$44.50, eu-west-3 \$14.01 and
+- AWS charged **\$211.21 for 21.1 TB** of it, at \$0.01 per GB. Cost Anomaly
+  Detection reported it as **Amazon Elastic Block Store** costs, its name for
+  Cost Explorer's EC2-Other bucket, with the `PublicIP-In` operation: us-west-2 \$152.25, us-east-1 \$44.50, eu-west-3 \$14.01 and
   ap-southeast-1 \$0.43.
 - The reason: Hugging Face serves model files from EC2 servers in those four
   regions, and AWS bills traffic between public IP addresses in the same region
