@@ -60,11 +60,12 @@ During the wave, AWS Cost Anomaly Detection flagged our
 nodes have small root volumes that live for a few hours, and when we looked, we
 had no EBS volumes and no snapshots at all in the regions it named.
 
-The anomaly's root cause pointed at two usage types, `DataTransfer-Regional-Bytes`
-in us-east-1 and `USW2-DataTransfer-Regional-Bytes` in us-west-2. Grouping
-these by API operation in Cost Explorer gave the answer: all of it was
-`PublicIP-In`, data **received** on a public IPv4 address. So this was not
-storage at all, but downloads.
+The \$263 covered everything AWS counts as EBS here, but the anomaly's root
+cause pointed at two usage types, `USW2-DataTransfer-Regional-Bytes` in
+us-west-2 (\$129.27 of the impact) and `DataTransfer-Regional-Bytes` in
+us-east-1 (\$42.52). Grouping these by API operation in Cost Explorer gave
+the answer: all of it was `PublicIP-In`, data **received** on a public IPv4
+address. So this was not storage at all, but downloads.
 
 Why EBS, then? In Cost Explorer, these charges belong to the **EC2-Other**
 service, a catch-all bucket that, according to the
