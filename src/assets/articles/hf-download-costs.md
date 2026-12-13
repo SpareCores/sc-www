@@ -30,6 +30,10 @@ taught us about how AWS charges for data that comes into an instance.
 
 ## The AWS Wave
 
+We have run big benchmark waves before (see the chart in
+[From Cron to Multi-Cloud Kubernetes Cluster](/article/inspector-journey)),
+but this one was unusually concentrated: k8s-inspector made it easy to run many
+AWS servers in parallel, and we decided to work off our AWS backlog in one go.
 On November 26, we raised the number of parallel AWS runs, and k8s-inspector
 started working through the AWS catalog. Between November 26 and December 9,
 it launched **1,683 AWS nodes** (1,535 spot and 148 on-demand) for 1,444 runs,
@@ -76,6 +80,13 @@ it confused: another AWS customer
 <a href="https://repost.aws/questions/QUZt3CCKmPQM2sVTcDpZiJ2A/anomaly-details-2024-06-17" target="_blank" rel="noopener">asked about</a>
 an "Amazon Elastic Block Store" anomaly caused by
 `USE2-DataTransfer-Regional-Bytes`.
+
+Our earlier benchmark waves barely show up on this line of the bill: received
+same-region traffic cost us less than \$1.50 a month until August 2026, even
+in months when our old pipeline started thousands of servers. The charge first
+grew in August (\$9.93) and September (\$4.63), small enough that nobody
+looked. In this wave, more than a third of the nodes ran in the four regions
+where, as it turned out, Hugging Face serves its files from EC2.
 
 ## Where the Traffic Came From
 
@@ -335,7 +346,7 @@ The options we see:
 
 ## Summary
 
-- During our first big AWS wave (November 26 to December 9), k8s-inspector
+- During a concentrated AWS wave (November 26 to December 9), k8s-inspector
   started 1,683 AWS nodes in 27 regions, and they downloaded **53.9 TB** of
   LLM models from Hugging Face for our `llama.cpp` and vLLM benchmarks.
 - AWS charged **\$211.21 for 21.1 TB** of it, at \$0.01 per GB. Cost Anomaly
