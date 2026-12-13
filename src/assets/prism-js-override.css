@@ -6,13 +6,13 @@ div.code-toolbar {
 }
 div.code-toolbar > .toolbar {
   position: absolute !important;
-  top: 0px !important;
-  right: 5px !important;
+  top: 0.5rem !important;
+  right: 0.5rem !important;
   transition: opacity 0.3s ease-in-out !important;
   opacity: 1 !important;
   z-index: 10 !important;
   width: auto !important;
-  max-width: calc(100% - 10px) !important;
+  max-width: calc(100% - 1rem) !important;
 }
 @media (hover: hover) {
   div.code-toolbar > .toolbar {
@@ -22,7 +22,8 @@ div.code-toolbar > .toolbar {
     opacity: 1 !important;
   }
 }
-.code-toolbar > .toolbar > .toolbar-item {
+div.code-toolbar > .toolbar > .toolbar-item {
+  display: flex;
   max-width: 100% !important;
 }
 
@@ -36,6 +37,14 @@ div.code-toolbar > .toolbar {
 }
 .code-toolbar > .toolbar > .toolbar-item > button:hover {
   background-color: #34d399;
+}
+@media (hover: none) and (pointer: coarse) {
+  div.code-toolbar > pre {
+    padding-top: 2.25rem !important;
+  }
+  .code-toolbar > .toolbar > .toolbar-item > button {
+    min-height: 0;
+  }
 }
 
 /* Override background color and rounded corners */
@@ -51,11 +60,11 @@ div.code-toolbar {
   padding: 0px 10px 0px 0px;
   border: 1px solid #34d399;
   border-radius: 10px;
-  overflow-x: auto;
 }
 div.code-toolbar > pre {
   margin-top: 0px !important;
   margin-bottom: 0px !important;
+  border-radius: 9px;
 }
 pre[class*="language-"].line-numbers {
   padding-left: 3.8em !important;
