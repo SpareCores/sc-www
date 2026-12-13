@@ -82,7 +82,7 @@ Fixes:
 New content:
 
 - Articles:
-  - [Downloading Hugging Face Models on AWS Isn't Free](https://sparecores.com/article/hf-download-costs)
+  - [The Hidden Costs of Downloading LLMs](https://sparecores.com/article/hf-download-costs)
 
 ## November 2026
 

@@ -1,9 +1,9 @@
 ---
 # ~50 chars
-title: "Downloading Hugging Face Models on AWS Isn't Free"
+title: "The Hidden Costs of Downloading LLMs"
 date: 2026-12-12
 # ~100 character
-teaser: "Our 'EBS' bill was really model downloads: why AWS charged us for 21 TB of Hugging Face traffic."
+teaser: "Why AWS charged us for 21 TB of inbound Hugging Face traffic, labeled as block storage."
 # 320x220
 image: /assets/images/blog/thumbnails/hf-download-costs.webp
 image_alt: "Daily model download volume of our AWS benchmark nodes, split into paid and free traffic, with the $0.01/GB price."
