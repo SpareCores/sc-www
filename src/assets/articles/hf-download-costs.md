@@ -127,7 +127,7 @@ GGUF files by URL, the `vllm` task downloads whole Hugging Face repositories:
 | SmolLM 135M | 0.1 GB | 0.3 GB |
 | Qwen 0.5B | 0.4 GB | 1.0 GB |
 | Gemma 2B | 1.5 GB | 5.2 GB |
-| Llama 7B / 8B | 4.1 GB | 16.1 GB |
+| LLaMA 7B / Llama 3.1 8B | 4.1 GB | 16.1 GB |
 | Phi-4 14B | 9.1 GB | 29.3 GB |
 | Llama 3.3 70B | 42.5 GB | 141.1 GB (39.8 GB as AWQ) |
 | **All six** | **57.7 GB** | **193.0 GB** |
