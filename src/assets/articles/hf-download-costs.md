@@ -11,18 +11,27 @@ author: Attila Nagy
 tags: [benchmark, aws, llm, cost, kubernetes]
 ---
 
+**TL;DR**: In two weeks, our AWS benchmark nodes downloaded 53.9 TB of LLM
+models from Hugging Face, and AWS charged us \$211 for the 21.1 TB that came
+from the same AWS region, at \$0.01 per GB, filed under "Amazon Elastic Block
+Store". Hugging Face serves its files from EC2 in four regions (us-east-1,
+us-west-2, eu-west-3 and ap-southeast-1): nodes there pay, nodes anywhere else
+download for free. The
+[Summary](/article/hf-download-costs#summary) has the numbers, and
+[What We Can Do About It](/article/hf-download-costs#what-we-can-do-about-it)
+the options.
+
+---
+
 Spare Cores starts every cloud server type we can, inspects its hardware and
 runs a long list of benchmarks on it. Since November, this runs on a single
-Kubernetes cluster that spans nine cloud vendors.
-<a href="https://github.com/SpareCores/scarpenter" target="_blank" rel="noopener">SCarpenter</a>,
-our multi-cloud Karpenter provider, launches the exact instance type we want
-to benchmark as a node in any region of any supported vendor, spot first, with
-an on-demand fallback.
+Kubernetes cluster that spans nine cloud vendors:
 <a href="https://github.com/SpareCores/k8s-inspector" target="_blank" rel="noopener">k8s-inspector</a>
-decides which servers are due for which benchmarks, asks for a fresh node for
-each run, and runs the benchmarks as Pods on it, one at a time. When the run is
-over, the node goes away. The whole story, from GitHub Actions cron jobs to the
-cluster, is in our earlier article,
+asks
+<a href="https://github.com/SpareCores/scarpenter" target="_blank" rel="noopener">SCarpenter</a>,
+our multi-cloud Karpenter provider, for a fresh node of the exact instance type
+for each benchmark run, and the node goes away when the run is over. The whole
+story is in our earlier article,
 [From Cron to Multi-Cloud Kubernetes Cluster](/article/inspector-journey).
 
 This article is about a small, surprising line on our AWS bill, and what it
@@ -353,21 +362,21 @@ The options we see:
   started 1,683 AWS nodes in 27 regions, and by December 10 they downloaded
   **53.9 TB** of LLM models from Hugging Face for our `llama.cpp` and vLLM
   benchmarks.
-- AWS charged **\$211.21 for 21.1 TB** of it, at \$0.01 per GB. Cost Anomaly
-  Detection reported it as **Amazon Elastic Block Store** costs, its name for
-  Cost Explorer's EC2-Other bucket, with the `PublicIP-In` operation: us-west-2 \$152.25, us-east-1 \$44.50, eu-west-3 \$14.01 and
-  ap-southeast-1 \$0.43.
+- AWS charged **\$211.21 for 21.1 TB** of it, at \$0.01 per GB, with the
+  `PublicIP-In` operation: us-west-2 \$152.25, us-east-1 \$44.50, eu-west-3
+  \$14.01 and ap-southeast-1 \$0.43. Cost Anomaly Detection reported it as
+  **Amazon Elastic Block Store** costs, its name for Cost Explorer's EC2-Other
+  bucket.
 - The reason: Hugging Face serves model files from EC2 servers in those four
-  regions, and AWS bills traffic between public IP addresses in the same region
-  to both sides. The other **32.7 TB** came from another region and was free
-  for us, because only the sender pays for inter-region traffic.
-- Switching to the `hf_xet` client does not help: it downloads its chunks from
-  the same EC2 servers in the same region.
-- Downloads from outside AWS, from CloudFront and from S3 in the same region
-  are free; a NAT Gateway would have added about \$2,400.
+  regions, including the chunks `hf_xet` downloads, and AWS bills traffic
+  between public IP addresses in the same region to both sides. The other
+  **32.7 TB** came from another region and was free for us, because only the
+  sender pays for inter-region traffic.
 - Fixes, from simple to thorough: download smaller models, mirror the models
   to S3 in the four Hugging Face regions, or mirror them to an object store
-  with free egress, such as Cloudflare R2 or OVHcloud Object Storage.
+  with free egress, such as Cloudflare R2 or OVHcloud Object Storage. Downloads
+  from outside AWS, from CloudFront and from S3 in the same region are free; a
+  NAT Gateway would have added about \$2,400.
 
 ## Feedback
 
