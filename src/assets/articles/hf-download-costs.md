@@ -103,6 +103,7 @@ for the other 32.7 TB:
 <div class="text-center m-2.5 mt-8 mb-6">
   <img class="zoomin w-full"
     title="Daily model downloads of our AWS benchmark nodes, paid and free (data collected and visualized by Spare Cores)"
+    alt="Stacked bar chart of the daily model downloads of our AWS benchmark nodes from November 26 to December 10, 2026, split into paid same-region traffic and free traffic from another region, with up to 8.5 TB a day and the most paid traffic on December 5 (6.7 TB, $67)."
     src="/assets/images/blog/hf-download-costs-daily.webp"/>
   <p>Daily downloads of our AWS benchmark nodes, paid and free<br />(data collected and visualized by Spare Cores)</p>
 </div>
@@ -160,6 +161,7 @@ of k8s-inspector, this shows where each node got its models from:
 <div class="text-center m-2.5 mt-8 mb-6">
   <img class="zoomin w-full"
     title="Model downloads of our AWS benchmark nodes per region, with the region they came from and their cost (data collected and visualized by Spare Cores)"
+    alt="Horizontal bar chart of model downloads per AWS region and the region Hugging Face served them from: us-west-2 (15.2 TB, $152), us-east-1 ($44) and eu-west-3 ($14) paid for same-region traffic, while all other regions, led by eu-south-2, ap-south-2 and eu-north-1, downloaded for free from another region."
     src="/assets/images/blog/hf-download-costs-regions.webp"/>
   <p>Model downloads per region, where they came from and what they cost<br />(data collected and visualized by Spare Cores)</p>
 </div>
@@ -347,8 +349,9 @@ The options we see:
 ## Summary
 
 - During a concentrated AWS wave (November 26 to December 9), k8s-inspector
-  started 1,683 AWS nodes in 27 regions, and they downloaded **53.9 TB** of
-  LLM models from Hugging Face for our `llama.cpp` and vLLM benchmarks.
+  started 1,683 AWS nodes in 27 regions, and by December 10 they downloaded
+  **53.9 TB** of LLM models from Hugging Face for our `llama.cpp` and vLLM
+  benchmarks.
 - AWS charged **\$211.21 for 21.1 TB** of it, at \$0.01 per GB. Cost Anomaly
   Detection reported it as **Amazon Elastic Block Store** costs, its name for
   Cost Explorer's EC2-Other bucket, with the `PublicIP-In` operation: us-west-2 \$152.25, us-east-1 \$44.50, eu-west-3 \$14.01 and
