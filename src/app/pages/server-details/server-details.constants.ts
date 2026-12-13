@@ -9,14 +9,6 @@ export const HIDDEN_SERVER_PROPERTY_IDS = new Set([
   "bootable_storage_ids",
 ]);
 
-export const SIMILAR_SERVER_CATEGORIES: Partial<
-  Record<string, "score" | "score_per_price" | "specs">
-> = {
-  byScore: "score",
-  byPerformancePerPrice: "score_per_price",
-  bySpecs: "specs",
-};
-
 export const DEFAULT_EMBEDDABLE_WIDGETS = [
   { id: "metadata", name: "Server Metadata" },
   { id: "availability", name: "Availability" },
