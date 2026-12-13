@@ -76,6 +76,8 @@ Fixes:
   instead of floating too far from it or covering it (#361)
 - The Advisor's baseline workload list no longer fails to load when the benchmark
   statistics service is unavailable (#364)
+- Clicking an image in an article opens its enlarged version again, instead of an
+  endless loading spinner (#375)
 
 New content:
 
