@@ -6,7 +6,7 @@ date: 2026-12-12
 teaser: "Why AWS charged us for 21 TB of inbound Hugging Face traffic, labeled as block storage."
 # 320x220
 image: /assets/images/blog/thumbnails/hf-download-costs.webp
-image_alt: "Daily model download volume of our AWS benchmark nodes, split into paid and free traffic, with the $0.01/GB price and Secret Huggy in the corner."
+image_alt: "Daily model download volume of our AWS benchmark nodes, split into paid and free traffic, with the $0.01/GB price and Secret Huggy, the Hugging Face mascot, in the corner."
 author: Attila Nagy
 tags: [benchmark, aws, llm, cost, kubernetes]
 ---
