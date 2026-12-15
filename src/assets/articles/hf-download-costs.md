@@ -8,7 +8,7 @@ teaser: "Why AWS charged us for 21 TB of inbound Hugging Face traffic, labeled a
 image: /assets/images/blog/thumbnails/hf-download-costs.webp
 image_alt: "Daily model download volume of our AWS benchmark nodes, split into paid and free traffic, with the $0.01/GB price and Secret Huggy, the Hugging Face mascot, in the corner."
 author: Attila Nagy
-tags: [benchmark, aws, llm, cost, kubernetes]
+tags: [benchmark, aws, llm, data]
 ---
 
 **TL;DR**: AWS charged us \$211 for downloading LLM models from Hugging Face,
@@ -25,9 +25,9 @@ the fixes in
 Spare Cores starts every cloud server type we can, inspects its hardware and
 runs a long list of benchmarks on it. Since November, this runs on a single
 Kubernetes cluster that spans nine cloud vendors:
-<a href="https://github.com/SpareCores/k8s-inspector" target="_blank" rel="noopener">k8s-inspector on GitHub</a>
+<a href="https://github.com/SpareCores/k8s-inspector" target="_blank" rel="noopener">k8s-inspector</a>
 asks
-<a href="https://github.com/SpareCores/scarpenter" target="_blank" rel="noopener">SCarpenter on GitHub</a>,
+<a href="https://github.com/SpareCores/scarpenter" target="_blank" rel="noopener">SCarpenter</a>,
 our multi-cloud Karpenter provider, for a fresh node of the exact instance type
 for each benchmark run, and the node goes away when the run is over. The whole
 story, including the big benchmark waves we ran before, is in our earlier
@@ -42,7 +42,7 @@ This wave was unusually concentrated: k8s-inspector made it easy to run many
 AWS servers in parallel, and we decided to work off our AWS backlog in one go.
 On November 26, we raised the number of parallel AWS runs, and k8s-inspector
 started working through the AWS catalog. Between November 26 and December 9,
-it launched **1,683 AWS nodes** (1,535 spot and 148 on-demand) for 1,444 runs,
+it launched 1,683 AWS nodes (1,535 spot and 148 on-demand) for 1,444 runs,
 covering 1,241 instance types in 27 regions. The nodes were up for about 2,960
 hours in total, and the runs produced 16,876 task results (16,476 of them
 successful).
@@ -61,7 +61,7 @@ downloads its models from Hugging Face.
 ## The "EBS" Bill
 
 During the wave, AWS Cost Anomaly Detection flagged that our
-**Amazon Elastic Block Store** costs were up, with a maximum daily impact of
+Amazon Elastic Block Store costs were up, with a maximum daily impact of
 \$73 and \$263 in total between November 26 and December 9. That was odd. Our
 nodes have small root volumes that live for a few hours, and when we looked, we
 had no EBS volumes and no snapshots at all in the regions it named.
@@ -70,10 +70,10 @@ The \$263 covered everything AWS counts as EBS here, but the anomaly's root
 cause pointed at two usage types, `USW2-DataTransfer-Regional-Bytes` in
 us-west-2 (\$129.27 of the impact) and `DataTransfer-Regional-Bytes` in
 us-east-1 (\$42.52). Grouping these by API operation in Cost Explorer gave
-the answer: all of it was `PublicIP-In`, data **received** on a public IPv4
+the answer: all of it was `PublicIP-In`, data received on a public IPv4
 address. So this was not storage at all, but downloads.
 
-Why EBS, then? In Cost Explorer, these charges belong to the **EC2-Other**
+Why EBS, then? In Cost Explorer, these charges belong to the EC2-Other
 service, a catch-all bucket that, according to the
 <a href="https://aws.amazon.com/blogs/aws-cloud-financial-management/tips-and-tricks-for-exploring-your-data-in-aws-cost-explorer-part-2/" target="_blank" rel="noopener">AWS Cloud Financial Management blog</a>,
 covers "Amazon EBS volumes and snapshots, elastic IP addresses, NAT gateways,
@@ -97,7 +97,7 @@ where, as it turned out, Hugging Face serves its files from EC2.
 
 ## Where the Traffic Came From
 
-From November 26 to December 10, our AWS nodes received **53.9 TB** over their
+From November 26 to December 10, our AWS nodes received 53.9 TB over their
 public IPv4 addresses. AWS charged \$0.01 per GB for 21.1 TB of it, and nothing
 for the other 32.7 TB:
 
@@ -105,7 +105,7 @@ for the other 32.7 TB:
 | --- | ---: | ---: |
 | From a server in the same AWS region | 21,121 GB | \$211.21 |
 | From a server in another AWS region | 32,741 GB | \$0.00 |
-| **Total** | **53,862 GB** | **\$211.21** |
+| Total | 53,862 GB | \$211.21 |
 
 <div class="text-center m-2.5 mt-8 mb-6">
   <img class="zoomin w-full"
@@ -119,7 +119,7 @@ The traffic follows the number of nodes per day. On December 5, k8s-inspector
 ran more than a hundred instance types in us-west-2, and the paid part
 jumped to 6.7 TB (\$67) in a single day.
 
-### How we download models
+### How We Download Models
 
 k8s-inspector runs a small fetcher service on every benchmark node. It
 downloads the model files of the next benchmark into a shared folder on the
@@ -136,7 +136,7 @@ GGUF files by URL, the `vllm` task downloads whole Hugging Face repositories:
 | LLaMA 7B / Llama 3.1 8B | 4.1 GB | 16.1 GB |
 | Phi-4 14B | 9.1 GB | 29.3 GB |
 | Llama 3.3 70B | 42.5 GB | 141.1 GB (39.8 GB as AWQ) |
-| **All six** | **57.7 GB** | **193.0 GB** |
+| All six | 57.7 GB | 193.0 GB |
 
 During this wave, vLLM still used the full 16-bit Llama 3.3 70B, 141 GB on its
 own; since December 9, it uses a 4-bit AWQ build of the same model. A node that
@@ -144,11 +144,14 @@ runs both tasks with every model can download more than 250 GB. A spot
 interruption also means a new node, and the new node downloads everything
 again.
 
-### Downloads per region
+### Downloads per Region
 
 Cost Explorer reports `PublicIP-In` traffic per receiving region and, for
 traffic between regions, per sending region too. Combined with the run records
 of k8s-inspector, this shows where each node got its models from:
+
+Regional volumes are rounded to the nearest GB and costs to the nearest cent,
+so their sums may differ slightly from the totals above.
 
 | Region | Nodes | GB | Source | Cost |
 | --- | ---: | ---: | --- | ---: |
@@ -180,7 +183,7 @@ per region, depending on the instance types benchmarked there.
 
 ## Why We Paid for Downloads
 
-### Hugging Face serves from EC2
+### Hugging Face Serves from EC2
 
 A model download URL like
 `https://huggingface.co/<repo>/resolve/<revision>/<file>` answers with a
@@ -219,7 +222,7 @@ All four servers it got the file from were EC2 addresses in us-west-2, and the
 bill for that day showed 102 GB of `USW2-DataTransfer-Regional-Bytes`, our 85
 GB included, for \$1.02.
 
-### Does `hf_xet` avoid it?
+### Does `hf_xet` Avoid It?
 
 Clients that speak Xet skip the LFS Bridge, so we checked whether they also
 skip the charge. They do not. Asked for the 70B GGUF, the Xet CAS server
@@ -242,7 +245,7 @@ together, not where it comes from, and the \$0.01 per GB stays. Its
 chunk-level deduplication only saves traffic when a node already has some of
 the chunks, which a fresh benchmark node never does.
 
-### What AWS charges for data coming in
+### What AWS Charges for Data Coming In
 
 Three rules decide what a download costs on AWS:
 
@@ -328,47 +331,45 @@ k8s-inspector, and this time our AWS credits covered it. Still, it grows with ev
 start in one of the four regions, and it would grow faster with bigger models.
 We see five options.
 
-**Do nothing.** Nodes outside the four Hugging Face regions download for
-free, and the paid traffic is a few percent of the compute cost. This depends
-on where Hugging Face puts its servers, though: if they add servers in
-Hyderabad tomorrow, our Hyderabad downloads start costing \$0.01 per GB.
+- **Do nothing:** Nodes outside the four Hugging Face regions download for
+  free, and the paid traffic is a few percent of the compute cost. This depends
+  on where Hugging Face puts its servers, though: if they add servers in
+  Hyderabad tomorrow, our Hyderabad downloads start costing \$0.01 per GB.
+- **Download less:** Use the 4-bit 70B model for vLLM (done since December 9:
+  141 GB down to 40 GB per node), and skip models that cannot run on a node
+  before downloading them (already done). A node that replaces an interrupted
+  spot node still downloads everything again.
+- **Mirror the models to S3 in the four regions:** Nodes in us-east-1,
+  us-west-2, eu-west-3 and ap-southeast-1 would download from an S3 bucket in
+  their own region, for free, and everybody else would keep using Hugging Face.
+  The cost is storage (about 150 GB per region, roughly \$3.50 a month each) and
+  keeping the list of regions in sync with Hugging Face. A single central bucket
+  would be worse: every other region would then pay inter-region rates of \$0.02
+  per GB or more.
 
-**Download less.** Use the 4-bit 70B model for vLLM (done since December 9:
-141 GB down to 40 GB per node), and skip models that cannot run on a node
-before downloading them (already done). A node that replaces an interrupted
-spot node still downloads everything again.
+- **Mirror the models outside AWS:** Inbound traffic from the internet is free
+  on AWS, and some object stores do not charge for egress at all:
+  <a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2 pricing</a>
+  says "There are no charges for egress for any storage class", and
+  <a href="https://www.ovhcloud.com/en/public-cloud/object-storage/" target="_blank" rel="noopener">OVHcloud Object Storage pricing</a>
+  charges for neither "API calls, incoming and outgoing data". One bucket
+  would serve all nine of our vendors, not just AWS, and would also protect us
+  from rate limits and from models being removed from the Hub. The open question
+  is speed: Hugging Face served the 70B model at 150 MB/s, and a single bucket
+  far from Tokyo or Hyderabad may be much slower.
 
-**Mirror the models to S3 in the four regions.** Nodes in us-east-1,
-us-west-2, eu-west-3 and ap-southeast-1 would download from an S3 bucket in
-their own region, for free, and everybody else would keep using Hugging Face.
-The cost is storage (about 150 GB per region, roughly \$3.50 a month each) and
-keeping the list of regions in sync with Hugging Face. A single central bucket
-would be worse: every other region would then pay inter-region rates of \$0.02
-per GB or more.
-
-**Mirror the models outside AWS.** Inbound traffic from the internet is free on
-AWS, and some object stores do not charge for egress at all:
-<a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2 pricing</a>
-says "There are no charges for egress for any storage class", and
-<a href="https://www.ovhcloud.com/en/public-cloud/object-storage/" target="_blank" rel="noopener">OVHcloud Object Storage pricing</a>
-charges for neither "API calls, incoming and outgoing data". One bucket would
-serve all nine of our vendors, not just AWS, and would also protect us from
-rate limits and from models being removed from the Hub. The open question is
-speed: Hugging Face served the 70B model at 150 MB/s, and a single bucket far
-from Tokyo or Hyderabad may be much slower.
-
-**Watch it.** A Cost Explorer filter on the `PublicIP-In` operation (or on
-`*-DataTransfer-Regional-Bytes`) shows this traffic per region and per day, and
-an anomaly alert catches a new region the day it starts costing money.
+- **Watch it:** A Cost Explorer filter on the `PublicIP-In` operation (or on
+  `*-DataTransfer-Regional-Bytes`) shows this traffic per region and per day,
+  and an anomaly alert catches a new region the day it starts costing money.
 
 ## Summary
 
 Between November 26 and December 10, the 1,683 AWS nodes running our
-`llama.cpp` and vLLM benchmarks in 27 regions downloaded **53.9 TB** of models
-from Hugging Face. Most of it was free: **32.7 TB** came from Hugging Face
+`llama.cpp` and vLLM benchmarks in 27 regions downloaded 53.9 TB of models
+from Hugging Face. Most of it was free: 32.7 TB came from Hugging Face
 servers in another region, and for traffic between regions, only the sender
-pays. The remaining **21.1 TB** came from the same region and cost us
-**\$211.21** at \$0.01 per GB, almost all of it in us-west-2 (\$152.25) and
+pays. The remaining 21.1 TB came from the same region and cost us
+\$211.21 at \$0.01 per GB, almost all of it in us-west-2 (\$152.25) and
 us-east-1 (\$44.50), with eu-west-3 (\$14.01) and ap-southeast-1 (\$0.43)
 adding the rest.
 
