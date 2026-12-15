@@ -27,6 +27,7 @@ import { MarkdownModule } from "ngx-markdown";
 import * as Sentry from "@sentry/angular";
 import { provideAppCharts } from "./components/charts/shared/chart-providers";
 import { AuthState, authInterceptor, provideAuthFeature } from "./core/auth";
+import { ssrAbortInterceptor } from "./core/http/ssr-abort-interceptor";
 import { provideCollectionsFeature } from "./collections/collections-feature.providers";
 import { provideE2eReadiness } from "./core/e2e/e2e-readiness-providers";
 import { Analytics } from "./services/analytics";
@@ -89,7 +90,10 @@ export const appConfig: ApplicationConfig = {
       }),
       withEventReplay(),
     ),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([authInterceptor, ssrAbortInterceptor]),
+    ),
     provideAuthFeature(),
     provideCollectionsFeature(),
     provideAppCharts(),

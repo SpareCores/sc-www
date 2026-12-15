@@ -86,26 +86,26 @@ export class AboutNavigator implements OnInit, AfterViewInit {
     "✅ UpCloud (Done)",
     "✅ OVH Cloud (Done)",
     "✅ Alibaba Cloud (Done)",
-    "✅ Vultr (In Progress)",
-    "🗓️ Oracle Cloud Infrastructure (Planned)",
+    "✅ Vultr (Done)",
+    "⚙️ Oracle Cloud Infrastructure (In Progress)",
     "🗓️ Scaleway (Planned)",
   ];
 
   features: any[] = [
     {
-      count: "580",
+      count: "608",
       text: "availability zones",
     },
     {
-      count: "5,950",
+      count: "6,647",
       text: "server types",
     },
     {
-      count: "2,629,812",
+      count: "3,539,041",
       text: "benchmark scores",
     },
     {
-      count: "592,330",
+      count: "658,531",
       text: "live price records",
     },
     {
