@@ -253,13 +253,14 @@ Three rules decide what a download costs on AWS:
    transfer across all services in all Regions", as the
    <a href="https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/" target="_blank" rel="noopener">AWS Architecture Blog</a>
    puts it.
-2. **Within a region, over public IPs, both sides pay.** The
+2. **Between EC2 instances in a region, over public IPs, both sides pay.** The
    <a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">EC2 pricing page</a>
    says data "in" to and "out" from a public or Elastic IPv4 address "is
    charged at \$0.01/GB in each direction". The
    <a href="https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html" target="_blank" rel="noopener">Cost and Usage Report documentation</a>
    explains that both resources are metered, so the sender and the receiver
-   pay separately.
+   pay separately. S3 is the exception: a download from a bucket in the same
+   region is free, even through its public endpoint.
 3. **Between regions, only the sender pays.** The receiving region's inbound
    line (`<region>-<region>-AWS-In-Bytes`) is \$0.00.
 
@@ -288,7 +289,7 @@ pricing pages and the AWS Price List API:
 
 | Download source | Who pays for the transfer | We pay per GB |
 | --- | --- | ---: |
-| Outside AWS (Cloudflare, GitHub, OVHcloud, ...) | the sender | free |
+| Outside AWS (Cloudflare, GitHub, OVHcloud, ...) | the sender, if its provider charges egress | free |
 | Same-region EC2, public IPs (our case) | the sender and us | \$0.01 |
 | EC2 in another region | the sender | free |
 | EC2 in the same AZ, private IPs | nobody | free |
