@@ -85,6 +85,14 @@ node.js backend running to serve requests. You can set the
 `ENABLE_PERFORMANCE_PROFILER` env var to `true` to get performance
 metrics on the SSR steps.
 
+The `MAX_CONCURRENT_RENDERS` env var (a positive integer, default: 2)
+limits the number of parallel SSR renders per process: further requests
+get an immediate `503` with `Retry-After`. This keeps the event loop
+responsive to healthchecks and limits memory growth during traffic
+bursts. Paginated listings (`/servers`, `/server_prices` and `/advisor`
+with a `page` query parameter) are served client-rendered and don't
+count toward the limit.
+
 ## Linting tools
 
 Run `ng lint` to check code formatting on all `ts` and `html` files.
