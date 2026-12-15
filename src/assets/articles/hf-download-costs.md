@@ -8,7 +8,7 @@ teaser: "Why AWS charged us for 21 TB of inbound Hugging Face traffic, labeled a
 image: /assets/images/blog/thumbnails/hf-download-costs.webp
 image_alt: "Daily model download volume of our AWS benchmark nodes, split into paid and free traffic, with the $0.01/GB price and Secret Huggy, the Hugging Face mascot, in the corner."
 author: Attila Nagy
-tags: [benchmark, aws, llm, data]
+tags: [benchmark, aws, llm, data, kubernetes]
 ---
 
 **TL;DR**: AWS charged us \$211 for downloading LLM models from Hugging Face,
@@ -247,7 +247,8 @@ the chunks, which a fresh benchmark node never does.
 
 ### What AWS Charges for Data Coming In
 
-Three rules decide what a download costs on AWS:
+AWS does not describe what incoming data costs in one place. From its pricing
+pages, blog posts and billing documentation, we pieced together three cases:
 
 1. **From the internet, it is free.** "There is no charge for inbound data
    transfer across all services in all Regions", as the
@@ -264,17 +265,17 @@ Three rules decide what a download costs on AWS:
 3. **Between regions, only the sender pays.** The receiving region's inbound
    line (`<region>-<region>-AWS-In-Bytes`) is \$0.00.
 
-Rule 2 applies even when the two instances belong to different customers, and
-even when they are in the same Availability Zone.
+The same-region charge applies even when the two instances belong to different
+customers, and even when they are in the same Availability Zone.
 <a href="https://doit.com/aws-data-transfer-in-is-not-always-free" target="_blank" rel="noopener">DoiT's same-AZ test found</a>
 the same charge for a download between two instances in one AZ, over public
 IPs.
 
-Rule 3 is why most of our downloads were free. The sending region pays the
-inter-region rate: for example, \$0.02 per GB from us-west-2 to ap-south-2,
-and \$0.086 per GB the other way around (AWS Price List, December 2026). So
-when our Hyderabad node downloaded a model from Hugging Face's Singapore
-servers, Hugging Face paid for it, and we did not. The same rule works against
+The inter-region case is why most of our downloads were free. The sending
+region pays the inter-region rate: for example, \$0.02 per GB from us-west-2 to
+ap-south-2, and \$0.086 per GB the other way around (AWS Price List, December
+2026). So when our Hyderabad node downloaded a model from Hugging Face's
+Singapore servers, Hugging Face paid for it, and we did not. It works against
 us, too: downloading from a bucket of ours in another region would cost us
 \$0.02 per GB or more.
 
@@ -303,9 +304,9 @@ pricing pages and the AWS Price List API:
 A few rows need more context:
 
 - **CloudFront** edge addresses are listed as `CLOUDFRONT`, not `EC2`, in AWS's
-  IP ranges, so we do not expect the EC2 rule to apply to them. Hugging Face's
-  main site, `huggingface.co`, is behind CloudFront, but the file contents come
-  from the EC2 hosts above.
+  IP ranges, so we do not expect the same-region EC2 charge to apply to them.
+  Hugging Face's main site, `huggingface.co`, is behind CloudFront, but the
+  file contents come from the EC2 hosts above.
 - **NAT Gateway**: our benchmark nodes have public IPv4 addresses, so none of
   this went through one. If it had, the
   <a href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener">\$0.045 per GB processing charge</a>
