@@ -129,8 +129,8 @@ convention and are available as plain Markdown:
 For example, ask your assistant:
 
 > Read https://docs.sparecores.com/llms.txt, then use the Spare Cores Navigator
-> API to find the cheapest server types with at least 8 vCPUs and 32 GB of
-> memory in Europe, and compare their benchmark scores.
+> API to list the 5 cheapest server types in Germany with at least 8 vCPUs and
+> 30 GB of memory, and compare their SCores.
 
 If a term is new to you, such as SCore or spot instance, the
 <a href="https://docs.sparecores.com/glossary" target="_blank" rel="noopener">Glossary</a>
