@@ -331,6 +331,24 @@ export enum Status {
   Archived = "archived",
 }
 
+/** StatsTable */
+export enum StatsTable {
+  Vendors = "vendors",
+  Regions = "regions",
+  Zones = "zones",
+  Servers = "servers",
+  ServerPrices = "server_prices",
+  Storages = "storages",
+  StoragePrices = "storage_prices",
+  TrafficPrices = "traffic_prices",
+  Ipv4Prices = "ipv4_prices",
+  Databases = "databases",
+  DatabasePrices = "database_prices",
+  DatabaseStorages = "database_storages",
+  DatabaseStoragePrices = "database_storage_prices",
+  BenchmarkScores = "benchmark_scores",
+}
+
 /** ServerColumns */
 export enum ServerColumns {
   VendorId = "vendor_id",
@@ -695,6 +713,7 @@ export enum GpuModels {
   A100 = "A100",
   A10G = "A10G",
   A16 = "A16",
+  A40 = "A40",
   B200 = "B200",
   B300 = "B300",
   G59 = "G59",
@@ -7237,6 +7256,11 @@ export interface GetStatsStatsGetParams {
    * @default false
    */
   only_active?: boolean | null;
+  /**
+   * Tables
+   * Tables to count, all of them by default. Counting fewer tables is faster, especially without the largest ones, `server_prices` and `benchmark_scores`.
+   */
+  tables?: StatsTable[] | null;
 }
 
 /** Response Get Stats Stats Get */
@@ -11515,6 +11539,7 @@ export interface SearchServersServersGetParams {
     | "A100"
     | "A10G"
     | "A16"
+    | "A40"
     | "B200"
     | "B300"
     | "G59"
@@ -13242,6 +13267,7 @@ export interface SearchServerPricesServerPricesGetParams {
     | "A100"
     | "A10G"
     | "A16"
+    | "A40"
     | "B200"
     | "B300"
     | "G59"

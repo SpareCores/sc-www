@@ -20,13 +20,13 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 
 ### Commands & Dependencies
 
-- You may run non-mutating checks: `npm run prettier:check`, `npm run lint`, `npm run build`, `npm run test:ci`, and `npx prettier --write` on files you changed. Run anything else (e.g. `ng serve`, Cypress) only when explicitly requested.
+- You may run non-mutating checks: `npm run prettier:check`, `npm run lint`, `npm run build`, `npm run test:ci`, read-only `gh` queries (`gh api` GET requests, `gh pr view`, `gh pr list`), and `npx prettier --write` on files you changed. Run anything else (e.g. `ng serve`, Cypress) only when explicitly requested.
 - Never add, remove, or upgrade packages, and never run `npm install`, `uninstall`, or `update`. Ask the user and let them update the lockfile.
 
 ### Context & Tool Management
 
-- Read and edit only files explicitly referenced by the task or tagged by the user, unless the user approved a plan for a multi-file change; list those files in the plan. `CHANGELOG.md` and `.agents/changelog.md` are always in scope when documenting a user-facing change.
-- Do not perform blind repository-wide scans. Use targeted search or symbol lookup only when a missing import, type interface, or dependency blocks immediate execution.
+- Read and edit only files explicitly referenced by the task or tagged by the user, unless the user approved a plan for a multi-file change; list those files in the plan. `CHANGELOG.md`, `.agents/changelog.md` and `docs/user-guide/` are always in scope when documenting a user-facing change.
+- Do not perform blind repository-wide scans. Use targeted search or symbol lookup only when a missing import, type interface, or dependency blocks immediate execution. Searching `docs/user-guide/` for a changed feature is always allowed.
 - Ignore structural config files unless directly required. You are explicitly allowed to inspect `src/app/services/keeper-api.ts` to resolve server endpoints.
 - Store plans in `.claude/plans/` with a descriptive kebab-case file name prefixed by the Linear ID from the branch name and stating the plan's subject (e.g. `dev-1045-clerk-posthog-lazy-load-review-fixes.md`); never use random or generated names.
 - Save reviews and audit reports in `.claude/reviews/`, never in the repository root.
@@ -43,6 +43,12 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 - Document every user-facing change (new features, UI/UX improvements, visible fixes, new articles and slides) in `CHANGELOG.md` in the same PR.
 - Read `.agents/changelog.md` before editing `CHANGELOG.md`; it defines the sections, entry style and formatting.
 
+### User Guide
+
+- When a change renames, moves, removes or otherwise changes a feature, control, label, limit or rule, search `docs/user-guide/` for it and update the pages that describe it in the same PR, matching their style and fixing links to removed sections.
+- Describe new user-facing features in the guide too, on the page that covers their area, as a baseline for the maintainer to polish. Add a new page, linked from `index.md`, only if no page fits.
+- Never add, replace or delete the guide's screenshots (`*.webp`) or edit their alt text; list outdated ones, and ones a new feature needs, under Details in the PR description and in your reply.
+
 ### Formatting
 
 - Follow the repo's Prettier defaults (`npm run prettier:check`): double quotes, semicolons, trailing commas, 2-space indentation, 80-character lines.
@@ -58,6 +64,7 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 - Linear IDs are tracked via the branch name; add one to the message only when referencing a different issue.
 - Order commits so each one builds on its own.
 - Open PRs as drafts, and never mark one ready for review. Use `.github/pull_request_template.md` for the PR description. Leave the Summary for the author to write in their own words, and put your own text under Details, marked as AI-generated (e.g. "From AI:"). Tick only the checks that were actually done, and never tick "Read every changed line myself" for the author.
+- Title a PR `<Linear ID> <Linear issue title>`, e.g. `DEV-1304 Drop /debug calls from vendor pages`: the ID in uppercase from the branch name, and the title from the Linear issue. Never use a commit subject or the Conventional Commits format as the PR title. If the branch name has no Linear ID or the Linear issue cannot be read, ask for the title.
 - **Never add `Co-Authored-By` or any other AI attribution trailer** to commits or PR descriptions, even if older commits contain one.
 
 ### Auth (Clerk)

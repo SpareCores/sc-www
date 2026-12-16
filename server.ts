@@ -11,9 +11,9 @@ import nodemailer from "nodemailer";
 import handlebars from "handlebars";
 import rateLimit from "express-rate-limit";
 import https from "node:https";
+import { readFileSync } from "node:fs";
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
-//const browserDistFolder = resolve(serverDistFolder, '../browser');
 const browserDistFolder = resolve(serverDistFolder, "./static");
 const indexHtml = join(serverDistFolder, "index.server.html");
 
@@ -26,8 +26,9 @@ const CONTACT_FORM_FROM =
 const CONTACT_FORM_TO = process.env["CONTACT_FORM_TO"] || "";
 const POW_SECRET_KEY = process.env["POW_SECRET_KEY"] || "";
 const S3_BUCKET_URL = process.env["S3_BUCKET_URL"] || "";
-// fail healthcheck if RSS is too high (restart due to memory leak)
-const RSS_LIMIT_MB = parseInt(process.env["RSS_LIMIT_MB"] || "600", 10);
+const RENDER_LIMIT = Number(process.env["MAX_CONCURRENT_RENDERS"]);
+const MAX_CONCURRENT_RENDERS =
+  Number.isInteger(RENDER_LIMIT) && RENDER_LIMIT > 0 ? RENDER_LIMIT : 2;
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -125,9 +126,6 @@ export function app(): express.Express {
       },
       uptime: process.uptime().toFixed(2),
     };
-    if (currentResourceUsage.maxRSS > RSS_LIMIT_MB * 1024) {
-      return res.status(500).json({ error: "RSS limit exceeded" });
-    }
     return res.status(200).json(stats);
   });
 
@@ -336,9 +334,12 @@ export function app(): express.Express {
   // Serve static files
   server.get("*.*", express.static(browserDistFolder));
 
-  // Cache dynamic content for 10 mins
+  // Cache dynamic content for 10 mins, serve stale for a day on origin errors
   server.use((req, res, next) => {
-    res.setHeader("Cache-Control", "public, max-age=600");
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=600, stale-while-revalidate=60, stale-if-error=86400",
+    );
     next();
   });
 
@@ -418,14 +419,53 @@ export function app(): express.Express {
     next();
   });
 
+  // Let bots render the paginated listings on the client-side
+  let csrIndexHtml: string | undefined;
+  const canonicalTag = /(<link href="[^"]*)(" rel="canonical">)/;
+
+  server.get(["/servers", "/server_prices", "/advisor"], (req, res, next) => {
+    if (req.query["page"] === undefined) {
+      return next();
+    }
+    if (csrIndexHtml === undefined) {
+      csrIndexHtml = readFileSync(
+        join(browserDistFolder, "index.csr.html"),
+        "utf-8",
+      );
+      if (!canonicalTag.test(csrIndexHtml)) {
+        console.error("Canonical tag not found in index.csr.html");
+      }
+    }
+    // point canonical and og:url to the listing instead of the homepage
+    const path = req.path.toLowerCase().replace(/\/$/, "");
+    const html = csrIndexHtml
+      .replace(canonicalTag, `$1${path}$2`)
+      .replace(/(<meta property="og:url" content="[^"]*)(">)/, `$1${path}$2`);
+    res.type("html").send(html);
+  });
+
+  let activeRenders = 0;
+
   // All regular routes use the Angular engine
   server.get("*", (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
+
+    if (activeRenders >= MAX_CONCURRENT_RENDERS) {
+      console.error(
+        `SSR overloaded (${activeRenders} renders), rejecting ${originalUrl}`,
+      );
+      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("Retry-After", "30");
+      res.status(503).send("Server busy, please try again later");
+      return;
+    }
+    activeRenders++;
 
     // prevent hanging requests
     const renderTimeout = setTimeout(() => {
       if (!res.headersSent) {
         console.error(`SSR timeout for ${originalUrl}`);
+        res.setHeader("Cache-Control", "private, no-store");
         res.status(500).send("Server rendering timeout");
       }
     }, 30000);
@@ -444,12 +484,20 @@ export function app(): express.Express {
       })
       .then((html) => {
         clearTimeout(renderTimeout);
-        res.send(html);
+        if (!res.headersSent) {
+          res.send(html);
+        }
       })
       .catch((err) => {
         clearTimeout(renderTimeout);
         console.error("SSR Error:", err);
-        next(err);
+        if (!res.headersSent) {
+          res.setHeader("Cache-Control", "private, no-store");
+          next(err);
+        }
+      })
+      .finally(() => {
+        activeRenders--;
       });
   });
 

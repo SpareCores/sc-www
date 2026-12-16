@@ -22,6 +22,10 @@ New features:
 
 Improvements:
 
+- The landing page and the About Navigator page (`/about/navigator`) show current
+  coverage figures (9 providers, 6,500+ cloud servers, 3.5M+ benchmark scores), and the
+  About Navigator vendor list shows Vultr as done and Oracle Cloud Infrastructure as in
+  progress (#373)
 - The floating Filters button of the Benchmark Coverage page appears only once the
   server table header is fully in view, not over the vendor summary table (#366)
 - Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
@@ -51,6 +55,8 @@ Improvements:
   Advisor filter modal groups its fields into Baseline, Constraints, Vendor and Region tabs (#359)
 - The Advisor shows the selected baseline workload with its config (e.g. algorithm,
   cores and unit) in a card below the workload field, like the selected baseline server
+- The Vendor details page loads faster, and its Databases figure counts every database
+  of the vendor, including inactive ones, like the Servers figure (#368)
 - Tooltips on the Servers, Databases, Server prices, Advisor and About Navigator pages
   open below the hovered icon when there is room, and above it otherwise (#361)
 
@@ -70,6 +76,13 @@ Fixes:
   instead of floating too far from it or covering it (#361)
 - The Advisor's baseline workload list no longer fails to load when the benchmark
   statistics service is unavailable (#364)
+- Clicking an image in an article opens its enlarged version again, instead of an
+  endless loading spinner (#375)
+
+New content:
+
+- Articles:
+  - [The Hidden Costs of Downloading LLMs](https://sparecores.com/article/hf-download-costs)
 
 ## November 2026
 

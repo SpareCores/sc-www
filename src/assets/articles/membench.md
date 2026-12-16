@@ -51,7 +51,7 @@ from our direct network. Now it is time to ask for scrutiny from the wider commu
   `madvise(MADV_HUGEPAGE)` for large buffers, no root access or pre-allocation needed. On
   AMD EPYC at the 32 MB L3 boundary we measured a 63% latency improvement with THP enabled.
 
-If you are here for the quick start, feel free to jump ahead to [Running sc-membench](#running-sc-membench).
+If you are here for the quick start, feel free to jump ahead to [Running sc-membench](/article/membench#running-sc-membench).
 
 ## Why `bw_mem` Was Not Enough
 
