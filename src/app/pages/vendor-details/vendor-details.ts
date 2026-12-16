@@ -13,10 +13,10 @@ import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { LucideCheck, LucideChevronRight, LucideX } from "@lucide/angular";
 import { Subscription } from "rxjs";
 import {
+  GetStatsStatsGetParams,
   Region,
+  StatsTable,
   Vendor,
-  VendorDebugInfo,
-  Zone,
 } from "../../../../sdk/data-contracts";
 import openApiSpec from "../../../../sdk/openapi.json";
 import {
@@ -123,7 +123,7 @@ export class VendorDetails implements OnInit, OnDestroy {
   regionCount = 0;
   zoneCount = 0;
   serverCount = 0;
-  databaseCount: number | null = null;
+  databaseCount = 0;
 
   private bubbleMap: any;
   private subscription = new Subscription();
@@ -167,75 +167,52 @@ export class VendorDetails implements OnInit, OnDestroy {
     Promise.all([
       this.keeperAPI.getVendors(),
       this.keeperAPI.getRegions(),
-      this.keeperAPI.getZones(),
-      this.keeperAPI.getDebugInfo().catch(() => ({ body: { vendors: [] } })),
       this.keeperAPI
-        .searchDatabases({
-          vendor: vendorId as any,
-          add_total_count_header: true,
-          limit: 1,
+        .getStats({
+          vendor: vendorId as GetStatsStatsGetParams["vendor"],
+          tables: [StatsTable.Zones, StatsTable.Servers, StatsTable.Databases],
         })
         .catch(() => null),
     ])
-      .then(
-        ([
-          vendorsResponse,
-          regionsResponse,
-          zonesResponse,
-          debugResponse,
-          databasesResponse,
-        ]) => {
-          if (this.destroyRef.destroyed || loadId !== this.vendorLoadId) {
-            return;
-          }
+      .then(([vendorsResponse, regionsResponse, statsResponse]) => {
+        if (this.destroyRef.destroyed || loadId !== this.vendorLoadId) {
+          return;
+        }
 
-          const vendors = (vendorsResponse?.body || []) as Vendor[];
-          const regions = (regionsResponse?.body || []) as Region[];
-          const zones = (zonesResponse?.body || []) as Zone[];
-          const vendorDebugList = (debugResponse?.body?.vendors ||
-            []) as VendorDebugInfo[];
+        const vendors = (vendorsResponse?.body || []) as Vendor[];
+        const regions = (regionsResponse?.body || []) as Region[];
+        const stats = statsResponse?.body;
 
-          const vendor = vendors.find((item) => item.vendor_id === vendorId);
-          if (!vendor) {
-            this.keeperResponseErrorMsg = "The requested vendor was not found.";
-            return;
-          }
+        const vendor = vendors.find((item) => item.vendor_id === vendorId);
+        if (!vendor) {
+          this.keeperResponseErrorMsg = "The requested vendor was not found.";
+          return;
+        }
 
-          this.vendor = vendor;
-          this.vendorRegions = regions.filter(
-            (region) => region.vendor_id === vendorId,
-          );
-          this.regionCount = this.vendorRegions.length;
-          this.zoneCount = zones.filter(
-            (zone) => zone.vendor_id === vendorId,
-          ).length;
-          this.serverCount =
-            vendorDebugList.find((item) => item.vendor_id === vendorId)?.all ??
-            0;
+        this.vendor = vendor;
+        this.vendorRegions = regions.filter(
+          (region) => region.vendor_id === vendorId,
+        );
+        this.regionCount = this.vendorRegions.length;
+        this.zoneCount = Number(stats?.["total_zones"] ?? 0);
+        this.serverCount = Number(stats?.["total_servers"] ?? 0);
+        this.databaseCount = Number(stats?.["total_databases"] ?? 0);
 
-          if (databasesResponse?.headers) {
-            this.databaseCount = parseInt(
-              databasesResponse.headers.get("x-total-count") || "0",
-              10,
-            );
-          }
+        this.breadcrumbs = [
+          { name: "Home", url: "/" },
+          { name: "Vendors", url: "/vendors" },
+          {
+            name: vendor.name,
+            url: `/vendors/${vendor.vendor_id}`,
+          },
+        ];
 
-          this.breadcrumbs = [
-            { name: "Home", url: "/" },
-            { name: "Vendors", url: "/vendors" },
-            {
-              name: vendor.name,
-              url: `/vendors/${vendor.vendor_id}`,
-            },
-          ];
-
-          this.description = this.buildDescription(vendor);
-          this.features = this.buildFeatures();
-          this.buildPropertySections(vendor);
-          this.updateSeo(vendor);
-          this.toastService.removeToast(VENDOR_DETAILS_ERROR_TOAST_ID);
-        },
-      )
+        this.description = this.buildDescription(vendor);
+        this.features = this.buildFeatures();
+        this.buildPropertySections(vendor);
+        this.updateSeo(vendor);
+        this.toastService.removeToast(VENDOR_DETAILS_ERROR_TOAST_ID);
+      })
       .catch((error) => {
         if (this.destroyRef.destroyed || loadId !== this.vendorLoadId) {
           return;
@@ -290,14 +267,14 @@ export class VendorDetails implements OnInit, OnDestroy {
   }
 
   private buildFeatures(): { name: string; value: string }[] {
-    const features = [
-      { name: "Regions", value: String(this.regionCount) },
-      { name: "Zones", value: String(this.zoneCount) },
-    ];
+    const features = [{ name: "Regions", value: String(this.regionCount) }];
+    if (this.zoneCount >= 1) {
+      features.push({ name: "Zones", value: String(this.zoneCount) });
+    }
     if (this.serverCount >= 1) {
       features.push({ name: "Servers", value: String(this.serverCount) });
     }
-    if (this.databaseCount !== null && this.databaseCount >= 1) {
+    if (this.databaseCount >= 1) {
       features.push({
         name: "Databases",
         value: String(this.databaseCount),

@@ -25,7 +25,7 @@ export class Stats<SecurityDataType = unknown> {
   }
 
   /**
-   * @description Return counts of records in each table, optionally filtered by vendor and status.
+   * @description Return counts of records in each table, optionally filtered by vendor and status. Only the requested tables are counted and returned, e.g. `tables=servers` returns `total_servers` only.
    *
    * @tags Administrative Endpoints
    * @name GetStatsStatsGet
