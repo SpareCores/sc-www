@@ -11,13 +11,14 @@ author: Attila Nagy
 tags: [benchmark, aws, llm, data, kubernetes]
 ---
 
-**TL;DR**: AWS charged us \$211 for downloading LLM models from Hugging Face,  
-and filed it under EBS, because Hugging Face serves its files from EC2 in four AWS  
-regions (us-east-1, us-west-2, eu-west-3 and ap-southeast-1), and AWS bills  
-\$0.01 per GB for traffic between public IPs in the same region. Our nodes in  
-those regions paid for every download, while the same files were  
-free everywhere else. If not interested in the details, feel free to skip to 
-the [Summary](/article/hf-download-costs#summary), or read about the potential fixes in  
+**TL;DR**: AWS charged us \$211 for downloading LLM models from Hugging Face,
+and filed it under EBS. The charge comes from Hugging Face serving its files
+from EC2 in four AWS regions (us-east-1, us-west-2, eu-west-3 and
+ap-southeast-1) and AWS billing \$0.01 per GB for traffic between public IPs in
+the same region. Our nodes in those regions paid for the downloads, while the
+same files were free everywhere else. If you are not interested in the details,
+feel free to skip to the [Summary](/article/hf-download-costs#summary), or read
+about the potential fixes in
 [What We Can Do About It](/article/hf-download-costs#what-we-can-do-about-it).
 
 ---
@@ -150,9 +151,6 @@ Cost Explorer reports `PublicIP-In` traffic per receiving region and, for
 traffic between regions, per sending region too. Combined with the run records
 of k8s-inspector, this shows where each node got its models from:
 
-Regional volumes are rounded to the nearest GB and costs to the nearest cent,
-so their sums may differ slightly from the totals above.
-
 | Region | Nodes | GB | Source | Cost |
 | --- | ---: | ---: | --- | ---: |
 | us-west-2 (Oregon) | 335 | 15,225 | us-west-2 | \$152.25 |
@@ -167,6 +165,9 @@ so their sums may differ slightly from the totals above.
 | eu-west-3 (Paris) | 76 | 1,402 | eu-west-3 | \$14.01 |
 | ap-southeast-1 (Singapore) | 1 | 43 | ap-southeast-1 | \$0.43 |
 | 16 other regions | 169 | 5,164 | the four above | free |
+
+Regional volumes are rounded to the nearest GB and costs to the nearest cent,
+so their sums may differ slightly from the totals above.
 
 <div class="text-center m-2.5 mt-8 mb-6">
   <img class="zoomin w-full"
@@ -187,12 +188,10 @@ per region, depending on the instance types benchmarked there.
 
 A model download URL like
 `https://huggingface.co/<repo>/resolve/<revision>/<file>` answers with a
-redirect. The Hub now stores its files on Xet, the storage backend Hugging Face
-built after its
+redirect. The Hub now stores its files on
+<a href="https://huggingface.co/blog/xet-on-the-hub" target="_blank" rel="noopener">Xet</a>,
+the storage backend Hugging Face built after its
 <a href="https://huggingface.co/blog/xethub-joins-hf" target="_blank" rel="noopener">acquisition of XetHub</a>.
-Hugging Face's
-<a href="https://huggingface.co/blog/xet-on-the-hub" target="_blank" rel="noopener">blog post about Xet</a>
-explains the storage backend.
 Xet splits files into ~64 KB chunks with content-defined chunking, groups them
 into ~64 MB blocks and keeps those in Amazon S3. Clients that speak the Xet
 protocol (`hf_xet`, installed with `huggingface_hub` 0.32.0 and newer) fetch
@@ -247,8 +246,7 @@ the chunks, which a fresh benchmark node never does.
 
 ### What AWS Charges for Data Coming In
 
-What AWS charges for incoming data depends on where it comes from. Three cases
-matter here:
+It depends on where the data comes from. Three cases matter here:
 
 1. **From the internet, it is free.** "There is no charge for inbound data
    transfer across all services in all Regions", as the
@@ -348,18 +346,16 @@ We see five options.
   keeping the list of regions in sync with Hugging Face. A single central bucket
   would be worse: every other region would then pay inter-region rates of \$0.02
   per GB or more.
-
 - **Mirror the models outside AWS:** Inbound traffic from the internet is free
   on AWS, and some object stores do not charge for egress at all:
   <a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2 pricing</a>
   says "There are no charges for egress for any storage class", and
-  <a href="https://www.ovhcloud.com/en/public-cloud/object-storage/" target="_blank" rel="noopener">OVHcloud Object Storage pricing</a>
+  <a href="https://www.ovhcloud.com/en/public-cloud/object-storage/" target="_blank" rel="noopener">OVHcloud Object Storage</a>
   charges for neither "API calls, incoming and outgoing data". One bucket
   would serve all nine of our vendors, not just AWS, and would also protect us
   from rate limits and from models being removed from the Hub. The open question
   is speed: Hugging Face served the 70B model at 150 MB/s, and a single bucket
   far from Tokyo or Hyderabad may be much slower.
-
 - **Watch it:** A Cost Explorer filter on the `PublicIP-In` operation (or on
   `*-DataTransfer-Regional-Bytes`) shows this traffic per region and per day,
   and an anomaly alert catches a new region the day it starts costing money.
