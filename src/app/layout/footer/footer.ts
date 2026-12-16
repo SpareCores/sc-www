@@ -4,7 +4,7 @@ import {
   LucideBookText,
   LucideDynamicIcon,
   LucideMail,
-  LucideNewspaper,
+  LucideScrollText,
 } from "@lucide/angular";
 import { RouterLink } from "@angular/router";
 
@@ -15,7 +15,7 @@ import { RouterLink } from "@angular/router";
     LucideBookText,
     LucideDynamicIcon,
     LucideMail,
-    LucideNewspaper,
+    LucideScrollText,
     RouterLink,
   ],
   templateUrl: "./footer.html",
