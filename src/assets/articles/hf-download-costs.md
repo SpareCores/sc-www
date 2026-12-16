@@ -13,8 +13,8 @@ tags: [benchmark, aws, llm, data, kubernetes]
 
 **TL;DR**: AWS charged us \$211 for downloading LLM models from Hugging Face,
 and filed it under EBS. The charge comes from Hugging Face serving its files
-from EC2 in four AWS regions (us-east-1, us-west-2, eu-west-3 and
-ap-southeast-1) and AWS billing \$0.01 per GB for traffic between public IPs in
+from EC2 in four AWS regions (`us-east-1`, `us-west-2`, `eu-west-3` and
+`ap-southeast-1`) and AWS billing \$0.01 per GB for traffic between public IPs in
 the same region. Our nodes in those regions paid for the downloads, while the
 same files were free everywhere else. If you are not interested in the details,
 feel free to skip to the [Summary](/article/hf-download-costs#summary), or read
@@ -69,8 +69,8 @@ had no EBS volumes and no snapshots at all in the regions it named.
 
 The \$263 covered everything AWS counts as EBS here, but the anomaly's root
 cause pointed at two usage types, `USW2-DataTransfer-Regional-Bytes` in
-us-west-2 (\$129.27 of the impact) and `DataTransfer-Regional-Bytes` in
-us-east-1 (\$42.52). Grouping these by API operation in Cost Explorer gave
+`us-west-2` (\$129.27 of the impact) and `DataTransfer-Regional-Bytes` in
+`us-east-1` (\$42.52). Grouping these by API operation in Cost Explorer gave
 the answer: all of it was `PublicIP-In`, data received on a public IPv4
 address. So this was not storage at all, but downloads.
 
@@ -117,7 +117,7 @@ for the other 32.7 TB:
 </div>
 
 The traffic follows the number of nodes per day. On December 5, k8s-inspector
-ran more than a hundred instance types in us-west-2, and the paid part
+ran more than a hundred instance types in `us-west-2`, and the paid part
 jumped to 6.7 TB (\$67) in a single day.
 
 ### How We Download Models
@@ -153,17 +153,17 @@ of k8s-inspector, this shows where each node got its models from:
 
 | Region | Nodes | GB | Source | Cost |
 | --- | ---: | ---: | --- | ---: |
-| us-west-2 (Oregon) | 335 | 15,225 | us-west-2 | \$152.25 |
-| eu-south-2 (Spain) | 140 | 6,870 | eu-west-3 | free |
-| ap-south-2 (Hyderabad) | 294 | 6,143 | ap-southeast-1 | free |
-| eu-north-1 (Stockholm) | 187 | 5,456 | eu-west-3 | free |
-| us-east-1 (N. Virginia) | 182 | 4,450 | us-east-1 | \$44.50 |
-| ap-northeast-1 (Tokyo) | 60 | 3,373 | ap-southeast-1 | free |
-| us-east-2 (Ohio) | 109 | 2,337 | us-east-1 | free |
-| ap-southeast-5 (Malaysia) | 45 | 1,807 | ap-southeast-1 | free |
-| ap-southeast-3 (Jakarta) | 85 | 1,592 | ap-southeast-1 | free |
-| eu-west-3 (Paris) | 76 | 1,402 | eu-west-3 | \$14.01 |
-| ap-southeast-1 (Singapore) | 1 | 43 | ap-southeast-1 | \$0.43 |
+| `us-west-2` (Oregon) | 335 | 15,225 | `us-west-2` | \$152.25 |
+| `eu-south-2` (Spain) | 140 | 6,870 | `eu-west-3` | free |
+| `ap-south-2` (Hyderabad) | 294 | 6,143 | `ap-southeast-1` | free |
+| `eu-north-1` (Stockholm) | 187 | 5,456 | `eu-west-3` | free |
+| `us-east-1` (N. Virginia) | 182 | 4,450 | `us-east-1` | \$44.50 |
+| `ap-northeast-1` (Tokyo) | 60 | 3,373 | `ap-southeast-1` | free |
+| `us-east-2` (Ohio) | 109 | 2,337 | `us-east-1` | free |
+| `ap-southeast-5` (Malaysia) | 45 | 1,807 | `ap-southeast-1` | free |
+| `ap-southeast-3` (Jakarta) | 85 | 1,592 | `ap-southeast-1` | free |
+| `eu-west-3` (Paris) | 76 | 1,402 | `eu-west-3` | \$14.01 |
+| `ap-southeast-1` (Singapore) | 1 | 43 | `ap-southeast-1` | \$0.43 |
 | 16 other regions | 169 | 5,164 | the four above | free |
 
 Regional volumes are rounded to the nearest GB and costs to the nearest cent,
@@ -177,8 +177,8 @@ so their sums may differ slightly from the totals above.
   <p>Model downloads per region, where they came from and what they cost<br />(data collected and visualized by Spare Cores)</p>
 </div>
 
-All of it came from four regions: us-east-1, us-west-2, eu-west-3 and
-ap-southeast-1. Nodes in those four regions paid, everybody else got the
+All of it came from four regions: `us-east-1`, `us-west-2`, `eu-west-3` and
+`ap-southeast-1`. Nodes in those four regions paid, everybody else got the
 models for free. A node downloaded 32 GB on average, from about 5 GB to 67 GB
 per region, depending on the instance types benchmarked there.
 
@@ -209,15 +209,15 @@ in the nearest of four regions:
 
 | Looked up from | `us.aws.cdn.hf.co` resolves to |
 | --- | --- |
-| us-west-2 | EC2 in us-west-2 |
-| us-east-1, us-east-2, sa-east-1 | EC2 in us-east-1 |
-| eu-west-3, eu-north-1, eu-south-2 | EC2 in eu-west-3 |
-| ap-southeast-1, ap-south-2, ap-northeast-1 | EC2 in ap-southeast-1 |
+| `us-west-2` | EC2 in `us-west-2` |
+| `us-east-1`, `us-east-2`, `sa-east-1` | EC2 in `us-east-1` |
+| `eu-west-3`, `eu-north-1`, `eu-south-2` | EC2 in `eu-west-3` |
+| `ap-southeast-1`, `ap-south-2`, `ap-northeast-1` | EC2 in `ap-southeast-1` |
 
 These are exactly the four regions our bill shows as the sources. To confirm
-it, we started a single `m7a.large` in us-west-2, downloaded the 42.5 GB Llama
+it, we started a single `m7a.large` in `us-west-2`, downloaded the 42.5 GB Llama
 3.3 70B GGUF twice (about 285 seconds and 150 MB/s each), and terminated it.
-All four servers it got the file from were EC2 addresses in us-west-2, and the
+All four servers it got the file from were EC2 addresses in `us-west-2`, and the
 bill for that day showed 102 GB of `USW2-DataTransfer-Regional-Bytes`, our 85
 GB included, for \$1.02.
 
@@ -229,14 +229,14 @@ skip the charge. They do not. Asked for the 70B GGUF, the Xet CAS server
 of them point to `https://us.aws.cdn.hf.co/xorbs/...`: the same host as the
 bridge, only a different path.
 
-To be sure, we started another `m7a.large` in us-west-2 and downloaded the same
+To be sure, we started another `m7a.large` in `us-west-2` and downloaded the same
 file with `huggingface_hub` 1.8.0 and `hf_xet` 1.8.2, recording the node's TCP
 connections every 5 seconds. The 42.5 GB took 1,074 seconds, about 40 MB/s,
 slower than the bridge. Every connection that carried file data went to one of
-the 11 addresses `us.aws.cdn.hf.co` resolves to, all of them EC2 in us-west-2,
+the 11 addresses `us.aws.cdn.hf.co` resolves to, all of them EC2 in `us-west-2`,
 and the same servers our `curl` test downloaded from. The sampled connections
 carried 14.7 GB, all from those 11 addresses; the only other peers were the
-Hub's API (CloudFront) and the Xet CAS server (EC2 in us-east-1), with less
+Hub's API (CloudFront) and the Xet CAS server (EC2 in `us-east-1`), with less
 than 10 MB between them.
 
 So switching our fetcher to `hf_xet` would change how the file is put
@@ -270,15 +270,15 @@ the same charge for a download between two instances in one AZ, over public
 IPs.
 
 The inter-region case is why most of our downloads were free. The sending
-region pays the inter-region rate: for example, \$0.02 per GB from us-west-2 to
-ap-south-2, and \$0.086 per GB the other way around (AWS Price List, December
+region pays the inter-region rate: for example, \$0.02 per GB from `us-west-2` to
+`ap-south-2`, and \$0.086 per GB the other way around (AWS Price List, December
 2026). So when our Hyderabad node downloaded a model from Hugging Face's
 Singapore servers, Hugging Face paid for it, and we did not. It works against
 us, too: downloading from a bucket of ours in another region would cost us
 \$0.02 per GB or more.
 
 Here is how the same download would be billed, depending on where it comes
-from and how it reaches the node. The prices are for us-west-2, from the
+from and how it reaches the node. The prices are for `us-west-2`, from the
 <a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">EC2</a>,
 <a href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener">VPC</a>,
 <a href="https://aws.amazon.com/s3/pricing/" target="_blank" rel="noopener">S3</a>,
@@ -339,8 +339,8 @@ We see five options.
   141 GB down to 40 GB per node), and skip models that cannot run on a node
   before downloading them (already done). A node that replaces an interrupted
   spot node still downloads everything again.
-- **Mirror the models to S3 in the four regions:** Nodes in us-east-1,
-  us-west-2, eu-west-3 and ap-southeast-1 would download from an S3 bucket in
+- **Mirror the models to S3 in the four regions:** Nodes in `us-east-1`,
+  `us-west-2`, `eu-west-3` and `ap-southeast-1` would download from an S3 bucket in
   their own region, for free, and everybody else would keep using Hugging Face.
   The cost is storage (about 150 GB per region, roughly \$3.50 a month each) and
   keeping the list of regions in sync with Hugging Face. A single central bucket
@@ -367,8 +367,8 @@ Between November 26 and December 10, the 1,683 AWS nodes running our
 from Hugging Face. Most of it was free: 32.7 TB came from Hugging Face
 servers in another region, and for traffic between regions, only the sender
 pays. The remaining 21.1 TB came from the same region and cost us
-\$211.21 at \$0.01 per GB, almost all of it in us-west-2 (\$152.25) and
-us-east-1 (\$44.50), with eu-west-3 (\$14.01) and ap-southeast-1 (\$0.43)
+\$211.21 at \$0.01 per GB, almost all of it in `us-west-2` (\$152.25) and
+`us-east-1` (\$44.50), with `eu-west-3` (\$14.01) and `ap-southeast-1` (\$0.43)
 adding the rest.
 
 Switching to `hf_xet` would not change this, because it downloads from the
