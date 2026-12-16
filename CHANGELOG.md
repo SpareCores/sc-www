@@ -45,6 +45,9 @@ Improvements:
   documentation icon opens the docs site, the About Navigator components table
   links each component's docs, and the landing page, About Navigator page and articles
   link the data, API, SQLite, benchmark and container image docs (#353)
+- Links to the docs site's [News page](https://docs.sparecores.com/news), a monthly
+  digest of Spare Cores talks, articles, milestones and product updates: a "News" item
+  after "Product Info" in the Navigator menu, and a newspaper icon in the footer (#363)
 - The Workloads menu item opens the
   [benchmark docs](https://docs.sparecores.com/benchmarks), which replace the
   Benchmark Workloads page; `/navigator/benchmark-workloads` redirects there (#364)
