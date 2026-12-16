@@ -11,13 +11,13 @@ author: Attila Nagy
 tags: [benchmark, aws, llm, data, kubernetes]
 ---
 
-**TL;DR**: AWS charged us \$211 for downloading LLM models from Hugging Face,
-and filed it under EBS. Hugging Face serves its files from EC2 in four AWS
-regions (us-east-1, us-west-2, eu-west-3 and ap-southeast-1), and AWS bills
-\$0.01 per GB for traffic between public IPs in the same region. Our nodes in
-those regions paid for every download; everywhere else, the same files were
-free. The numbers are in the [Summary](/article/hf-download-costs#summary), and
-the fixes in
+**TL;DR**: AWS charged us \$211 for downloading LLM models from Hugging Face,  
+and filed it under EBS, because Hugging Face serves its files from EC2 in four AWS  
+regions (us-east-1, us-west-2, eu-west-3 and ap-southeast-1), and AWS bills  
+\$0.01 per GB for traffic between public IPs in the same region. Our nodes in  
+those regions paid for every download, while the same files were  
+free everywhere else. If not interested in the details, feel free to skip to 
+the [Summary](/article/hf-download-costs#summary), or read about the potential fixes in  
 [What We Can Do About It](/article/hf-download-costs#what-we-can-do-about-it).
 
 ---
