@@ -247,8 +247,8 @@ the chunks, which a fresh benchmark node never does.
 
 ### What AWS Charges for Data Coming In
 
-AWS does not describe what incoming data costs in one place. From its pricing
-pages, blog posts and billing documentation, we pieced together three cases:
+What AWS charges for incoming data depends on where it comes from. Three cases
+matter here:
 
 1. **From the internet, it is free.** "There is no charge for inbound data
    transfer across all services in all Regions", as the
