@@ -111,7 +111,7 @@ database, and protection against a hosted copy of the Navigator competing
 with the service that funds it.>
 
 The full details are in the
-<a href="https://docs.sparecores.com/#licensing" target="_blank" rel="noopener">Licensing section of our docs</a>.
+<a href="https://docs.sparecores.com/overview#licensing" target="_blank" rel="noopener">Licensing section of our docs</a>.
 
 ## What We Ask of Companies
 
