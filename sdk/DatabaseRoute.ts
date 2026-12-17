@@ -331,6 +331,7 @@ export namespace Database {
         | "upcloud~nl-ams1"
         | "upcloud~no-svg1"
         | "upcloud~pl-waw1"
+        | "upcloud~se-pit1"
         | "upcloud~se-sto1"
         | "upcloud~sg-sin1"
         | "upcloud~uk-lon1"

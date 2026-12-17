@@ -1,7 +1,9 @@
 import {
   Component,
   DestroyRef,
+  ElementRef,
   OnInit,
+  PLATFORM_ID,
   computed,
   inject,
   signal,
@@ -40,7 +42,7 @@ import {
   Vendor,
   VendorDebugInfo,
 } from "../../../../sdk/data-contracts";
-import { PercentPipe } from "@angular/common";
+import { PercentPipe, isPlatformBrowser } from "@angular/common";
 import { PageLimitPipe } from "../../pipes/page-limit-pipe";
 import {
   BenchmarkFamilyFilterValue,
@@ -119,6 +121,32 @@ export class BenchmarkCoverage implements OnInit {
         });
       }
     });
+
+    effect((onCleanup) => {
+      const section = this.listingSection()?.nativeElement;
+      const tableBody = this.listingTableBody()?.nativeElement;
+      if (!section || !tableBody || !isPlatformBrowser(this.platformId)) {
+        this.isListingInView.set(false);
+        this.isListingHeaderPassed.set(false);
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target === section) {
+            this.isListingInView.set(entry.isIntersecting);
+          } else {
+            this.isListingHeaderPassed.set(
+              entry.isIntersecting ||
+                entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0),
+            );
+          }
+        }
+      });
+      observer.observe(section);
+      observer.observe(tableBody);
+      onCleanup(() => observer.disconnect());
+    });
   }
 
   pageTitle = "Benchmark Coverage";
@@ -133,9 +161,20 @@ export class BenchmarkCoverage implements OnInit {
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
   private modalDialog = inject(ModalDialog);
+  private platformId = inject(PLATFORM_ID);
 
   readonly filterModalTemplate = viewChild.required<TemplateRef<unknown>>(
     "filterModalTemplate",
+  );
+
+  readonly listingSection =
+    viewChild<ElementRef<HTMLElement>>("listingSection");
+  readonly listingTableBody =
+    viewChild<ElementRef<HTMLElement>>("listingTableBody");
+  readonly isListingInView = signal(false);
+  readonly isListingHeaderPassed = signal(false);
+  readonly showFloatingActions = computed(
+    () => this.isListingInView() && this.isListingHeaderPassed(),
   );
 
   private filterModalRef: DialogRef | null = null;

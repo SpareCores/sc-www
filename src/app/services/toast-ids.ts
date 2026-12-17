@@ -15,7 +15,6 @@ export const VENDOR_DETAILS_ERROR_TOAST_ID = "vendor-details-error";
 export const DATABASE_DETAILS_ERROR_TOAST_ID = "database-details-error";
 export const SERVER_DETAILS_ERROR_TOAST_ID = "server-details-error";
 export const BENCHMARK_COVERAGE_ERROR_TOAST_ID = "benchmark-coverage-error";
-export const BENCHMARK_WORKLOADS_ERROR_TOAST_ID = "benchmark-workloads-error";
 
 export const ADVISOR_BASELINE_SERVERS_ERROR_TOAST_ID =
   "advisor-baseline-servers-error";

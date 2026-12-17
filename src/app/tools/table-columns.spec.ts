@@ -17,7 +17,7 @@ import {
 const ADVISOR_WORKLOAD_SCORE_TOOLTIP = "Selected workload score.";
 
 const EXPECTED_SERVER_LISTING_COLUMNS: TableColumn[] = [
-  { name: "NAME & PROVIDER", show: true, type: "name" },
+  { name: "NAME & PROVIDER", show: true, locked: true, type: "name" },
   {
     name: "VENDOR",
     show: false,
@@ -179,6 +179,13 @@ const EXPECTED_SERVER_LISTING_COLUMNS: TableColumn[] = [
     orderField: "min_price_spot",
   },
   { name: "STATUS", show: false, type: "text", key: "status" },
+  {
+    name: "RETIREMENT DATE",
+    show: false,
+    type: "text",
+    key: "retirement_date",
+    orderField: "retirement_date",
+  },
 ];
 
 const EXPECTED_SERVER_PRICES_COLUMNS: TableColumn[] = [

@@ -25,6 +25,14 @@
   pointer-events: none;
 }
 
+.lstopo-container svg rect[class^="Group"] {
+  fill: var(--color-sky-950);
+}
+
+.lstopo-container svg text[class^="Group"] {
+  fill: var(--color-white);
+}
+
 .lstopo-container svg rect.L1i,
 .lstopo-container svg rect.L1d,
 .lstopo-container svg rect.L2,

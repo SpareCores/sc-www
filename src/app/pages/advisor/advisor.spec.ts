@@ -59,7 +59,6 @@ describe("Advisor", () => {
   const getServersSelect = jasmine.createSpy("getServersSelect");
   const getServerBenchmarkMeta = jasmine.createSpy("getServerBenchmarkMeta");
   const getBenchmarkConfigs = jasmine.createSpy("getBenchmarkConfigs");
-  const getBenchmarkWorkloads = jasmine.createSpy("getBenchmarkWorkloads");
   const getServerBenchmark = jasmine.createSpy("getServerBenchmark");
   const getServerPrices = jasmine.createSpy("getServerPrices");
   const searchServerPrices = jasmine.createSpy("searchServerPrices");
@@ -99,7 +98,6 @@ describe("Advisor", () => {
     getServersSelect.calls.reset();
     getServerBenchmarkMeta.calls.reset();
     getBenchmarkConfigs.calls.reset();
-    getBenchmarkWorkloads.calls.reset();
     getServerBenchmark.calls.reset();
     getServerPrices.calls.reset();
     searchServerPrices.calls.reset();
@@ -178,6 +176,7 @@ describe("Advisor", () => {
           benchmark_id: "stress_ng:bestn",
           name: "Stress-ng Bestn",
           framework: "stress-ng",
+          higher_is_better: true,
         },
       ],
     });
@@ -187,14 +186,6 @@ describe("Advisor", () => {
           benchmark_id: "stress_ng:bestn",
           config: "{}",
           category: "stress-ng",
-        },
-      ],
-    });
-    getBenchmarkWorkloads.and.resolveTo({
-      body: [
-        {
-          benchmark_id: "stress_ng:bestn",
-          higher_is_better: true,
         },
       ],
     });
@@ -318,7 +309,6 @@ describe("Advisor", () => {
             getServersSelect,
             getServerBenchmarkMeta,
             getBenchmarkConfigs,
-            getBenchmarkWorkloads,
             getServerBenchmark,
             getServerPrices,
             searchServerPrices,
@@ -2403,7 +2393,7 @@ describe("Advisor", () => {
     component.manualOrderBy.set("memory_amount");
     component.manualOrderDir.set(OrderDir.Asc);
 
-    component.clearFilters();
+    component.clearAll();
 
     expect(component.query()).toEqual({});
     expect(component.selectedBaselineServer()).toBeNull();
@@ -2444,32 +2434,127 @@ describe("Advisor", () => {
     component.peakGpuMemoryGiB.set(8);
 
     expect(component.activeFilterCount()).toBe(4);
-    expect(component.advisorFilterCategoryCounts()).toEqual({ advisor: 2 });
+    expect(component.advisorFilterCategoryCounts()).toEqual({
+      baseline: 1,
+      constraints: 1,
+    });
 
-    component.clearFilters();
+    component.clearAll();
 
     expect(component.activeFilterCount()).toBe(0);
   });
 
-  it("clears the filters from the sidebar's outlined red Clear filters button", () => {
-    const clearSpy = spyOn(component, "clearFilters");
-    const clearButton = () =>
-      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-        '.advisor-filter-bar sc-button[data-ph-capture-attribute-sc-event="advisor filters clear"] button',
-      );
+  it("clears the optional filters but keeps the required ones", () => {
+    const baselineServer = component.serverTableRows()[0];
 
-    expect(clearButton()?.classList).toContain("sc-button--outline");
-    expect(clearButton()?.classList).toContain("sc-button--danger");
-    expect(clearButton()?.disabled).toBeTrue();
+    component.query.set({ vendor: ["aws"] });
+    component.selectedBaselineServer.set(baselineServer);
+    component.baselineServerInput.set("aws large");
+    component.optimizationGoal.set("performance");
+    component.averageCpuUtilization.set(70);
+    component.minimumMemoryGiB.set(4);
+    component.peakGpuMemoryGiB.set(8);
+    component.limitToSameArchitecture.set(true);
+    component.limitToSameCpuAllocation.set(true);
+    component.isPriceAllocationEnabled.set(true);
+    component.isBaselineRegionEnabled.set(true);
+    component.page.set(3);
+
+    component.clearFilters();
+    TestBed.tick();
+
+    expect(component.derivedMinimumMemoryGiB()).not.toBeNull();
+    expect(component.selectedBaselineServer()).toBe(baselineServer);
+    expect(component.baselineServerInput()).toBe("aws large");
+    expect(component.optimizationGoal()).toBe("performance");
+    expect(component.averageCpuUtilization()).toBe(70);
+    expect(component.query()).toEqual({});
+    expect(component.minimumMemoryGiB()).toBe(
+      component.derivedMinimumMemoryGiB(),
+    );
+    expect(component.peakGpuMemoryGiB()).toBe(0);
+    expect(component.limitToSameArchitecture()).toBeFalse();
+    expect(component.limitToSameCpuAllocation()).toBeFalse();
+    expect(component.isPriceAllocationEnabled()).toBeFalse();
+    expect(component.isBaselineRegionEnabled()).toBeFalse();
+    expect(component.page()).toBe(1);
+    expect(component.canClearFilters()).toBeFalse();
+    expect(component.activeFilterCount()).toBe(3);
+  });
+
+  it("keeps the sidebar on the applied filters while the filter modal is open", () => {
+    const closed = openFilterModalWithDialog();
+    component.query.set({ vendor: ["aws"] });
+    component.baselineServerInput.set("aws");
+
+    expect(component.sidebarQuery()).toEqual({});
+    expect(
+      component
+        .sidebarCustomControls()
+        .find((control) => control.name === "baseline_server")?.inputValue,
+    ).toBe("");
+    expect(component.sidebarActiveFilterCount()).toBe(0);
+
+    closed.next(true);
+
+    expect(component.sidebarQuery()).toEqual({ vendor: ["aws"] });
+    expect(
+      component
+        .sidebarCustomControls()
+        .find((control) => control.name === "baseline_server")?.inputValue,
+    ).toBe("aws");
+  });
+
+  it("leaves the query to the filter modal's Apply when clearing from the modal", () => {
+    component.query.set({ vendor: ["aws"] });
+    component.optimizationGoal.set("performance");
+    component.peakGpuMemoryGiB.set(8);
+
+    component.clearFilterControls();
+
+    expect(component.query()).toEqual({ vendor: ["aws"] });
+    expect(component.peakGpuMemoryGiB()).toBe(0);
+    expect(component.optimizationGoal()).toBe("performance");
+
+    component.clearAllControls();
+
+    expect(component.query()).toEqual({ vendor: ["aws"] });
+    expect(component.optimizationGoal()).toBe("cost");
+  });
+
+  it("clears from the sidebar's outlined red Clear filters and Clear all buttons", () => {
+    const clearFiltersSpy = spyOn(component, "clearFilters");
+    const clearAllSpy = spyOn(component, "clearAll");
+    const button = (event: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+        `.advisor-filter-bar sc-button[data-ph-capture-attribute-sc-event="${event}"] button`,
+      );
+    const clearFiltersButton = () =>
+      button("advisor filters clear keep required");
+    const clearAllButton = () => button("advisor filters clear");
+
+    for (const clearButton of [clearFiltersButton(), clearAllButton()]) {
+      expect(clearButton?.classList).toContain("sc-button--outline");
+      expect(clearButton?.classList).toContain("sc-button--danger");
+      expect(clearButton?.disabled).toBeTrue();
+    }
+
+    component.optimizationGoal.set("performance");
+    fixture.detectChanges();
+
+    expect(clearFiltersButton()?.disabled).toBeTrue();
+    expect(clearAllButton()?.disabled).toBeFalse();
 
     component.limitToSameArchitecture.set(true);
     fixture.detectChanges();
 
-    expect(clearButton()?.disabled).toBeFalse();
+    expect(clearFiltersButton()?.disabled).toBeFalse();
 
-    clearButton()?.click();
+    clearFiltersButton()?.click();
+    clearAllButton()?.click();
 
-    expect(clearSpy).toHaveBeenCalled();
+    expect(clearFiltersSpy).toHaveBeenCalled();
+    expect(clearAllSpy).toHaveBeenCalled();
   });
 
   it("opens the filter modal once from the floating Filters button until it closes", () => {
@@ -2528,6 +2613,36 @@ describe("Advisor", () => {
 
     expect(component.filterModalApplyDisabledReason()).toBeNull();
   }));
+
+  it("lets the filter modal apply only after Clear all emptied the required fields", fakeAsync(() => {
+    const required = "Fill in the required fields first.";
+
+    selectBaselineServer();
+    openFilterModalWithDialog();
+
+    expect(component.filterModalApplyDisabledReason()).toBe(required);
+
+    component.clearAllControls();
+
+    expect(component.filterModalApplyDisabledReason()).toBeNull();
+
+    component.baselineServerInput.set("aws");
+
+    expect(component.filterModalApplyDisabledReason()).toBe(required);
+
+    component.baselineServerInput.set("");
+    component.benchmarkConfigInput.set("gzip");
+
+    expect(component.filterModalApplyDisabledReason()).toBe(required);
+  }));
+
+  it("keeps the filter modal's Apply disabled on a fresh page", () => {
+    openFilterModalWithDialog();
+
+    expect(component.filterModalApplyDisabledReason()).toBe(
+      "Fill in the required fields first.",
+    );
+  });
 
   function openFilterModalWithDialog(): Subject<unknown> {
     const closed = new Subject<unknown>();

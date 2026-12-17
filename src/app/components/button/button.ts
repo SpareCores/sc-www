@@ -48,7 +48,7 @@ export class Button {
   type = input<"button" | "submit" | "reset">("button");
   disabled = input(false);
   href = input<string | null>(null);
-  routerLink = input<string | any[] | null>(null);
+  link = input<string | any[] | null>(null);
   queryParams = input<Record<string, any> | null>(null);
   target = input<string | null>(null);
   rel = input<string | null>(null);

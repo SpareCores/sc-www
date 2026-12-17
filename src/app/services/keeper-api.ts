@@ -6,6 +6,8 @@ import { Server } from "../../../sdk/Server";
 import { Servers } from "../../../sdk/Servers";
 import {
   AssistServerFiltersAiAssistServerFiltersGetParams,
+  GetStatsStatsGetData,
+  GetStatsStatsGetParams,
   GetDatabaseBenchmarksDatabaseVendorDatabaseBenchmarksGetData,
   GetDatabasePricesDatabaseVendorDatabasePricesGetData,
   GetDatabasePricesDatabaseVendorDatabasePricesGetParams,
@@ -28,7 +30,7 @@ import { V2 } from "../../../sdk/V2";
 import { TrafficPrices } from "../../../sdk/TrafficPrices";
 import { BenchmarkConfigs } from "../../../sdk/BenchmarkConfigs";
 import { Debug } from "../../../sdk/Debug";
-import { BenchmarkScoreStats } from "../../../sdk/BenchmarkScoreStats";
+import { Stats } from "../../../sdk/Stats";
 import { Databases } from "../../../sdk/Databases";
 import { Database } from "../../../sdk/Database";
 import type { RequestParams } from "../../../sdk/http-client";
@@ -74,10 +76,9 @@ export class KeeperAPI {
   public BenchmarksController: BenchmarkConfigs = new BenchmarkConfigs(
     this.httpClient,
   );
-  public BenchmarkScoreStatsController: BenchmarkScoreStats =
-    new BenchmarkScoreStats(this.httpClient);
   public V2Controller: V2 = new V2(this.httpClient);
   public debugController: Debug = new Debug(this.httpClient);
+  public StatsController: Stats = new Stats(this.httpClient);
 
   public getServerV2(
     vendor: string,
@@ -291,12 +292,6 @@ export class KeeperAPI {
     return this.TableController.tableBenchmarkTableBenchmarkGet(params);
   }
 
-  public getBenchmarkWorkloads(params: RequestParams = {}): Promise<any> {
-    return this.BenchmarkScoreStatsController.getBenchmarkScoreStatsBenchmarkScoreStatsGet(
-      params,
-    );
-  }
-
   public getStorages(params: RequestParams = {}): Promise<any> {
     return this.TableController.tableStorageTableStorageGet(params);
   }
@@ -325,6 +320,16 @@ export class KeeperAPI {
     return this.BenchmarksController.searchBenchmarkConfigsBenchmarkConfigsGet(
       params,
     );
+  }
+
+  public getStats(
+    query: GetStatsStatsGetParams,
+    params: RequestParams = {},
+  ): Promise<KeeperApiResponse<GetStatsStatsGetData>> {
+    return this.StatsController.getStatsStatsGet(
+      query,
+      params,
+    ) as unknown as Promise<KeeperApiResponse<GetStatsStatsGetData>>;
   }
 
   public getDebugInfo(params: RequestParams = {}): Promise<any> {

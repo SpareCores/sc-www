@@ -94,14 +94,6 @@ export const routes: Routes = [
   },
 
   {
-    path: "navigator/benchmark-workloads",
-    loadComponent: () =>
-      import("./pages/benchmark-workloads/benchmark-workloads").then(
-        (c) => c.BenchmarkWorkloads,
-      ),
-  },
-
-  {
     path: "article/:id",
     loadComponent: () =>
       import("./pages/article/article").then((m) => m.Article),

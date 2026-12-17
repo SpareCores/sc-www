@@ -112,6 +112,14 @@ describe("Advisor page", () => {
       .should("have.length.greaterThan", 0)
       .first()
       .click();
+    cy.get("@baselineServerInput")
+      .closest(".custom-autocomplete")
+      .find(".custom-autocomplete__option")
+      .should("not.exist");
+    cy.get("@baselineServerInput")
+      .closest(".custom-autocomplete")
+      .find(".custom-autocomplete__selected")
+      .should("contain.text", "vCPU");
 
     cy.get("@baselineWorkloadInput", { timeout: 10000 }).should("be.focused");
   });
@@ -126,7 +134,7 @@ describe("Advisor filter modal", () => {
     cy.get(FILTER_MODAL).should("be.visible");
 
     cy.get(FILTER_MODAL)
-      .find('[id="filter_modal_filter_tab_advisor"]')
+      .find('[id="filter_modal_filter_tab_baseline"]')
       .should("have.attr", "aria-selected", "true");
     cy.get(FILTER_MODAL).find(APPLY_FILTERS_BUTTON).should("be.disabled");
 

@@ -16,8 +16,20 @@ describe("VendorDetails", () => {
   let component: VendorDetails;
   let fixture: ComponentFixture<VendorDetails>;
   const getVendors = jasmine.createSpy("getVendors");
+  const getStats = jasmine.createSpy("getStats");
+
+  function browseButtonLabels(): (string | null)[] {
+    const element: HTMLElement = fixture.nativeElement;
+    return Array.from(element.querySelectorAll("sc-button")).map((button) =>
+      button.getAttribute("label"),
+    );
+  }
 
   beforeEach(async () => {
+    getStats.calls.reset();
+    getStats.and.resolveTo({
+      body: { total_zones: 3, total_servers: 10, total_databases: 4 },
+    });
     getVendors.calls.reset();
     getVendors.and.resolveTo({
       body: [
@@ -78,49 +90,7 @@ describe("VendorDetails", () => {
                   },
                 ],
               }),
-            getZones: () =>
-              Promise.resolve({
-                body: [
-                  {
-                    vendor_id: "aws",
-                    region_id: "us-east-1",
-                    zone_id: "us-east-1a",
-                  },
-                  {
-                    vendor_id: "gcp",
-                    region_id: "us-central1",
-                    zone_id: "us-central1-a",
-                  },
-                ],
-              }),
-            getDebugInfo: () =>
-              Promise.resolve({
-                body: {
-                  vendors: [
-                    {
-                      vendor_id: "aws",
-                      all: 10,
-                      active: 8,
-                      evaluated: 5,
-                      missing: 3,
-                      inactive: 2,
-                    },
-                    {
-                      vendor_id: "gcp",
-                      all: 7,
-                      active: 6,
-                      evaluated: 4,
-                      missing: 1,
-                      inactive: 1,
-                    },
-                  ],
-                },
-              }),
-            searchDatabases: () =>
-              Promise.resolve({
-                body: [],
-                headers: { get: () => "4" },
-              }),
+            getStats,
           },
         },
       ],
@@ -147,10 +117,79 @@ describe("VendorDetails", () => {
     ]);
     expect(component.breadcrumbs[2].url).toBe("/vendors/aws");
     expect(component.regionCount).toBe(1);
-    expect(component.zoneCount).toBe(1);
+    expect(component.zoneCount).toBe(3);
     expect(component.serverCount).toBe(10);
     expect(component.databaseCount).toBe(4);
+    expect(getStats).toHaveBeenCalledWith({
+      vendor: "aws",
+      tables: ["zones", "servers", "databases"],
+    });
+    expect(browseButtonLabels()).toEqual(
+      jasmine.arrayContaining(["Browse servers", "Browse databases"]),
+    );
   });
+
+  it("hides the record counts when the stats request fails", async () => {
+    getStats.and.rejectWith({ status: 500 });
+
+    fixture = TestBed.createComponent(VendorDetails);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    fixture.detectChanges();
+
+    expect(component.vendor?.vendor_id).toBe("aws");
+    expect(component.zoneCount).toBe(0);
+    expect(component.serverCount).toBe(0);
+    expect(component.databaseCount).toBe(0);
+    expect(component.features.map((feature) => feature.name)).toEqual([
+      "Regions",
+    ]);
+    expect(browseButtonLabels()).not.toContain("Browse servers");
+    expect(browseButtonLabels()).not.toContain("Browse databases");
+  });
+
+  it("hides the record counts missing from the stats response", async () => {
+    getStats.and.resolveTo({ body: { total_servers: 10 } });
+
+    fixture = TestBed.createComponent(VendorDetails);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.zoneCount).toBe(0);
+    expect(component.serverCount).toBe(10);
+    expect(component.databaseCount).toBe(0);
+    expect(component.features.map((feature) => feature.name)).toEqual([
+      "Regions",
+      "Servers",
+    ]);
+  });
+
+  it("replaces the record counts when the vendor changes", fakeAsync(() => {
+    tick();
+    getStats.and.resolveTo({
+      body: { total_zones: 2, total_servers: 5, total_databases: 0 },
+    });
+
+    component["loadVendor"]("gcp");
+    tick();
+
+    expect(component.vendor?.vendor_id).toBe("gcp");
+    expect(getStats).toHaveBeenCalledWith({
+      vendor: "gcp",
+      tables: ["zones", "servers", "databases"],
+    });
+    expect(component.zoneCount).toBe(2);
+    expect(component.serverCount).toBe(5);
+    expect(component.databaseCount).toBe(0);
+    expect(component.features.map((feature) => feature.name)).toEqual([
+      "Regions",
+      "Zones",
+      "Servers",
+    ]);
+  }));
 
   it("shows http error toast when vendor load fails with 500", async () => {
     const toastService = TestBed.inject(Toast);

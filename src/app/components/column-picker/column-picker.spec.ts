@@ -59,4 +59,20 @@ describe("ColumnPicker", () => {
     ]);
     expect(fixture.componentInstance.columns[1].show).toBe(false);
   });
+
+  it("disables the checkbox of a locked column", () => {
+    fixture.componentInstance.columns = [
+      { name: "NAME", show: true, locked: true },
+      { name: "PRICE", show: false },
+    ] as TableColumn[];
+    fixture.detectChanges();
+    trigger().click();
+    fixture.detectChanges();
+
+    const checkboxes = document.querySelectorAll<HTMLInputElement>(
+      "#column_options input[type=checkbox]",
+    );
+    expect(checkboxes[0].disabled).toBe(true);
+    expect(checkboxes[1].disabled).toBe(false);
+  });
 });

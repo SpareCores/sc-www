@@ -37,10 +37,6 @@ describe("AboutNavigator", () => {
     expect(showSpy).toHaveBeenCalledOnceWith(
       component.tooltip.nativeElement,
       jasmine.any(Object),
-      {
-        left: "anchor-right",
-        top: "anchor-above",
-      },
     );
 
     component.hideTooltip();

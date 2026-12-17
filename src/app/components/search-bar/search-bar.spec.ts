@@ -169,6 +169,28 @@ describe("SearchBar", () => {
     expect(storageCategory.textContent).toContain("Storage size");
   });
 
+  it("resets parameters outside the displayed categories", () => {
+    fixture.componentRef.setInput("deferChanges", true);
+    fixture.componentRef.setInput("filterCategories", [
+      { category_id: "advisor", name: "Advisor", icon: "bot" },
+    ]);
+    fixture.componentRef.setInput("searchParameters", [
+      {
+        name: "vcpus_min",
+        modelValue: null,
+        schema: { category_id: "processor", title: "vCPUs", type: "integer" },
+      },
+    ] as SearchBarParameter[]);
+    fixture.componentRef.setInput("query", { vcpus_min: 4 });
+    fixture.detectChanges();
+
+    expect(component.buildQuery()).toEqual({ vcpus_min: 4 });
+
+    component.resetAll();
+
+    expect(component.buildQuery()).toEqual({});
+  });
+
   it("expands the overridden category when a placed parameter has an active value", () => {
     const filterCategories = [
       {

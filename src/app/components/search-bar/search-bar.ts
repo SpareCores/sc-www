@@ -523,8 +523,8 @@ export class SearchBar implements OnInit, OnDestroy {
   }
 
   resetAll() {
-    this.filterCategories().forEach((category) => {
-      this.resetCategoryValues(category);
+    this.searchParameters().forEach((parameter) => {
+      this.resetParameterValue(parameter);
     });
     this.filterServers();
   }
@@ -728,24 +728,29 @@ export class SearchBar implements OnInit, OnDestroy {
   private resetCategoryValues(category: SearchBarFilterCategory) {
     this.searchParameters().forEach((parameter) => {
       if (
-        this.getResolvedParameterCategory(parameter) !== category.category_id ||
-        this.isParameterDisabled(parameter.name)
+        this.getResolvedParameterCategory(parameter) === category.category_id
       ) {
-        return;
+        this.resetParameterValue(parameter);
       }
-
-      if (this.getParameterType(parameter) === "country") {
-        this.countryMetadata.update((countries) =>
-          countries.map((country) => ({ ...country, selected: false })),
-        );
-        this.continentMetadata.forEach((continent) => {
-          continent.selected = false;
-        });
-      }
-
-      parameter.modelValue = getParameterResetValue(parameter);
-      delete this.parameterDraftValues[parameter.name];
     });
+  }
+
+  private resetParameterValue(parameter: SearchBarParameter) {
+    if (this.isParameterDisabled(parameter.name)) {
+      return;
+    }
+
+    if (this.getParameterType(parameter) === "country") {
+      this.countryMetadata.update((countries) =>
+        countries.map((country) => ({ ...country, selected: false })),
+      );
+      this.continentMetadata.forEach((continent) => {
+        continent.selected = false;
+      });
+    }
+
+    parameter.modelValue = getParameterResetValue(parameter);
+    delete this.parameterDraftValues[parameter.name];
   }
 
   getParameterTrackId(parameter: SearchBarParameter): string {
@@ -1153,7 +1158,6 @@ export class SearchBar implements OnInit, OnDestroy {
   showTooltip(
     event: Element | Event,
     content: string,
-    autoHide = false,
     variant: TooltipVariant = "default",
   ) {
     this.tooltipContent = content;
@@ -1167,12 +1171,6 @@ export class SearchBar implements OnInit, OnDestroy {
       },
       variant,
     );
-
-    if (autoHide) {
-      setTimeout(() => {
-        this.hideTooltip();
-      }, 3000);
-    }
   }
 
   hideTooltip() {

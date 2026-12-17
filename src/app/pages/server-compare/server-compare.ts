@@ -718,8 +718,8 @@ export class ServerCompare implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  showTooltip(el: Element | Event, content?: string, autoHide = false) {
-    const didShow = this.tooltipService.showIfPresent({
+  showTooltip(el: Element | Event, content?: string) {
+    this.tooltipService.showIfPresent({
       tooltipElement: this.tooltip?.nativeElement,
       anchor: el,
       content,
@@ -727,12 +727,6 @@ export class ServerCompare implements OnInit, AfterViewInit, OnDestroy {
         this.tooltipContent = tooltipContent;
       },
     });
-
-    if (didShow && autoHide) {
-      setTimeout(() => {
-        this.hideTooltip();
-      }, 3000);
-    }
   }
 
   showTooltipChart(el: Element | Event, type: string) {

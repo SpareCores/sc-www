@@ -32,5 +32,7 @@ export const DEFAULT_EMBEDDABLE_WIDGETS = [
   { id: "redis", name: "Redis" },
 ];
 
+export const LSTOPO_SCROLL_TIMEOUT_MS = 3000;
+
 export const DEFAULT_SERVER_DETAILS_ERROR_MESSAGE =
   "Failed to load server details. Please try again later.";

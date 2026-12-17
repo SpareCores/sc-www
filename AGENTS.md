@@ -20,13 +20,13 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 
 ### Commands & Dependencies
 
-- You may run non-mutating checks: `npm run prettier:check`, `npm run lint`, `npm run build`, `npm run test:ci`, and `npx prettier --write` on files you changed. Run anything else (e.g. `ng serve`, Cypress) only when explicitly requested.
+- You may run non-mutating checks: `npm run prettier:check`, `npm run lint`, `npm run build`, `npm run test:ci`, read-only `gh` queries (`gh api` GET requests, `gh pr view`, `gh pr list`), and `npx prettier --write` on files you changed. Run anything else (e.g. `ng serve`, Cypress) only when explicitly requested.
 - Never add, remove, or upgrade packages, and never run `npm install`, `uninstall`, or `update`. Ask the user and let them update the lockfile.
 
 ### Context & Tool Management
 
-- Read and edit only files explicitly referenced by the task or tagged by the user, unless the user approved a plan for a multi-file change; list those files in the plan. `CHANGELOG.md` and `.agents/changelog.md` are always in scope when documenting a user-facing change.
-- Do not perform blind repository-wide scans. Use targeted search or symbol lookup only when a missing import, type interface, or dependency blocks immediate execution.
+- Read and edit only files explicitly referenced by the task or tagged by the user, unless the user approved a plan for a multi-file change; list those files in the plan. `CHANGELOG.md`, `.agents/changelog.md` and `docs/user-guide/` are always in scope when documenting a user-facing change.
+- Do not perform blind repository-wide scans. Use targeted search or symbol lookup only when a missing import, type interface, or dependency blocks immediate execution. Searching `docs/user-guide/` for a changed feature is always allowed.
 - Ignore structural config files unless directly required. You are explicitly allowed to inspect `src/app/services/keeper-api.ts` to resolve server endpoints.
 - Store plans in `.claude/plans/` with a descriptive kebab-case file name prefixed by the Linear ID from the branch name and stating the plan's subject (e.g. `dev-1045-clerk-posthog-lazy-load-review-fixes.md`); never use random or generated names.
 - Save reviews and audit reports in `.claude/reviews/`, never in the repository root.
@@ -43,6 +43,12 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 - Document every user-facing change (new features, UI/UX improvements, visible fixes, new articles and slides) in `CHANGELOG.md` in the same PR.
 - Read `.agents/changelog.md` before editing `CHANGELOG.md`; it defines the sections, entry style and formatting.
 
+### User Guide
+
+- When a change renames, moves, removes or otherwise changes a feature, control, label, limit or rule, search `docs/user-guide/` for it and update the pages that describe it in the same PR, matching their style and fixing links to removed sections.
+- Describe new user-facing features in the guide too, on the page that covers their area, as a baseline for the maintainer to polish. Add a new page, linked from `index.md`, only if no page fits.
+- Never add, replace or delete the guide's screenshots (`*.webp`) or edit their alt text; list outdated ones, and ones a new feature needs, under Details in the PR description and in your reply.
+
 ### Formatting
 
 - Follow the repo's Prettier defaults (`npm run prettier:check`): double quotes, semicolons, trailing commas, 2-space indentation, 80-character lines.
@@ -58,6 +64,7 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 - Linear IDs are tracked via the branch name; add one to the message only when referencing a different issue.
 - Order commits so each one builds on its own.
 - Open PRs as drafts, and never mark one ready for review. Use `.github/pull_request_template.md` for the PR description. Leave the Summary for the author to write in their own words, and put your own text under Details, marked as AI-generated (e.g. "From AI:"). Tick only the checks that were actually done, and never tick "Read every changed line myself" for the author.
+- Title a PR `<Linear ID> <Linear issue title>`, e.g. `DEV-1304 Drop /debug calls from vendor pages`: the ID in uppercase from the branch name, and the title from the Linear issue. Never use a commit subject or the Conventional Commits format as the PR title. If the branch name has no Linear ID or the Linear issue cannot be read, ask for the title.
 - **Never add `Co-Authored-By` or any other AI attribution trailer** to commits or PR descriptions, even if older commits contain one.
 
 ### Auth (Clerk)
@@ -106,7 +113,7 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
   - _Static example_: `<svg lucideCircleCheck></svg>`
   - _Dynamic example_: `<svg [lucideIcon]="item.icon"></svg>`
   - Icons used by name must be registered in `lucideIcons` (`src/app/lucide-icons.ts`).
-  - Brand icons (`github`, `linkedin`, `twitter`, `facebook`, `youtube`) are custom definitions in that file with no static directive; use them by name, e.g. `<svg lucideIcon="github"></svg>`.
+  - Brand icons (`github`, `linkedin`, `twitter`, `youtube`) are custom definitions in that file with no static directive; use them by name, e.g. `<svg lucideIcon="github"></svg>`.
 - **Analytics**: Always use PostHog autocapture HTML attributes (for example: `data-ph-capture-attribute-sc-event="landing slot machine start"` + context targets like `data-ph-capture-attribute-slot-machine-action="start"`). Avoid manual TS tracking.
 
 ## Styling (`*.html`, `*.css`)
@@ -118,6 +125,6 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 - Shared classes use the `sc-` prefix with BEM modifiers (`sc-card`, `sc-card--primary`) and live in `src/styles/components/*.css`, imported from `src/styles.css` with `layer(components)`. Layered rules lose to utilities and to unlayered component CSS; only the embedded chart overflow rule in `src/styles.css` is unlayered on purpose. Page-specific `innerHTML` styles (e.g. `src/styles/prose.css`) load through the pages' `styleUrls`, not the global stylesheet.
 - Colors come from theme tokens (utilities or `var(--color-*)`). Never add hex or `rgb()` literals outside `src/styles/theme.css` and `src/app/components/charts/shared/chart-colors.constants.ts`, except inside data-URI SVG images, which cannot read CSS variables; add new colors as OKLCH tokens in `theme.css`.
 - Use Tailwind's default breakpoints (`sm` to `2xl`) mobile-first, through variants or `@media (width >= theme(--breakpoint-*))`; never raw pixel media queries or custom `--breakpoint-*` tokens.
-- Handle responsive sizing and layout in CSS, not with script viewport checks (`matchMedia`, breakpoint signals). When a component input differs per breakpoint, render both variants and toggle them with `hidden`/`sm:flex`-style utilities. Behavior state that depends on the viewport (e.g. collapsing a sidebar on mobile) may use `watchBelowBreakpoint` (`src/app/tools/breakpoints.ts`), which reads the viewport only after hydration.
+- Handle responsive sizing and layout in CSS, not with script viewport checks (`matchMedia`, breakpoint signals). When a component input differs per breakpoint, render both variants and toggle them with `hidden`/`sm:flex`-style utilities.
 - Use `::ng-deep` only for third-party markup (e.g. SurveyJS) and `innerHTML` content. Style child components through inputs, host classes or shared classes, and do not add `ViewEncapsulation.None`.
 - There is no dark mode; never add `dark:` variants.

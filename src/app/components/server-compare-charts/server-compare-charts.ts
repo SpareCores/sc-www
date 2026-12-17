@@ -589,9 +589,9 @@ export class ServerCompareCharts implements OnChanges, OnDestroy {
     }
   }
 
-  showTooltip(el: Element | Event, content?: string, autoHide = false) {
+  showTooltip(el: Element | Event, content?: string) {
     this.tooltipHtml = "";
-    const didShow = this.tooltipService.showIfPresent({
+    this.tooltipService.showIfPresent({
       tooltipElement: this.tooltip?.nativeElement,
       anchor: el,
       content,
@@ -599,12 +599,6 @@ export class ServerCompareCharts implements OnChanges, OnDestroy {
         this.tooltipContent = tooltipContent;
       },
     });
-
-    if (didShow && autoHide) {
-      setTimeout(() => {
-        this.hideTooltip();
-      }, 3000);
-    }
   }
 
   showWarningTooltip(el: Element | Event, content?: string) {
