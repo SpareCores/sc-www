@@ -2,8 +2,8 @@ import { Component } from "@angular/core";
 import { ThemeText } from "../../components/theme-text/theme-text";
 import {
   LucideBookText,
+  LucideCircleChevronsRight,
   LucideDynamicIcon,
-  LucideGauge,
   LucideMail,
 } from "@lucide/angular";
 import { RouterLink } from "@angular/router";
@@ -13,8 +13,8 @@ import { RouterLink } from "@angular/router";
   imports: [
     ThemeText,
     LucideBookText,
+    LucideCircleChevronsRight,
     LucideDynamicIcon,
-    LucideGauge,
     LucideMail,
     RouterLink,
   ],
