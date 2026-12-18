@@ -46,7 +46,7 @@ li {
 }
 
 .header_panel {
-  @apply absolute top-full z-10 mt-2.5;
+  @apply absolute top-full z-10 pt-2.5;
 }
 
 .header_panel--center {
