@@ -118,9 +118,11 @@ The full details are in the
 None of the code or data licenses requires you to pay us: the code and raw
 data allow commercial use, and the API is free under a
 <a href="https://docs.sparecores.com/api#fair-use--commercial-use" target="_blank" rel="noopener">fair use policy</a>.
-The compiled database is the exception. Companies with $1M or more in annual
-revenue, and anyone building a competing service, need a commercial agreement
-to use it in production.
+The compiled database is the exception for releases still under BSL 1.1, which
+are less than three years old. Companies with $1M or more in annual revenue, and
+anyone building a competing service, need a commercial agreement to use those
+releases in production. Older releases are under CC BY-SA 4.0 and need no
+agreement.
 
 If our data creates value for your company, please consider using our managed
 services. That pays for the benchmark runs.
