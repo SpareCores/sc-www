@@ -76,11 +76,11 @@ describe("Header", () => {
       "Servers",
       "GPU",
       "Retiring",
+      "Server Comparisons",
       "Databases",
+      "Database Comparisons",
       "Storage Prices",
       "Traffic Prices",
-      "Server Comparisons",
-      "Database Comparisons",
     ]);
   });
 
@@ -116,8 +116,8 @@ describe("Header", () => {
       "Partners",
       "Blog",
       "Talks & Slides",
-      "Book a Call",
       "Design",
+      "Book a Call",
     ]);
   });
 

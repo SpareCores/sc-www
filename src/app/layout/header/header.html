@@ -333,11 +333,27 @@
         </a>
       </li>
       <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/servers/compare">
+          <span class="navbar_icon">
+            <svg lucideScale class="h-4 w-4"></svg>
+          </span>
+          Server Comparisons
+        </a>
+      </li>
+      <li class="py-2 ml-6">
         <a class="navbar_link" routerLink="/databases">
           <span class="navbar_icon">
             <svg lucideDatabase class="h-4 w-4"></svg>
           </span>
           Databases
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/databases/compare">
+          <span class="navbar_icon">
+            <svg lucideScale class="h-4 w-4"></svg>
+          </span>
+          Database Comparisons
         </a>
       </li>
       <li class="py-2 ml-6">
@@ -354,22 +370,6 @@
             <svg lucideArrowUpDown class="h-4 w-4"></svg>
           </span>
           Traffic Prices
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/servers/compare">
-          <span class="navbar_icon">
-            <svg lucideScale class="h-4 w-4"></svg>
-          </span>
-          Server Comparisons
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/databases/compare">
-          <span class="navbar_icon">
-            <svg lucideScale class="h-4 w-4"></svg>
-          </span>
-          Database Comparisons
         </a>
       </li>
       <li class="py-2">
@@ -515,20 +515,20 @@
         </a>
       </li>
       <li class="py-2 ml-6">
-        <button type="button" id="meeting-header-menu" class="navbar_link">
-          <span class="navbar_icon">
-            <svg lucideCalendarDays class="h-4 w-4"></svg>
-          </span>
-          Book a Call
-        </button>
-      </li>
-      <li class="py-2 ml-6">
         <a class="navbar_link" routerLink="/design">
           <span class="navbar_icon">
             <svg lucidePalette class="h-4 w-4"></svg>
           </span>
           Design
         </a>
+      </li>
+      <li class="py-2 ml-6">
+        <button type="button" id="meeting-header-menu" class="navbar_link">
+          <span class="navbar_icon">
+            <svg lucideCalendarDays class="h-4 w-4"></svg>
+          </span>
+          Book a Call
+        </button>
       </li>
     </ul>
   </div>
@@ -623,11 +623,28 @@
         </a>
       </li>
       <li>
+        <a class="navbar_link" routerLink="/servers/compare">
+          <span class="navbar_icon">
+            <svg lucideScale class="h-4 w-4"></svg>
+          </span>
+          Server Comparisons
+        </a>
+      </li>
+      <hr />
+      <li>
         <a class="navbar_link" routerLink="/databases">
           <span class="navbar_icon">
             <svg lucideDatabase class="h-4 w-4"></svg>
           </span>
           Databases
+        </a>
+      </li>
+      <li>
+        <a class="navbar_link" routerLink="/databases/compare">
+          <span class="navbar_icon">
+            <svg lucideScale class="h-4 w-4"></svg>
+          </span>
+          Database Comparisons
         </a>
       </li>
       <hr />
@@ -645,23 +662,6 @@
             <svg lucideArrowUpDown class="h-4 w-4"></svg>
           </span>
           Traffic Prices
-        </a>
-      </li>
-      <hr />
-      <li>
-        <a class="navbar_link" routerLink="/servers/compare">
-          <span class="navbar_icon">
-            <svg lucideScale class="h-4 w-4"></svg>
-          </span>
-          Server Comparisons
-        </a>
-      </li>
-      <li>
-        <a class="navbar_link" routerLink="/databases/compare">
-          <span class="navbar_icon">
-            <svg lucideScale class="h-4 w-4"></svg>
-          </span>
-          Database Comparisons
         </a>
       </li>
     </ul>
@@ -807,20 +807,21 @@
         </a>
       </li>
       <li class="py-2">
-        <button type="button" id="meeting-header-demo" class="navbar_link">
-          <span class="navbar_icon">
-            <svg lucideCalendarDays class="h-4 w-4"></svg>
-          </span>
-          Book a Call
-        </button>
-      </li>
-      <li class="py-2">
         <a class="navbar_link" routerLink="/design">
           <span class="navbar_icon">
             <svg lucidePalette class="h-4 w-4"></svg>
           </span>
           Design
         </a>
+      </li>
+      <hr />
+      <li class="py-2">
+        <button type="button" id="meeting-header-demo" class="navbar_link">
+          <span class="navbar_icon">
+            <svg lucideCalendarDays class="h-4 w-4"></svg>
+          </span>
+          Book a Call
+        </button>
       </li>
     </ul>
   </div>
