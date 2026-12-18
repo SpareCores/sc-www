@@ -7,6 +7,7 @@ import { Header } from "./header";
 import { CompareSelection } from "../../services/compare-selection";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 import { AuthState } from "../../core/auth";
+import { NeetoCal } from "../../services/neeto-cal";
 
 describe("Header", () => {
   let component: Header;
@@ -305,6 +306,154 @@ describe("Header", () => {
     expect(
       panel.closest(".relative")?.querySelector("#about_button"),
     ).not.toBeNull();
+  });
+
+  it("shows a trailing chevron on the labelled menu triggers only", () => {
+    const auth = TestBed.inject(AuthState);
+    spyOn(auth, "isAuthenticated").and.returnValue(true);
+    const serverCompare = TestBed.inject(CompareSelection);
+    serverCompare.selectedForCompare = [
+      {
+        display_name: "m7a.4xlarge",
+        vendor: "aws",
+        server: "m7a.4xlarge",
+        zonesRegions: [],
+      },
+      {
+        display_name: "t2d-standard-16",
+        vendor: "gcp",
+        server: "t2d-standard-16",
+        zonesRegions: [],
+      },
+    ];
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+
+    for (const id of ["#about_button", "#navigator_button", "#auth_button"]) {
+      expect(
+        element.querySelector(`${id} .sc-button__trailing-icon`),
+      ).not.toBeNull();
+    }
+    expect(element.querySelector("#compare_button")).not.toBeNull();
+    expect(
+      element.querySelector("#compare_button .sc-button__trailing-icon"),
+    ).toBeNull();
+  });
+
+  it("opens the header menus on mouse hover", () => {
+    const serverCompare = TestBed.inject(CompareSelection);
+    serverCompare.selectedForCompare = [
+      {
+        display_name: "m7a.4xlarge",
+        vendor: "aws",
+        server: "m7a.4xlarge",
+        zonesRegions: [],
+      },
+      {
+        display_name: "t2d-standard-16",
+        vendor: "gcp",
+        server: "t2d-standard-16",
+        zonesRegions: [],
+      },
+    ];
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+
+    for (const [trigger, panel] of [
+      ["#navigator_button", "#navigator_options"],
+      ["#compare_button", "#compare_options"],
+    ]) {
+      element
+        .querySelector(trigger)
+        ?.dispatchEvent(
+          new PointerEvent("pointerenter", { pointerType: "mouse" }),
+        );
+      fixture.detectChanges();
+
+      expect(element.querySelector(panel)?.closest("[hidden]")).toBeNull();
+    }
+  });
+
+  it("closes the other header menus when one opens on hover", () => {
+    openDropdown("#navigator_button");
+
+    fixture.nativeElement
+      .querySelector("#about_button")
+      .dispatchEvent(
+        new PointerEvent("pointerenter", { pointerType: "mouse" }),
+      );
+    fixture.detectChanges();
+
+    expect(component.aboutDropdown()?.isOpen()).toBeTrue();
+    expect(component.navigatorDropdown()?.isOpen()).toBeFalse();
+  });
+
+  it("initializes the meeting scheduler as soon as About opens", () => {
+    const neetoCal = TestBed.inject(NeetoCal);
+    const initialize = spyOn(neetoCal, "initialize");
+
+    openDropdown("#about_button");
+
+    expect(initialize).toHaveBeenCalled();
+  });
+
+  it("closes the account and compare menus when the hamburger menu opens", () => {
+    const auth = TestBed.inject(AuthState);
+    spyOn(auth, "isAuthenticated").and.returnValue(true);
+    const serverCompare = TestBed.inject(CompareSelection);
+    serverCompare.selectedForCompare = [
+      {
+        display_name: "m7a.4xlarge",
+        vendor: "aws",
+        server: "m7a.4xlarge",
+        zonesRegions: [],
+      },
+      {
+        display_name: "t2d-standard-16",
+        vendor: "gcp",
+        server: "t2d-standard-16",
+        zonesRegions: [],
+      },
+    ];
+    fixture.detectChanges();
+
+    for (const [trigger, dropdown] of [
+      ["#auth_button", component.authDropdown()],
+      ["#compare_button", component.compareDropdown()],
+    ] as const) {
+      openDropdown(trigger);
+      expect(dropdown?.isOpen()).toBeTrue();
+
+      openDropdown("#menu_button");
+
+      expect(component.menuDropdown()?.isOpen()).toBeTrue();
+      expect(dropdown?.isOpen()).toBeFalse();
+
+      component.closeMenu();
+    }
+  });
+
+  it("does not open the account menu on hover while the hamburger menu is open", () => {
+    const auth = TestBed.inject(AuthState);
+    spyOn(auth, "isAuthenticated").and.returnValue(true);
+    fixture.detectChanges();
+    openDropdown("#menu_button");
+    const avatar: HTMLElement =
+      fixture.nativeElement.querySelector("#auth_button");
+
+    avatar.dispatchEvent(
+      new PointerEvent("pointerenter", { pointerType: "mouse" }),
+    );
+    fixture.detectChanges();
+
+    expect(component.authDropdown()?.isOpen()).toBeFalse();
+    expect(component.menuDropdown()?.isOpen()).toBeTrue();
+
+    avatar.querySelector("button")?.click();
+    fixture.detectChanges();
+
+    expect(component.authDropdown()?.isOpen()).toBeTrue();
+    expect(component.menuDropdown()?.isOpen()).toBeFalse();
   });
 
   it("exposes the mobile menu trigger as an expandable button", () => {
