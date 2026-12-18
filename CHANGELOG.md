@@ -74,6 +74,8 @@ Improvements:
 
 Fixes:
 
+- Header menus open above error notifications and stay open while the pointer moves
+  over them to an item, instead of closing behind the notifications (#379)
 - Link buttons across the site (e.g. the header menu, pagination and the Server details
   page) take a single Tab stop, and Ctrl/Cmd+click or middle-click opens the link only
   in a new tab instead of also navigating the current one (#366)
