@@ -104,6 +104,7 @@ export class Header {
 
   closeOtherMenus(opened: InlineDropdown) {
     for (const menu of [
+      this.menuDropdown(),
       this.aboutDropdown(),
       this.navigatorDropdown(),
       this.authDropdown(),

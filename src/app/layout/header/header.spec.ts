@@ -388,21 +388,72 @@ describe("Header", () => {
     expect(component.navigatorDropdown()?.isOpen()).toBeFalse();
   });
 
-  it("loads the meeting scheduler only when Book a Call is approached", () => {
+  it("initializes the meeting scheduler as soon as About opens", () => {
     const neetoCal = TestBed.inject(NeetoCal);
     const initialize = spyOn(neetoCal, "initialize");
 
-    const bookACall = openDropdown("#about_button").querySelector(
-      "#meeting-header-demo",
-    ) as HTMLButtonElement;
-
-    expect(initialize).not.toHaveBeenCalled();
-
-    bookACall.dispatchEvent(
-      new PointerEvent("pointerenter", { pointerType: "mouse" }),
-    );
+    openDropdown("#about_button");
 
     expect(initialize).toHaveBeenCalled();
+  });
+
+  it("closes the account and compare menus when the hamburger menu opens", () => {
+    const auth = TestBed.inject(AuthState);
+    spyOn(auth, "isAuthenticated").and.returnValue(true);
+    const serverCompare = TestBed.inject(CompareSelection);
+    serverCompare.selectedForCompare = [
+      {
+        display_name: "m7a.4xlarge",
+        vendor: "aws",
+        server: "m7a.4xlarge",
+        zonesRegions: [],
+      },
+      {
+        display_name: "t2d-standard-16",
+        vendor: "gcp",
+        server: "t2d-standard-16",
+        zonesRegions: [],
+      },
+    ];
+    fixture.detectChanges();
+
+    for (const [trigger, dropdown] of [
+      ["#auth_button", component.authDropdown()],
+      ["#compare_button", component.compareDropdown()],
+    ] as const) {
+      openDropdown(trigger);
+      expect(dropdown?.isOpen()).toBeTrue();
+
+      openDropdown("#menu_button");
+
+      expect(component.menuDropdown()?.isOpen()).toBeTrue();
+      expect(dropdown?.isOpen()).toBeFalse();
+
+      component.closeMenu();
+    }
+  });
+
+  it("does not open the account menu on hover while the hamburger menu is open", () => {
+    const auth = TestBed.inject(AuthState);
+    spyOn(auth, "isAuthenticated").and.returnValue(true);
+    fixture.detectChanges();
+    openDropdown("#menu_button");
+    const avatar: HTMLElement =
+      fixture.nativeElement.querySelector("#auth_button");
+
+    avatar.dispatchEvent(
+      new PointerEvent("pointerenter", { pointerType: "mouse" }),
+    );
+    fixture.detectChanges();
+
+    expect(component.authDropdown()?.isOpen()).toBeFalse();
+    expect(component.menuDropdown()?.isOpen()).toBeTrue();
+
+    avatar.querySelector("button")?.click();
+    fixture.detectChanges();
+
+    expect(component.authDropdown()?.isOpen()).toBeTrue();
+    expect(component.menuDropdown()?.isOpen()).toBeFalse();
   });
 
   it("exposes the mobile menu trigger as an expandable button", () => {

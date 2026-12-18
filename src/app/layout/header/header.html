@@ -28,7 +28,9 @@
           <sc-button
             id="about_button"
             [scInlineDropdown]="aboutPanelHost"
-            (dropdownOpened)="closeOtherMenus(aboutDropdown)"
+            (dropdownOpened)="
+              closeOtherMenus(aboutDropdown); initMeetingButtons()
+            "
             #aboutDropdown="scInlineDropdown"
             openOnHover
             label="About"
@@ -129,7 +131,7 @@
                 [scInlineDropdown]="authPanelHost"
                 (dropdownOpened)="closeOtherMenus(authDropdown)"
                 #authDropdown="scInlineDropdown"
-                openOnHover
+                [openOnHover]="!menuDropdown.isOpen()"
                 size="small"
                 variant="outline"
                 color="brand-inverse"
@@ -157,7 +159,7 @@
                 [scInlineDropdown]="comparePanelHost"
                 (dropdownOpened)="closeOtherMenus(compareDropdown)"
                 #compareDropdown="scInlineDropdown"
-                openOnHover
+                [openOnHover]="!menuDropdown.isOpen()"
                 icon="scale"
                 size="small"
                 buttonClass="min-h-11 min-w-11 lg:min-h-0 lg:min-w-0"
@@ -180,7 +182,9 @@
             type="button"
             id="menu_button"
             [scInlineDropdown]="menuPanelHost"
-            (dropdownOpened)="initMeetingButtons()"
+            (dropdownOpened)="
+              closeOtherMenus(menuDropdown); initMeetingButtons()
+            "
             #menuDropdown="scInlineDropdown"
             class="navbar_link -mr-1 min-h-11 min-w-11 justify-end"
             aria-label="Open menu"
@@ -590,13 +594,7 @@
       </li>
       <hr />
       <li class="py-2">
-        <button
-          type="button"
-          id="meeting-header-demo"
-          class="navbar_link"
-          (pointerenter)="initMeetingButtons()"
-          (focus)="initMeetingButtons()"
-        >
+        <button type="button" id="meeting-header-demo" class="navbar_link">
           <span class="navbar_icon">
             <svg lucideCalendarDays class="h-4 w-4"></svg>
           </span>
