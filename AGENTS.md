@@ -25,8 +25,8 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 
 ### Context & Tool Management
 
-- Read and edit only files explicitly referenced by the task or tagged by the user, unless the user approved a plan for a multi-file change; list those files in the plan. `CHANGELOG.md` and `.agents/changelog.md` are always in scope when documenting a user-facing change.
-- Do not perform blind repository-wide scans. Use targeted search or symbol lookup only when a missing import, type interface, or dependency blocks immediate execution.
+- Read and edit only files explicitly referenced by the task or tagged by the user, unless the user approved a plan for a multi-file change; list those files in the plan. `CHANGELOG.md`, `.agents/changelog.md` and `docs/user-guide/` are always in scope when documenting a user-facing change.
+- Do not perform blind repository-wide scans. Use targeted search or symbol lookup only when a missing import, type interface, or dependency blocks immediate execution. Searching `docs/user-guide/` for a changed feature is always allowed.
 - Ignore structural config files unless directly required. You are explicitly allowed to inspect `src/app/services/keeper-api.ts` to resolve server endpoints.
 - Store plans in `.claude/plans/` with a descriptive kebab-case file name prefixed by the Linear ID from the branch name and stating the plan's subject (e.g. `dev-1045-clerk-posthog-lazy-load-review-fixes.md`); never use random or generated names.
 - Save reviews and audit reports in `.claude/reviews/`, never in the repository root.
@@ -42,6 +42,12 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 
 - Document every user-facing change (new features, UI/UX improvements, visible fixes, new articles and slides) in `CHANGELOG.md` in the same PR.
 - Read `.agents/changelog.md` before editing `CHANGELOG.md`; it defines the sections, entry style and formatting.
+
+### User Guide
+
+- When a change renames, moves, removes or otherwise changes a feature, control, label, limit or rule, search `docs/user-guide/` for it and update the pages that describe it in the same PR, matching their style and fixing links to removed sections.
+- Describe new user-facing features in the guide too, on the page that covers their area, as a baseline for the maintainer to polish. Add a new page, linked from `index.md`, only if no page fits.
+- Never add, replace or delete the guide's screenshots (`*.webp`) or edit their alt text; list outdated ones, and ones a new feature needs, under Details in the PR description and in your reply.
 
 ### Formatting
 

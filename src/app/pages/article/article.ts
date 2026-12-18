@@ -246,7 +246,7 @@ export class Article implements OnInit, OnDestroy {
         thumb: "image",
       },
     ];
-    this.lightbox.open(album, 0);
+    this.lightbox.open(album, 0, { enableTransition: false });
   }
 
   generateSchemaJSON() {
