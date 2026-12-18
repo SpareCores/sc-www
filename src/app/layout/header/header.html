@@ -26,30 +26,6 @@
       >
         <div class="relative hidden xl:flex">
           <sc-button
-            id="about_button"
-            [scInlineDropdown]="aboutPanelHost"
-            (dropdownOpened)="
-              closeOtherMenus(aboutDropdown); initMeetingButtons()
-            "
-            #aboutDropdown="scInlineDropdown"
-            openOnHover
-            label="About"
-            icon="info"
-            iconPosition="start"
-            trailingIcon="chevron-down"
-            variant="link"
-            color="inverse"
-          ></sc-button>
-          <div
-            #aboutPanelHost
-            class="header_panel header_panel--center"
-            [hidden]="!aboutDropdown.isOpen()"
-          >
-            <ng-container [ngTemplateOutlet]="aboutPanel"></ng-container>
-          </div>
-        </div>
-        <div class="relative hidden xl:flex">
-          <sc-button
             id="navigator_button"
             [scInlineDropdown]="navigatorPanelHost"
             (dropdownOpened)="closeOtherMenus(navigatorDropdown)"
@@ -80,29 +56,51 @@
             [link]="'/advisor'"
           ></sc-button>
         </div>
-        <div class="hidden xl:flex">
+        <div class="relative hidden xl:flex">
           <sc-button
-            label="Resource Tracker"
-            icon="gauge"
+            id="docs_button"
+            [scInlineDropdown]="docsPanelHost"
+            (dropdownOpened)="closeOtherMenus(docsDropdown)"
+            #docsDropdown="scInlineDropdown"
+            openOnHover
+            label="Docs"
+            icon="book-open-text"
             iconPosition="start"
+            trailingIcon="chevron-down"
             variant="link"
             color="inverse"
-            href="https://sparecores.github.io/resource-tracker/"
-            target="_blank"
-            rel="noopener"
           ></sc-button>
+          <div
+            #docsPanelHost
+            class="header_panel header_panel--center"
+            [hidden]="!docsDropdown.isOpen()"
+          >
+            <ng-container [ngTemplateOutlet]="docsPanel"></ng-container>
+          </div>
         </div>
-        <div class="hidden xl:flex">
+        <div class="relative hidden xl:flex">
           <sc-button
-            label="Sentinel"
-            icon="shield-cog"
+            id="about_button"
+            [scInlineDropdown]="aboutPanelHost"
+            (dropdownOpened)="
+              closeOtherMenus(aboutDropdown); initMeetingButtons()
+            "
+            #aboutDropdown="scInlineDropdown"
+            openOnHover
+            label="About"
+            icon="info"
             iconPosition="start"
+            trailingIcon="chevron-down"
             variant="link"
             color="inverse"
-            href="https://sentinel.sparecores.com/"
-            target="_blank"
-            rel="noopener"
           ></sc-button>
+          <div
+            #aboutPanelHost
+            class="header_panel header_panel--center"
+            [hidden]="!aboutDropdown.isOpen()"
+          >
+            <ng-container [ngTemplateOutlet]="aboutPanel"></ng-container>
+          </div>
         </div>
         <div class="flex items-center gap-4">
           @if (!auth.isAuthenticated()) {
@@ -289,74 +287,10 @@
       <li class="py-2">
         <span class="navbar_link">
           <span class="navbar_icon">
-            <svg lucideInfo class="h-4 w-4"></svg>
-          </span>
-          About
-        </span>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/about/spare-cores">
-          <span class="navbar_icon">
-            <svg lucideHeartHandshake class="h-4 w-4"></svg>
-          </span>
-          Our Mission
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/about/partners">
-          <span class="navbar_icon">
-            <svg lucideHandshake class="h-4 w-4"></svg>
-          </span>
-          Partners
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/articles">
-          <span class="navbar_icon">
-            <svg lucideNotebookText class="h-4 w-4"></svg>
-          </span>
-          Blog
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/talks">
-          <span class="navbar_icon">
-            <svg lucideProjector class="h-4 w-4"></svg>
-          </span>
-          Talks & Slides
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/design">
-          <span class="navbar_icon">
-            <svg lucidePalette class="h-4 w-4"></svg>
-          </span>
-          Design
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <button type="button" id="meeting-header-menu" class="navbar_link">
-          <span class="navbar_icon">
-            <svg lucideCalendarDays class="h-4 w-4"></svg>
-          </span>
-          Book a Call
-        </button>
-      </li>
-      <li class="py-2">
-        <span class="navbar_link">
-          <span class="navbar_icon">
             <svg lucideShipWheel class="h-4 w-4"></svg>
           </span>
           Navigator
         </span>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/about/navigator">
-          <span class="navbar_icon">
-            <svg lucideBookText class="h-4 w-4"></svg>
-          </span>
-          Product Info
-        </a>
       </li>
       <li class="py-2 ml-6">
         <a class="navbar_link" routerLink="/vendors">
@@ -364,6 +298,14 @@
             <svg lucideHouse class="h-4 w-4"></svg>
           </span>
           Vendors
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/regions">
+          <span class="navbar_icon">
+            <svg lucideHotel class="h-4 w-4"></svg>
+          </span>
+          Regions
         </a>
       </li>
       <li class="py-2 ml-6">
@@ -391,25 +333,17 @@
         </a>
       </li>
       <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/servers/compare">
+        <a class="navbar_link" routerLink="/databases">
           <span class="navbar_icon">
-            <svg lucideScale class="h-4 w-4"></svg>
+            <svg lucideDatabase class="h-4 w-4"></svg>
           </span>
-          Server Compare
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/server_prices">
-          <span class="navbar_icon">
-            <svg lucideDollarSign class="h-4 w-4"></svg>
-          </span>
-          Server Prices
+          Databases
         </a>
       </li>
       <li class="py-2 ml-6">
         <a class="navbar_link" routerLink="/storages">
           <span class="navbar_icon">
-            <svg lucideDatabase class="h-4 w-4"></svg>
+            <svg lucideHardDrive class="h-4 w-4"></svg>
           </span>
           Storage Prices
         </a>
@@ -423,19 +357,11 @@
         </a>
       </li>
       <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/regions">
+        <a class="navbar_link" routerLink="/servers/compare">
           <span class="navbar_icon">
-            <svg lucideHotel class="h-4 w-4"></svg>
+            <svg lucideScale class="h-4 w-4"></svg>
           </span>
-          Regions
-        </a>
-      </li>
-      <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/databases">
-          <span class="navbar_icon">
-            <svg lucideDatabase class="h-4 w-4"></svg>
-          </span>
-          Databases
+          Server Comparisons
         </a>
       </li>
       <li class="py-2 ml-6">
@@ -443,7 +369,75 @@
           <span class="navbar_icon">
             <svg lucideScale class="h-4 w-4"></svg>
           </span>
-          Database Compare
+          Database Comparisons
+        </a>
+      </li>
+      <li class="py-2">
+        <a class="navbar_link" routerLink="/advisor">
+          <span class="navbar_icon">
+            <svg lucideBot class="h-4 w-4"></svg>
+          </span>
+          Advisor
+        </a>
+      </li>
+      <li class="py-2">
+        <span class="navbar_link">
+          <span class="navbar_icon">
+            <svg lucideBookOpenText class="h-4 w-4"></svg>
+          </span>
+          Docs
+        </span>
+      </li>
+      <li class="py-2 ml-6">
+        <a
+          href="https://docs.sparecores.com/getting-started"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideRocket class="h-4 w-4"></svg>
+          </span>
+          Getting Started
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <a
+          href="https://docs.sparecores.com/overview"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideBookText class="h-4 w-4"></svg>
+          </span>
+          Overview
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <a
+          href="https://docs.sparecores.com/data"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideScrollText class="h-4 w-4"></svg>
+          </span>
+          Data & Licenses
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <a
+          href="https://docs.sparecores.com/api"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideCodeXml class="h-4 w-4"></svg>
+          </span>
+          API
         </a>
       </li>
       <li class="py-2 ml-6">
@@ -460,45 +454,80 @@
         </a>
       </li>
       <li class="py-2 ml-6">
-        <a class="navbar_link" routerLink="/navigator/benchmark-coverage">
+        <a
+          href="https://docs.sparecores.com/benchmark-coverage"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
           <span class="navbar_icon">
             <svg lucideActivity class="h-4 w-4"></svg>
           </span>
-          Coverage
+          Benchmark Coverage
         </a>
       </li>
       <li class="py-2">
-        <a class="navbar_link" routerLink="/advisor">
+        <span class="navbar_link">
           <span class="navbar_icon">
-            <svg lucideBot class="h-4 w-4"></svg>
+            <svg lucideInfo class="h-4 w-4"></svg>
           </span>
-          Advisor
+          About
+        </span>
+      </li>
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/about/spare-cores">
+          <span class="navbar_icon">
+            <svg lucideHeartHandshake class="h-4 w-4"></svg>
+          </span>
+          Our Mission
         </a>
       </li>
-      <li class="py-2">
-        <a
-          href="https://sparecores.github.io/resource-tracker/"
-          target="_blank"
-          rel="noopener"
-          class="navbar_link"
-        >
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/about/products">
           <span class="navbar_icon">
-            <svg lucideGauge class="h-4 w-4"></svg>
+            <svg lucideBoxes class="h-4 w-4"></svg>
           </span>
-          Resource Tracker
+          Products
         </a>
       </li>
-      <li class="py-2">
-        <a
-          href="https://sentinel.sparecores.com/"
-          target="_blank"
-          rel="noopener"
-          class="navbar_link"
-        >
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/about/partners">
           <span class="navbar_icon">
-            <svg lucideShieldCog class="h-4 w-4"></svg>
+            <svg lucideHandshake class="h-4 w-4"></svg>
           </span>
-          Sentinel
+          Partners
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/articles">
+          <span class="navbar_icon">
+            <svg lucideNotebookText class="h-4 w-4"></svg>
+          </span>
+          Blog
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/talks">
+          <span class="navbar_icon">
+            <svg lucideProjector class="h-4 w-4"></svg>
+          </span>
+          Talks & Slides
+        </a>
+      </li>
+      <li class="py-2 ml-6">
+        <button type="button" id="meeting-header-menu" class="navbar_link">
+          <span class="navbar_icon">
+            <svg lucideCalendarDays class="h-4 w-4"></svg>
+          </span>
+          Book a Call
+        </button>
+      </li>
+      <li class="py-2 ml-6">
+        <a class="navbar_link" routerLink="/design">
+          <span class="navbar_icon">
+            <svg lucidePalette class="h-4 w-4"></svg>
+          </span>
+          Design
         </a>
       </li>
     </ul>
@@ -545,6 +574,191 @@
   </div>
 </ng-template>
 
+<ng-template #navigatorPanel>
+  <div id="navigator_options" class="sc-dropdown">
+    <ul
+      class="navbar_menu_list sc-dropdown__list"
+      aria-labelledby="dropdownDefaultButton"
+      (click)="closeNavigator()"
+    >
+      <li>
+        <a class="navbar_link" routerLink="/vendors">
+          <span class="navbar_icon">
+            <svg lucideHouse class="h-4 w-4"></svg>
+          </span>
+          Vendors
+        </a>
+      </li>
+      <li>
+        <a class="navbar_link" routerLink="/regions">
+          <span class="navbar_icon">
+            <svg lucideHotel class="h-4 w-4"></svg>
+          </span>
+          Regions
+        </a>
+      </li>
+      <hr />
+      <li>
+        <a class="navbar_link" routerLink="/servers">
+          <span class="navbar_icon">
+            <svg lucidePcCase class="h-4 w-4"></svg>
+          </span>
+          Servers
+        </a>
+      </li>
+      <li class="ml-6">
+        <a class="navbar_link" routerLink="/servers/gpu">
+          <span class="navbar_icon">
+            <svg lucideGpu class="h-4 w-4"></svg>
+          </span>
+          GPU
+        </a>
+      </li>
+      <li class="ml-6">
+        <a class="navbar_link" routerLink="/servers/retiring">
+          <span class="navbar_icon">
+            <svg lucideOctagonMinus class="h-4 w-4"></svg>
+          </span>
+          Retiring
+        </a>
+      </li>
+      <li>
+        <a class="navbar_link" routerLink="/databases">
+          <span class="navbar_icon">
+            <svg lucideDatabase class="h-4 w-4"></svg>
+          </span>
+          Databases
+        </a>
+      </li>
+      <hr />
+      <li>
+        <a class="navbar_link" routerLink="/storages">
+          <span class="navbar_icon">
+            <svg lucideHardDrive class="h-4 w-4"></svg>
+          </span>
+          Storage Prices
+        </a>
+      </li>
+      <li>
+        <a class="navbar_link" routerLink="/traffic-prices">
+          <span class="navbar_icon">
+            <svg lucideArrowUpDown class="h-4 w-4"></svg>
+          </span>
+          Traffic Prices
+        </a>
+      </li>
+      <hr />
+      <li>
+        <a class="navbar_link" routerLink="/servers/compare">
+          <span class="navbar_icon">
+            <svg lucideScale class="h-4 w-4"></svg>
+          </span>
+          Server Comparisons
+        </a>
+      </li>
+      <li>
+        <a class="navbar_link" routerLink="/databases/compare">
+          <span class="navbar_icon">
+            <svg lucideScale class="h-4 w-4"></svg>
+          </span>
+          Database Comparisons
+        </a>
+      </li>
+    </ul>
+  </div>
+</ng-template>
+
+<ng-template #docsPanel>
+  <div id="docs_options" class="sc-dropdown">
+    <ul
+      class="navbar_menu_list sc-dropdown__list"
+      aria-labelledby="dropdownDefaultButton"
+      (click)="closeDocs()"
+    >
+      <li>
+        <a
+          href="https://docs.sparecores.com/getting-started"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideRocket class="h-4 w-4"></svg>
+          </span>
+          Getting Started
+        </a>
+      </li>
+      <li>
+        <a
+          href="https://docs.sparecores.com/overview"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideBookText class="h-4 w-4"></svg>
+          </span>
+          Overview
+        </a>
+      </li>
+      <hr />
+      <li>
+        <a
+          href="https://docs.sparecores.com/data"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideScrollText class="h-4 w-4"></svg>
+          </span>
+          Data & Licenses
+        </a>
+      </li>
+      <li>
+        <a
+          href="https://docs.sparecores.com/api"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideCodeXml class="h-4 w-4"></svg>
+          </span>
+          API
+        </a>
+      </li>
+      <hr />
+      <li>
+        <a
+          href="https://docs.sparecores.com/benchmarks"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideNotebookText class="h-4 w-4"></svg>
+          </span>
+          Workloads
+        </a>
+      </li>
+      <li>
+        <a
+          href="https://docs.sparecores.com/benchmark-coverage"
+          target="_blank"
+          rel="noopener"
+          class="navbar_link"
+        >
+          <span class="navbar_icon">
+            <svg lucideActivity class="h-4 w-4"></svg>
+          </span>
+          Benchmark Coverage
+        </a>
+      </li>
+    </ul>
+  </div>
+</ng-template>
+
 <ng-template #aboutPanel>
   <div id="about_options" class="sc-dropdown">
     <ul
@@ -558,6 +772,14 @@
             <svg lucideHeartHandshake class="h-4 w-4"></svg>
           </span>
           Our Mission
+        </a>
+      </li>
+      <li class="py-2">
+        <a class="navbar_link" routerLink="/about/products">
+          <span class="navbar_icon">
+            <svg lucideBoxes class="h-4 w-4"></svg>
+          </span>
+          Products
         </a>
       </li>
       <li class="py-2">
@@ -585,15 +807,6 @@
         </a>
       </li>
       <li class="py-2">
-        <a class="navbar_link" routerLink="/design">
-          <span class="navbar_icon">
-            <svg lucidePalette class="h-4 w-4"></svg>
-          </span>
-          Design
-        </a>
-      </li>
-      <hr />
-      <li class="py-2">
         <button type="button" id="meeting-header-demo" class="navbar_link">
           <span class="navbar_icon">
             <svg lucideCalendarDays class="h-4 w-4"></svg>
@@ -601,149 +814,12 @@
           Book a Call
         </button>
       </li>
-    </ul>
-  </div>
-</ng-template>
-
-<ng-template #navigatorPanel>
-  <div id="navigator_options" class="sc-dropdown">
-    <ul
-      class="navbar_menu_list sc-dropdown__list"
-      aria-labelledby="dropdownDefaultButton"
-      (click)="closeNavigator()"
-    >
-      <li>
-        <a class="navbar_link" routerLink="/about/navigator">
+      <li class="py-2">
+        <a class="navbar_link" routerLink="/design">
           <span class="navbar_icon">
-            <svg lucideBookText class="h-4 w-4"></svg>
+            <svg lucidePalette class="h-4 w-4"></svg>
           </span>
-          Product Info
-        </a>
-      </li>
-      <hr />
-      <li>
-        <a class="navbar_link" routerLink="/vendors">
-          <span class="navbar_icon">
-            <svg lucideHouse class="h-4 w-4"></svg>
-          </span>
-          Vendors
-        </a>
-      </li>
-      <hr />
-      <li>
-        <a class="navbar_link" routerLink="/servers">
-          <span class="navbar_icon">
-            <svg lucidePcCase class="h-4 w-4"></svg>
-          </span>
-          Servers
-        </a>
-      </li>
-      <ul>
-        <li class="ml-6">
-          <a class="navbar_link" routerLink="/servers/gpu">
-            <span class="navbar_icon">
-              <svg lucideGpu class="h-4 w-4"></svg>
-            </span>
-            GPU
-          </a>
-        </li>
-        <li class="ml-6">
-          <a class="navbar_link" routerLink="/servers/retiring">
-            <span class="navbar_icon">
-              <svg lucideOctagonMinus class="h-4 w-4"></svg>
-            </span>
-            Retiring
-          </a>
-        </li>
-      </ul>
-      <li>
-        <a class="navbar_link" routerLink="/servers/compare">
-          <span class="navbar_icon">
-            <svg lucideScale class="h-4 w-4"></svg>
-          </span>
-          Server Compare
-        </a>
-      </li>
-      <hr />
-      <li>
-        <a class="navbar_link" routerLink="/server_prices">
-          <span class="navbar_icon">
-            <svg lucideDollarSign class="h-4 w-4"></svg>
-          </span>
-          Server Prices
-        </a>
-      </li>
-      <ul>
-        <li class="ml-6">
-          <a class="navbar_link" routerLink="/vendors">
-            <span class="navbar_icon">
-              <svg lucideHouse class="h-4 w-4"></svg>
-            </span>
-            By Vendor
-          </a>
-        </li>
-        <li class="ml-6">
-          <a class="navbar_link" routerLink="/regions">
-            <span class="navbar_icon">
-              <svg lucideHotel class="h-4 w-4"></svg>
-            </span>
-            By Region
-          </a>
-        </li>
-      </ul>
-      <li>
-        <a class="navbar_link" routerLink="/storages">
-          <span class="navbar_icon">
-            <svg lucideDatabase class="h-4 w-4"></svg>
-          </span>
-          Storage Prices
-        </a>
-      </li>
-      <li>
-        <a class="navbar_link" routerLink="/traffic-prices">
-          <span class="navbar_icon">
-            <svg lucideArrowUpDown class="h-4 w-4"></svg>
-          </span>
-          Traffic Prices
-        </a>
-      </li>
-      <hr />
-      <li>
-        <a class="navbar_link" routerLink="/databases">
-          <span class="navbar_icon">
-            <svg lucideDatabase class="h-4 w-4"></svg>
-          </span>
-          Databases
-        </a>
-      </li>
-      <li>
-        <a class="navbar_link" routerLink="/databases/compare">
-          <span class="navbar_icon">
-            <svg lucideScale class="h-4 w-4"></svg>
-          </span>
-          Database Compare
-        </a>
-      </li>
-      <hr />
-      <li>
-        <a
-          href="https://docs.sparecores.com/benchmarks"
-          target="_blank"
-          rel="noopener"
-          class="navbar_link"
-        >
-          <span class="navbar_icon">
-            <svg lucideNotebookText class="h-4 w-4"></svg>
-          </span>
-          Workloads
-        </a>
-      </li>
-      <li>
-        <a class="navbar_link" routerLink="/navigator/benchmark-coverage">
-          <span class="navbar_icon">
-            <svg lucideActivity class="h-4 w-4"></svg>
-          </span>
-          Coverage
+          Design
         </a>
       </li>
     </ul>
@@ -827,7 +903,7 @@
           <div class="compare_dropdown_action">
             <sc-button
               class="w-full"
-              label="Compare servers"
+              label="Compare Servers"
               size="small"
               (click)="compareServers(); closeCompare()"
             ></sc-button>
@@ -914,7 +990,7 @@
           <div class="compare_dropdown_action">
             <sc-button
               class="w-full"
-              label="Compare databases"
+              label="Compare Databases"
               size="small"
               (click)="compareDatabases(); closeCompare()"
             ></sc-button>

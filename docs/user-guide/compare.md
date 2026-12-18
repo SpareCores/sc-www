@@ -25,7 +25,7 @@ control changes to **Don't Compare** when that item is in the current
 selection. Add others the same way or from the listing. Once two or more
 servers or databases are selected, the compare icon in the site header shows
 their number. Select it to reorder or remove items or set a baseline, then
-select **Compare servers** or **Compare databases**.
+select **Compare Servers** or **Compare Databases**.
 
 ### From the Advisor
 

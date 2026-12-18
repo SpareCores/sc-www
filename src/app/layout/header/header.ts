@@ -13,14 +13,16 @@ import { ThemeText } from "../../components/theme-text/theme-text";
 import {
   LucideActivity,
   LucideArrowUpDown,
+  LucideBookOpenText,
   LucideBookText,
   LucideBot,
+  LucideBoxes,
   LucideCalendarDays,
+  LucideCodeXml,
   LucideDatabase,
-  LucideDollarSign,
-  LucideGauge,
   LucideGpu,
   LucideHandshake,
+  LucideHardDrive,
   LucideHeartHandshake,
   LucideHouse,
   LucideHotel,
@@ -33,8 +35,9 @@ import {
   LucidePalette,
   LucidePcCase,
   LucideProjector,
+  LucideRocket,
   LucideScale,
-  LucideShieldCog,
+  LucideScrollText,
   LucideShipWheel,
   LucideTarget,
   LucideTrash,
@@ -53,14 +56,16 @@ import { AuthState } from "../../core/auth";
     ThemeText,
     LucideActivity,
     LucideArrowUpDown,
+    LucideBookOpenText,
     LucideBookText,
     LucideBot,
+    LucideBoxes,
     LucideCalendarDays,
+    LucideCodeXml,
     LucideDatabase,
-    LucideDollarSign,
-    LucideGauge,
     LucideGpu,
     LucideHandshake,
+    LucideHardDrive,
     LucideHeartHandshake,
     LucideHouse,
     LucideHotel,
@@ -73,8 +78,9 @@ import { AuthState } from "../../core/auth";
     LucidePalette,
     LucidePcCase,
     LucideProjector,
+    LucideRocket,
     LucideScale,
-    LucideShieldCog,
+    LucideScrollText,
     LucideShipWheel,
     LucideTarget,
     LucideTrash,
@@ -101,12 +107,14 @@ export class Header {
   authDropdown = viewChild<InlineDropdown>("authDropdown");
   compareDropdown = viewChild<InlineDropdown>("compareDropdown");
   navigatorDropdown = viewChild<InlineDropdown>("navigatorDropdown");
+  docsDropdown = viewChild<InlineDropdown>("docsDropdown");
 
   closeOtherMenus(opened: InlineDropdown) {
     for (const menu of [
       this.menuDropdown(),
       this.aboutDropdown(),
       this.navigatorDropdown(),
+      this.docsDropdown(),
       this.authDropdown(),
       this.compareDropdown(),
     ]) {
@@ -126,6 +134,10 @@ export class Header {
 
   closeNavigator() {
     this.navigatorDropdown()?.hide();
+  }
+
+  closeDocs() {
+    this.docsDropdown()?.hide();
   }
 
   closeAbout() {

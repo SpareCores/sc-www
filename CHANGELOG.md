@@ -22,6 +22,14 @@ New features:
 
 Improvements:
 
+- Header menus organized around the Navigator: Navigator (Vendors, Regions, Servers
+  with GPU and Retiring, Databases, Storage Prices, Traffic Prices, Server Comparisons,
+  Database Comparisons), Advisor, a new Docs menu that opens the
+  [documentation](https://docs.sparecores.com) (Getting Started, Overview, Data &
+  Licenses, API, Workloads, Benchmark Coverage), and About, now with a Products page;
+  Resource Tracker and Sentinel are described on the Products page instead of the
+  header, and the compare menu buttons read "Compare Servers" and "Compare Databases"
+  (#379)
 - Header menus work like the menus of the
   [Spare Cores documentation](https://docs.sparecores.com): the About, Navigator,
   account and compare menus open on mouse hover, and About, Navigator and the account

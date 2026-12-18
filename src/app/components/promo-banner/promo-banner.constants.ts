@@ -23,7 +23,7 @@ const PROMO_BANNER_BODY =
 
 export const SITE_PROMO_BANNER: PromoBannerMessage = {
   variant: "site",
-  lead: "Right-sizing your cloud?",
+  lead: "Rightsizing your cloud?",
   body: "Workload-aware server recommendations based on cost-efficiency, including egress costs.",
   ariaLabel: "Open the Spare Cores Advisor page from the promo banner",
   dismissalGroup: "advisor-launch",
