@@ -102,6 +102,7 @@ describe("Header", () => {
         /^https:\/\/docs\.sparecores\.com\//,
       );
       expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.querySelector("svg[lucideExternalLink]")).not.toBeNull();
     }
   });
 
