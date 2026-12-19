@@ -71,6 +71,8 @@ Improvements:
 
 Fixes:
 
+- The score panel and the breakdown table of the Workload Profiles card on the Server
+  details page are joined again, without a gap between them (#379)
 - Header menus open above error notifications and stay open while the pointer moves
   over them to an item, instead of closing behind the notifications (#379)
 - Link buttons across the site (e.g. the header menu, pagination and the Server details
