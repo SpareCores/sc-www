@@ -74,11 +74,7 @@ describe("Header", () => {
       "Vendors",
       "Regions",
       "Servers",
-      "GPU",
-      "Retiring",
-      "Server Comparisons",
       "Databases",
-      "Database Comparisons",
       "Storage Prices",
       "Traffic Prices",
     ]);

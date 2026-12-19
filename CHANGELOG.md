@@ -7,8 +7,7 @@ New features:
   (for servers with benchmark data), the similar servers or the details page of a server
   from the Links column, which replaces the unnamed arrow column (#355)
 - Retiring Servers page (`/servers/retiring`) listing servers planned for retirement,
-  sorted by retirement date, reachable from the new "Retiring" and "GPU"
-  entries below "Servers" in the header menu (#355)
+  sorted by retirement date (#355)
 - Retirement banner on the Server details page for retired and planned-for-retirement
   servers, with the retirement date and a link to find a replacement: the Advisor, or the
   Similar Servers section for servers without benchmark data (#355)
@@ -22,14 +21,14 @@ New features:
 
 Improvements:
 
-- Header menus organized around the Navigator: Navigator (Vendors, Regions, Servers
-  with GPU, Retiring and Server Comparisons, Databases with Database Comparisons,
-  Storage Prices, Traffic Prices), Advisor, a new Docs menu that opens the
+- Header menus organized around the Navigator: Navigator (Vendors, Regions, Servers,
+  Databases, Storage Prices, Traffic Prices), Advisor, a new Docs menu that opens the
   [documentation](https://docs.sparecores.com) in a new tab (Getting Started, Overview,
   Data & Licenses, API, Workloads, Benchmark Coverage), and About, now with a Products
-  page; Resource Tracker and Sentinel are described on the Products page instead of the
-  header, and the compare menu buttons read "Compare Servers" and "Compare Databases"
-  (#379)
+  page; the GPU and Retiring server lists and the comparison pages are reached from the
+  Servers and Databases listings, Resource Tracker and Sentinel are described on the
+  Products page instead of the header, and the compare menu buttons read "Compare
+  Servers" and "Compare Databases" (#379)
 - Header menus work like the menus of the
   [Spare Cores documentation](https://docs.sparecores.com): the About, Navigator,
   account and compare menus open on mouse hover, and About, Navigator and the account
@@ -40,8 +39,6 @@ Improvements:
   progress (#373)
 - The floating Filters button of the Benchmark Coverage page appears only once the
   server table header is fully in view, not over the vendor summary table (#366)
-- Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
-  top-level entries named "Server Compare" and "Database Compare" (#355)
 - Even spacing above the "Status" filter in the Servers listing sidebar (#355)
 - The Name & Provider column of the Servers listing always stays visible, so the other
   column choices are kept in the `columns` URL parameter (#355)
