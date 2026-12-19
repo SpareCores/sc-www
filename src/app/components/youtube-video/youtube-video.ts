@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from "@angular/core";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { LucidePlay } from "@lucide/angular";
 
@@ -13,6 +20,9 @@ export class YoutubeVideo {
   videoId = input.required<string>();
   title = input.required<string>();
   thumbnail = input.required<string>();
+  buttonId = input<string>();
+  inline = input(true);
+  thumbnailClick = output<void>();
 
   protected readonly playing = signal(false);
 
@@ -23,6 +33,10 @@ export class YoutubeVideo {
   );
 
   play(): void {
-    this.playing.set(true);
+    if (this.inline()) {
+      this.playing.set(true);
+    } else {
+      this.thumbnailClick.emit();
+    }
   }
 }

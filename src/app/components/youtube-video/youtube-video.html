@@ -21,6 +21,7 @@
   } @else {
     <button
       type="button"
+      [attr.id]="buttonId()"
       class="group absolute inset-0 size-full cursor-pointer"
       [attr.aria-label]="'Play the video: ' + title()"
       data-ph-capture-attribute-sc-event="youtube video play"

@@ -2,8 +2,6 @@ import {
   Component,
   DestroyRef,
   PLATFORM_ID,
-  afterNextRender,
-  computed,
   OnInit,
   TemplateRef,
   ViewChild,
@@ -46,7 +44,6 @@ import {
   LucideCheck,
   LucideExternalLink,
   LucideChevronLeft,
-  LucideChevronDown,
   LucideChevronRight,
   LucideInfo,
   LucideScale,
@@ -122,6 +119,7 @@ import {
   LISTING_GENERAL_DESCRIPTIONS,
   ListingShortcuts,
 } from "../../services/listing-shortcuts";
+import { ListingShortcutsToggle } from "../../components/listing-shortcuts-toggle/listing-shortcuts-toggle";
 
 @Component({
   selector: "sc-server-listing",
@@ -135,7 +133,6 @@ import {
     LucideCheck,
     LucideExternalLink,
     LucideChevronLeft,
-    LucideChevronDown,
     LucideChevronRight,
     LucideInfo,
     LucideScale,
@@ -163,6 +160,7 @@ import {
     FilterModal,
     ListingFloatingActions,
     ListingShortcutsPanel,
+    ListingShortcutsToggle,
     InViewport,
   ],
   templateUrl: "./server-listing.html",
@@ -182,31 +180,12 @@ export class ServerListing implements OnInit, OnDestroy {
   private collectionsUi = inject(CollectionsUi);
   private auth = inject(AuthState);
   private modalDialog = inject(ModalDialog);
-  private shortcuts = inject(ListingShortcuts);
+  protected readonly shortcuts = inject(ListingShortcuts);
   saveSearchModal = viewChild(CollectionSaveModal);
 
-  readonly shortcutsOpen = signal(false);
   readonly tableInView = signal(false);
   readonly tableEndInView = signal(false);
-  readonly shortcutsDescription = LISTING_GENERAL_DESCRIPTIONS.servers;
-  readonly shortcutsDocsUrl = LISTING_DOCS_URL;
-  readonly shortcutsVideo = {
-    id: "hO0KQoxk1SM",
-    title: "Stop Overpaying for Cloud Servers",
-    thumbnail: "/assets/images/media/youtube-hO0KQoxk1SM.webp",
-  };
-  readonly shortcutsViews = this.shortcuts.featuredViews;
-  readonly shortcutsComparisons = this.shortcuts.featuredComparisons("servers");
-  readonly shortcutsBookmarkedSearches = computed(() =>
-    this.shortcuts.signedIn()
-      ? this.shortcuts.bookmarkedSearches().servers
-      : null,
-  );
-  readonly shortcutsBookmarkedComparisons = computed(() =>
-    this.shortcuts.signedIn()
-      ? this.shortcuts.bookmarkedComparisons().servers
-      : null,
-  );
+  readonly docsUrl = LISTING_DOCS_URL;
   private shortcutsModalTemplate = viewChild.required<TemplateRef<unknown>>(
     "shortcutsModalTemplate",
   );
@@ -400,10 +379,6 @@ export class ServerListing implements OnInit, OnDestroy {
   private searchedListId: string | undefined;
 
   constructor() {
-    afterNextRender(() => {
-      this.shortcutsOpen.set(!this.shortcuts.isHidden());
-    });
-
     effect(() => {
       this.collectionsUi.store.savedSearches();
       this.syncSavedSearchChrome();
@@ -1431,13 +1406,7 @@ export class ServerListing implements OnInit, OnDestroy {
   }
 
   private metaDescription(): string {
-    return `${this.description} ${this.shortcutsDescription}`;
-  }
-
-  toggleShortcuts(): void {
-    const open = !this.shortcutsOpen();
-    this.shortcutsOpen.set(open);
-    this.shortcuts.setHidden(!open);
+    return `${this.description} ${LISTING_GENERAL_DESCRIPTIONS.servers}`;
   }
 
   openShortcutsModal(): void {

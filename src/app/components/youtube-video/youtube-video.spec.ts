@@ -28,4 +28,17 @@ describe("YoutubeVideo", () => {
       "youtube.com/embed/abc123",
     );
   });
+
+  it("emits thumbnailClick instead of playing when not inline", () => {
+    fixture.componentRef.setInput("inline", false);
+    fixture.detectChanges();
+    const emitted = spyOn(fixture.componentInstance.thumbnailClick, "emit");
+    const element: HTMLElement = fixture.nativeElement;
+
+    element.querySelector<HTMLButtonElement>("button")?.click();
+    fixture.detectChanges();
+
+    expect(emitted).toHaveBeenCalled();
+    expect(element.querySelector("iframe")).toBeNull();
+  });
 });

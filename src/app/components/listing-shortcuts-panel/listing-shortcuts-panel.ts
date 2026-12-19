@@ -1,37 +1,51 @@
-import { Component, computed, input, output } from "@angular/core";
+import { Component, computed, inject, input, output } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { RouterLink } from "@angular/router";
-import { LucideExternalLink, LucidePlay } from "@lucide/angular";
+import { LucideExternalLink } from "@lucide/angular";
 import { YoutubeVideo } from "../youtube-video/youtube-video";
-import type {
+import {
+  LISTING_DOCS_URL,
+  LISTING_GENERAL_DESCRIPTIONS,
+  LISTING_VIDEOS,
   ListingKind,
-  ListingShortcutList,
+  ListingShortcuts,
 } from "../../services/listing-shortcuts";
-
-export type ListingShortcutsVideo = {
-  id: string;
-  title: string;
-  thumbnail: string;
-};
 
 @Component({
   selector: "sc-listing-shortcuts-panel",
-  imports: [RouterLink, LucideExternalLink, LucidePlay, YoutubeVideo],
+  imports: [RouterLink, NgTemplateOutlet, LucideExternalLink, YoutubeVideo],
   templateUrl: "./listing-shortcuts-panel.html",
   styleUrl: "./listing-shortcuts-panel.css",
 })
 export class ListingShortcutsPanel {
+  private shortcuts = inject(ListingShortcuts);
+
   kind = input.required<ListingKind>();
   idPrefix = input("listing-shortcuts");
-  description = input.required<string>();
-  docsUrl = input.required<string>();
-  video = input<ListingShortcutsVideo | null>(null);
   inlineVideo = input(false);
-  views = input<ListingShortcutList | null>(null);
-  bookmarkedSearches = input<ListingShortcutList | null>(null);
-  comparisons = input.required<ListingShortcutList>();
-  bookmarkedComparisons = input<ListingShortcutList | null>(null);
   playVideo = output<void>();
 
+  protected readonly docsUrl = LISTING_DOCS_URL;
+  protected readonly description = computed(
+    () => LISTING_GENERAL_DESCRIPTIONS[this.kind()],
+  );
+  protected readonly video = computed(() => LISTING_VIDEOS[this.kind()]);
+  protected readonly views = computed(() =>
+    this.kind() === "servers" ? this.shortcuts.featuredViews : null,
+  );
+  protected readonly comparisons = computed(() =>
+    this.shortcuts.featuredComparisons(this.kind()),
+  );
+  protected readonly bookmarkedSearches = computed(() =>
+    this.shortcuts.signedIn()
+      ? this.shortcuts.bookmarkedSearches()[this.kind()]
+      : null,
+  );
+  protected readonly bookmarkedComparisons = computed(() =>
+    this.shortcuts.signedIn()
+      ? this.shortcuts.bookmarkedComparisons()[this.kind()]
+      : null,
+  );
   protected readonly compareUrl = computed(() => `/${this.kind()}/compare`);
   protected readonly otherListing = computed(() =>
     this.kind() === "servers"

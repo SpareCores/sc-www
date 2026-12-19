@@ -27,6 +27,7 @@ import { UiTooltip } from "../../services/ui-tooltip";
 import { ModalDialog } from "../../services/modal-dialog";
 import { areSearchParamsEqual } from "../../tools/listing-search-params";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
+import { ListingShortcuts } from "../../services/listing-shortcuts";
 
 describe("ServerListing", () => {
   let component: ServerListing;
@@ -218,7 +219,7 @@ describe("ServerListing", () => {
       host.querySelector<HTMLButtonElement>(
         "#server_listing_shortcuts_toggle button",
       );
-    component.shortcutsOpen.set(false);
+    TestBed.inject(ListingShortcuts).open.set(false);
     fixture.detectChanges();
 
     expect(host.querySelector("#server_listing_shortcuts")).toBeNull();

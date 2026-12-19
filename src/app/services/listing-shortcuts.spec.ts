@@ -36,6 +36,18 @@ describe("ListingShortcuts", () => {
     expect(comparisons.total).toBeGreaterThan(comparisons.items.length);
   });
 
+  it("restores the open state from storage and persists toggles", () => {
+    service.restoreOpen();
+    expect(service.open()).toBeTrue();
+
+    service.toggleOpen();
+    expect(service.open()).toBeFalse();
+
+    service.open.set(true);
+    service.restoreOpen();
+    expect(service.open()).toBeFalse();
+  });
+
   it("keeps the panel hidden for the session after Hide until shown again", () => {
     expect(service.isHidden()).toBeFalse();
 

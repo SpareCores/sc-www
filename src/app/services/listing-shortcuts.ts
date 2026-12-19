@@ -1,5 +1,11 @@
 import { isPlatformBrowser } from "@angular/common";
-import { Injectable, PLATFORM_ID, computed, inject } from "@angular/core";
+import {
+  Injectable,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from "@angular/core";
 import { Router, UrlTree } from "@angular/router";
 import { AuthState } from "../core/auth";
 import { CollectionsUi } from "../collections/collections-ui";
@@ -18,6 +24,12 @@ export type ListingShortcutLink = {
 export type ListingShortcutList = {
   items: ListingShortcutLink[];
   total: number;
+};
+
+export type ListingShortcutsVideo = {
+  id: string;
+  title: string;
+  thumbnail: string;
 };
 
 type SpecialList = {
@@ -52,6 +64,16 @@ export const LISTING_GENERAL_DESCRIPTIONS: Record<ListingKind, string> = {
 
 export const LISTING_DOCS_URL = "https://docs.sparecores.com/web-ui/listings";
 
+export const LISTING_VIDEOS: Record<ListingKind, ListingShortcutsVideo | null> =
+  {
+    servers: {
+      id: "hO0KQoxk1SM",
+      title: "Stop Overpaying for Cloud Servers",
+      thumbnail: "/assets/images/media/youtube-hO0KQoxk1SM.webp",
+    },
+    databases: null,
+  };
+
 const HIDDEN_KEY = "sc-listing-shortcuts-hidden";
 
 const specialServerLists = specialServerListsData as SpecialList[];
@@ -66,6 +88,8 @@ export class ListingShortcuts {
   private router = inject(Router);
   private auth = inject(AuthState);
   private store = inject(CollectionsUi).store;
+
+  readonly open = signal(false);
 
   readonly viewGroups: ListingViewGroup[] = [
     {
@@ -147,6 +171,16 @@ export class ListingShortcuts {
         })),
       total: cards.length,
     };
+  }
+
+  restoreOpen(): void {
+    this.open.set(!this.isHidden());
+  }
+
+  toggleOpen(): void {
+    const open = !this.open();
+    this.open.set(open);
+    this.setHidden(!open);
   }
 
   isHidden(): boolean {

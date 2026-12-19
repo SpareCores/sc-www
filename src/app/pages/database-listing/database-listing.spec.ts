@@ -16,6 +16,7 @@ import { Toast } from "../../services/toast";
 import { QUERY_ERROR_DATABASES_TOAST_ID } from "../../services/toast-ids";
 import { UiTooltip } from "../../services/ui-tooltip";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
+import { ListingShortcuts } from "../../services/listing-shortcuts";
 
 describe("DatabaseListing", () => {
   let component: DatabaseListing;
@@ -42,7 +43,7 @@ describe("DatabaseListing", () => {
 
   it("shows the shortcuts panel without a Views card", () => {
     const host = fixture.nativeElement as HTMLElement;
-    component.shortcutsOpen.set(false);
+    TestBed.inject(ListingShortcuts).open.set(false);
     fixture.detectChanges();
 
     host

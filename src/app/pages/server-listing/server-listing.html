@@ -20,52 +20,19 @@
           (bookmarkClick)="toggleSavedSearch()"
           (editClick)="openSaveSearchModal()"
         >
-          <div
+          <sc-listing-shortcuts-toggle
             pageHeaderActionsEnd
             id="server_listing_shortcuts_toggle"
-            class="relative z-10 flex"
-          >
-            @if (shortcutsOpen()) {
-              <button
-                type="button"
-                class="sc-shortcuts-tab"
-                aria-expanded="true"
-                aria-controls="server_listing_shortcuts"
-                data-ph-capture-attribute-sc-event="server listing shortcuts toggle"
-                (click)="toggleShortcuts()"
-              >
-                More ways to navigate
-                <svg
-                  lucideChevronDown
-                  class="size-4 rotate-180"
-                  aria-hidden="true"
-                ></svg>
-              </button>
-            }
-            <sc-button
-              [class.invisible]="shortcutsOpen()"
-              label="More ways to navigate"
-              trailingIcon="chevron-down"
-              variant="outline"
-              [ariaExpanded]="false"
-              data-ph-capture-attribute-sc-event="server listing shortcuts toggle"
-              (click)="toggleShortcuts()"
-            ></sc-button>
-          </div>
+            panelId="server_listing_shortcuts"
+            captureEvent="server listing shortcuts toggle"
+          ></sc-listing-shortcuts-toggle>
         </sc-page-header>
 
-        @if (shortcutsOpen()) {
+        @if (shortcuts.open()) {
           <sc-listing-shortcuts-panel
             id="server_listing_shortcuts"
             class="sc-shortcuts-frame mt-4 hidden sm:mb-6 sm:block"
             kind="servers"
-            [description]="shortcutsDescription"
-            [docsUrl]="shortcutsDocsUrl"
-            [video]="shortcutsVideo"
-            [views]="shortcutsViews"
-            [bookmarkedSearches]="shortcutsBookmarkedSearches()"
-            [comparisons]="shortcutsComparisons"
-            [bookmarkedComparisons]="shortcutsBookmarkedComparisons()"
             (playVideo)="openIntroductionModal()"
           ></sc-listing-shortcuts-panel>
         }
@@ -114,7 +81,7 @@
           <p class="mt-4 text-center">
             <a
               class="sc-link inline-flex items-center gap-1 text-white"
-              [href]="shortcutsDocsUrl"
+              [href]="docsUrl"
               target="_blank"
               rel="noopener"
               >Prefer reading? See the docs<svg
@@ -138,14 +105,7 @@
           <sc-listing-shortcuts-panel
             idPrefix="listing-shortcuts-modal"
             kind="servers"
-            [description]="shortcutsDescription"
-            [docsUrl]="shortcutsDocsUrl"
-            [video]="shortcutsVideo"
             [inlineVideo]="true"
-            [views]="shortcutsViews"
-            [bookmarkedSearches]="shortcutsBookmarkedSearches()"
-            [comparisons]="shortcutsComparisons"
-            [bookmarkedComparisons]="shortcutsBookmarkedComparisons()"
           ></sc-listing-shortcuts-panel>
         </div>
       </sc-modal>

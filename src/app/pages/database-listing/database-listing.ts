@@ -7,8 +7,6 @@ import {
   PLATFORM_ID,
   TemplateRef,
   ViewChild,
-  afterNextRender,
-  computed,
   effect,
   inject,
   signal,
@@ -22,7 +20,6 @@ import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
 import {
   LucideCheck,
   LucideChevronLeft,
-  LucideChevronDown,
   LucideChevronRight,
   LucideDynamicIcon,
   LucideInfo,
@@ -76,10 +73,10 @@ import { Modal } from "../../components/modals/modal/modal";
 import { ListingShortcutsPanel } from "../../components/listing-shortcuts-panel/listing-shortcuts-panel";
 import { InViewport } from "../../directives/in-viewport";
 import {
-  LISTING_DOCS_URL,
   LISTING_GENERAL_DESCRIPTIONS,
   ListingShortcuts,
 } from "../../services/listing-shortcuts";
+import { ListingShortcutsToggle } from "../../components/listing-shortcuts-toggle/listing-shortcuts-toggle";
 import { CollectionsUi } from "../../collections/collections-ui";
 import {
   isDefaultListingQuery,
@@ -136,7 +133,6 @@ type DatabaseListingQuery = Params &
     LucideDynamicIcon,
     LucideCheck,
     LucideChevronLeft,
-    LucideChevronDown,
     LucideChevronRight,
     LucideInfo,
     LucideX,
@@ -156,6 +152,7 @@ type DatabaseListingQuery = Params &
     FilterModal,
     ListingFloatingActions,
     ListingShortcutsPanel,
+    ListingShortcutsToggle,
     InViewport,
     Modal,
   ],
@@ -177,23 +174,13 @@ export class DatabaseListing implements OnInit, OnDestroy {
   saveSearchModal = viewChild(CollectionSaveModal);
   private serverCompare = inject(CompareSelection);
   private modalDialog = inject(ModalDialog);
-  private shortcuts = inject(ListingShortcuts);
+  protected readonly shortcuts = inject(ListingShortcuts);
   filterModalTemplate = viewChild.required<TemplateRef<unknown>>(
     "filterModalTemplate",
   );
 
-  readonly shortcutsOpen = signal(false);
   readonly tableInView = signal(false);
   readonly tableEndInView = signal(false);
-  readonly shortcutsDescription = LISTING_GENERAL_DESCRIPTIONS.databases;
-  readonly shortcutsDocsUrl = LISTING_DOCS_URL;
-  readonly shortcutsComparisons =
-    this.shortcuts.featuredComparisons("databases");
-  readonly shortcutsBookmarkedComparisons = computed(() =>
-    this.shortcuts.signedIn()
-      ? this.shortcuts.bookmarkedComparisons().databases
-      : null,
-  );
   private shortcutsModalTemplate = viewChild.required<TemplateRef<unknown>>(
     "shortcutsModalTemplate",
   );
@@ -312,10 +299,6 @@ export class DatabaseListing implements OnInit, OnDestroy {
   private filterModalRef: DialogRef | null = null;
 
   constructor() {
-    afterNextRender(() => {
-      this.shortcutsOpen.set(!this.shortcuts.isHidden());
-    });
-
     effect(() => {
       this.collectionsUi.store.savedSearches();
       this.syncSavedSearchChrome();
@@ -518,13 +501,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
   }
 
   private metaDescription(): string {
-    return `${this.description} ${this.shortcutsDescription}`;
-  }
-
-  toggleShortcuts(): void {
-    const open = !this.shortcutsOpen();
-    this.shortcutsOpen.set(open);
-    this.shortcuts.setHidden(!open);
+    return `${this.description} ${LISTING_GENERAL_DESCRIPTIONS.databases}`;
   }
 
   openShortcutsModal(): void {

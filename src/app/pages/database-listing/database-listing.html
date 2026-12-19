@@ -20,49 +20,19 @@
           (bookmarkClick)="toggleSavedSearch()"
           (editClick)="openSaveSearchModal()"
         >
-          <div
+          <sc-listing-shortcuts-toggle
             pageHeaderActionsEnd
             id="database_listing_shortcuts_toggle"
-            class="relative z-10 flex"
-          >
-            @if (shortcutsOpen()) {
-              <button
-                type="button"
-                class="sc-shortcuts-tab"
-                aria-expanded="true"
-                aria-controls="database_listing_shortcuts"
-                data-ph-capture-attribute-sc-event="database listing shortcuts toggle"
-                (click)="toggleShortcuts()"
-              >
-                More ways to navigate
-                <svg
-                  lucideChevronDown
-                  class="size-4 rotate-180"
-                  aria-hidden="true"
-                ></svg>
-              </button>
-            }
-            <sc-button
-              [class.invisible]="shortcutsOpen()"
-              label="More ways to navigate"
-              trailingIcon="chevron-down"
-              variant="outline"
-              [ariaExpanded]="false"
-              data-ph-capture-attribute-sc-event="database listing shortcuts toggle"
-              (click)="toggleShortcuts()"
-            ></sc-button>
-          </div>
+            panelId="database_listing_shortcuts"
+            captureEvent="database listing shortcuts toggle"
+          ></sc-listing-shortcuts-toggle>
         </sc-page-header>
 
-        @if (shortcutsOpen()) {
+        @if (shortcuts.open()) {
           <sc-listing-shortcuts-panel
             id="database_listing_shortcuts"
             class="sc-shortcuts-frame mt-4 hidden sm:mb-6 sm:block"
             kind="databases"
-            [description]="shortcutsDescription"
-            [docsUrl]="shortcutsDocsUrl"
-            [comparisons]="shortcutsComparisons"
-            [bookmarkedComparisons]="shortcutsBookmarkedComparisons()"
           ></sc-listing-shortcuts-panel>
         }
       </div>
@@ -81,10 +51,6 @@
           <sc-listing-shortcuts-panel
             idPrefix="listing-shortcuts-modal"
             kind="databases"
-            [description]="shortcutsDescription"
-            [docsUrl]="shortcutsDocsUrl"
-            [comparisons]="shortcutsComparisons"
-            [bookmarkedComparisons]="shortcutsBookmarkedComparisons()"
           ></sc-listing-shortcuts-panel>
         </div>
       </sc-modal>

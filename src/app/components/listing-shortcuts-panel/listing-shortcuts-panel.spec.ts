@@ -1,33 +1,55 @@
+import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { ListingShortcutsPanel } from "./listing-shortcuts-panel";
+import {
+  ListingKind,
+  ListingShortcutList,
+  ListingShortcuts,
+} from "../../services/listing-shortcuts";
+
+const emptyList: ListingShortcutList = { items: [], total: 0 };
 
 describe("ListingShortcutsPanel", () => {
   let fixture: ComponentFixture<ListingShortcutsPanel>;
+  const signedIn = signal(false);
+  const bookmarkedSearches = signal<Record<ListingKind, ListingShortcutList>>({
+    servers: emptyList,
+    databases: emptyList,
+  });
 
   beforeEach(async () => {
+    signedIn.set(false);
+    bookmarkedSearches.set({ servers: emptyList, databases: emptyList });
+
     await TestBed.configureTestingModule({
       imports: [ListingShortcutsPanel],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ListingShortcuts,
+          useValue: {
+            featuredViews: {
+              items: [{ title: "GPU Servers", link: "/servers/gpu" }],
+              total: 18,
+            },
+            featuredComparisons: () => ({
+              items: [{ title: "Best Set", link: "/servers/compare/best" }],
+              total: 28,
+            }),
+            signedIn,
+            bookmarkedSearches,
+            bookmarkedComparisons: signal({
+              servers: emptyList,
+              databases: emptyList,
+            }),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ListingShortcutsPanel);
     fixture.componentRef.setInput("kind", "servers");
-    fixture.componentRef.setInput("description", "General description.");
-    fixture.componentRef.setInput("docsUrl", "https://docs.example/listings");
-    fixture.componentRef.setInput("video", {
-      id: "abc123",
-      title: "A video",
-      thumbnail: "/thumb.webp",
-    });
-    fixture.componentRef.setInput("views", {
-      items: [{ title: "GPU Servers", link: "/servers/gpu" }],
-      total: 18,
-    });
-    fixture.componentRef.setInput("comparisons", {
-      items: [{ title: "Best Set", link: "/servers/compare/best" }],
-      total: 28,
-    });
     fixture.detectChanges();
   });
 
@@ -41,9 +63,10 @@ describe("ListingShortcutsPanel", () => {
   });
 
   it("shows bookmarked searches above the featured views", () => {
-    fixture.componentRef.setInput("bookmarkedSearches", {
-      items: [{ title: "My search", link: "/servers" }],
-      total: 7,
+    signedIn.set(true);
+    bookmarkedSearches.set({
+      servers: { items: [{ title: "My search", link: "/servers" }], total: 7 },
+      databases: emptyList,
     });
     fixture.detectChanges();
     const views = fixture.nativeElement.querySelector(
@@ -57,9 +80,10 @@ describe("ListingShortcutsPanel", () => {
   });
 
   it("drops the link to Bookmarks when every bookmark is listed", () => {
-    fixture.componentRef.setInput("bookmarkedSearches", {
-      items: [{ title: "My search", link: "/servers" }],
-      total: 1,
+    signedIn.set(true);
+    bookmarkedSearches.set({
+      servers: { items: [{ title: "My search", link: "/servers" }], total: 1 },
+      databases: emptyList,
     });
     fixture.detectChanges();
 
@@ -78,11 +102,12 @@ describe("ListingShortcutsPanel", () => {
   });
 
   it("links the docs with Read the docs when there is no video", () => {
-    fixture.componentRef.setInput("video", null);
+    fixture.componentRef.setInput("kind", "databases");
     fixture.detectChanges();
 
     const element: HTMLElement = fixture.nativeElement;
     expect(element.textContent).toContain("Read the docs");
     expect(element.textContent).not.toContain("Prefer reading?");
+    expect(element.querySelector("#listing-shortcuts-views")).toBeNull();
   });
 });
