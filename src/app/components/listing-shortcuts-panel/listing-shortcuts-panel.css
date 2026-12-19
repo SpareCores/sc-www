@@ -1,0 +1,21 @@
+@reference "../../../styles/tailwind.css";
+
+.listing_shortcuts_card {
+  @apply flex flex-col gap-3 p-4 text-base text-white md:p-6;
+}
+
+.listing_shortcuts_title {
+  @apply text-lg sm:text-2xl;
+}
+
+.listing_shortcuts_label {
+  @apply text-xs font-semibold tracking-widest text-gray-400 uppercase;
+}
+
+.listing_shortcuts_more {
+  @apply font-semibold text-emerald-400 hover:text-emerald-300;
+}
+
+.listing_shortcuts_divider {
+  @apply my-1 border-t border-gray-600;
+}

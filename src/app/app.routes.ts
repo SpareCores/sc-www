@@ -31,6 +31,11 @@ export const routes: Routes = [
       ),
   },
   { path: "servers", component: ServerListing },
+  {
+    path: "servers/views",
+    loadComponent: () =>
+      import("./pages/server-views/server-views").then((m) => m.ServerViews),
+  },
   { path: "servers/:id", component: ServerListing },
   {
     path: "databases/compare",

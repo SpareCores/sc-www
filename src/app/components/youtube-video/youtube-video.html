@@ -1,0 +1,47 @@
+<div
+  class="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-emerald-400 bg-black"
+>
+  @if (playing()) {
+    <iframe
+      class="absolute inset-0 size-full"
+      [src]="embedUrl()"
+      [title]="title()"
+      allow="
+        accelerometer;
+        autoplay;
+        clipboard-write;
+        encrypted-media;
+        gyroscope;
+        picture-in-picture;
+        web-share;
+      "
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+    ></iframe>
+  } @else {
+    <button
+      type="button"
+      class="group absolute inset-0 size-full cursor-pointer"
+      [attr.aria-label]="'Play the video: ' + title()"
+      data-ph-capture-attribute-sc-event="youtube video play"
+      [attr.data-ph-capture-attribute-youtube-video-id]="videoId()"
+      (click)="play()"
+    >
+      <img
+        class="size-full object-cover"
+        [src]="thumbnail()"
+        alt=""
+        loading="lazy"
+      />
+      <span
+        class="absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-black/70 to-transparent"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="absolute top-1/2 left-1/2 flex h-12 w-17 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-red-600 text-white transition-colors group-hover:bg-red-500"
+      >
+        <svg lucidePlay class="size-6 fill-current" aria-hidden="true"></svg>
+      </span>
+    </button>
+  }
+</div>

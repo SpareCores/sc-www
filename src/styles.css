@@ -23,6 +23,7 @@
 @import "./styles/components/stepper.css" layer(components);
 @import "./styles/components/input.css" layer(components);
 @import "./styles/components/page-description.css" layer(components);
+@import "./styles/components/shortcuts.css" layer(components);
 
 @layer base {
   *,

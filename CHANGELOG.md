@@ -2,6 +2,16 @@
 
 New features:
 
+- "More ways to navigate" panel on the Servers and Databases listings, replacing the
+  Introduction button: the video introduction (loaded only when played) and a link to the guide, featured filtered views and
+  comparison sets, the bookmarked searches and comparisons of logged-in users, and links
+  to the other listing and the Advisor; it stays open until hidden, and stays hidden for
+  the browser session (across sessions for logged-in users), and on phones it opens from
+  the lightbulb icon as a full-screen dialog (#379)
+- Featured Views page (`/servers/views`) listing every preset server view, such as GPU
+  Servers, Retiring Servers and the GPU model lists (#379)
+- Curated comparison sets for LLM inference: the fastest servers for Llama 3.3 70B and
+  the best value servers for Gemma 2B (#379)
 - Retirement date column and a Links column in the Servers listing: show the announced
   retirement date of servers planned for retirement, sort by it, and open the Advisor
   (for servers with benchmark data), the similar servers or the details page of a server
@@ -21,6 +31,14 @@ New features:
 
 Improvements:
 
+- The floating Filters button of the Servers and Databases listings shows only while the
+  table is in view, not over the "More ways to navigate" panel (#379)
+- GPU model lists of the Servers listing cover the GPUs offered in at least five servers:
+  A10, P100, P4, RTX PRO 4500, RTX PRO 6000 and V100S are new, while the K80, M60, HL-205
+  and V520 lists, which matched no servers, redirect to GPU Servers (#379)
+- Shorter descriptions on the Servers and Databases listings and the preset server
+  views, saying what each list shows; the general instructions moved into the "More ways
+  to navigate" panel (#379)
 - Header menus organized around the Navigator: Navigator (Vendors, Regions, Servers,
   Databases, Storage Prices, Traffic Prices), Advisor, a new Docs menu that opens the
   [documentation](https://docs.sparecores.com) in a new tab (Getting Started, Overview,

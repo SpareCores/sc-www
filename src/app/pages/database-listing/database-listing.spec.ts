@@ -40,6 +40,27 @@ describe("DatabaseListing", () => {
     expect(component).toBeTruthy();
   });
 
+  it("shows the shortcuts panel without a Views card", () => {
+    const host = fixture.nativeElement as HTMLElement;
+    component.shortcutsOpen.set(false);
+    fixture.detectChanges();
+
+    host
+      .querySelector<HTMLButtonElement>(
+        "#database_listing_shortcuts_toggle button",
+      )
+      ?.click();
+    fixture.detectChanges();
+
+    const panel = host.querySelector("#database_listing_shortcuts");
+    expect(panel).not.toBeNull();
+    expect(panel?.querySelector("#listing-shortcuts-views")).toBeNull();
+    expect(
+      panel?.querySelector("#listing-shortcuts-comparisons"),
+    ).not.toBeNull();
+    expect(panel?.textContent).toContain("All 2 featured comparisons");
+  });
+
   it("uses the shared tooltip service for column info tooltips", () => {
     const tooltipService = TestBed.inject(UiTooltip);
     const showSpy = spyOn(tooltipService, "show");
@@ -221,6 +242,7 @@ describe("DatabaseListing", () => {
     expect(filtersButton()).toBeNull();
 
     component.hasLoadedDatabases = true;
+    component.tableInView.set(true);
     fixture.detectChanges();
     filtersButton()?.click();
 

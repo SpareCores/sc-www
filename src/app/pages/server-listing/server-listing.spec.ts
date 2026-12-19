@@ -170,10 +170,26 @@ describe("ServerListing", () => {
     expect(filtersButton()).toBeNull();
 
     component.hasLoadedServers = true;
+    component.tableInView.set(true);
     fixture.detectChanges();
     filtersButton()?.click();
 
     expect(openSpy).toHaveBeenCalled();
+  });
+
+  it("shows the floating Filters button when only the end of a short table is in view", () => {
+    const host = fixture.nativeElement as HTMLElement;
+    component.hasLoadedServers = true;
+    component.tableInView.set(false);
+    component.tableEndInView.set(false);
+    fixture.detectChanges();
+
+    expect(host.querySelector(".sc-floating-actions")).toBeNull();
+
+    component.tableEndInView.set(true);
+    fixture.detectChanges();
+
+    expect(host.querySelector(".sc-floating-actions")).not.toBeNull();
   });
 
   it("opens the filter modal once until it is closed", () => {
@@ -192,6 +208,50 @@ describe("ServerListing", () => {
 
     closed.next();
     component.openFilterModal();
+
+    expect(openSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("toggles the More ways to navigate panel from the header", () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const toggle = () =>
+      host.querySelector<HTMLButtonElement>(
+        "#server_listing_shortcuts_toggle button",
+      );
+    component.shortcutsOpen.set(false);
+    fixture.detectChanges();
+
+    expect(host.querySelector("#server_listing_shortcuts")).toBeNull();
+    expect(toggle()?.textContent).toContain("More ways to navigate");
+
+    toggle()?.click();
+    fixture.detectChanges();
+
+    expect(host.querySelector("#server_listing_shortcuts")).not.toBeNull();
+    expect(toggle()?.getAttribute("aria-expanded")).toBe("true");
+
+    toggle()?.click();
+    fixture.detectChanges();
+
+    expect(host.querySelector("#server_listing_shortcuts")).toBeNull();
+  });
+
+  it("opens the phone shortcuts modal once until it is closed", () => {
+    const closed = new Subject<void>();
+    const dialogRef = {
+      closed,
+      close: () => closed.next(),
+    } as unknown as DialogRef;
+    const modalDialog = TestBed.inject(ModalDialog);
+    const openSpy = spyOn(modalDialog, "open").and.returnValue(dialogRef);
+
+    component.openShortcutsModal();
+    component.openShortcutsModal();
+
+    expect(openSpy).toHaveBeenCalledTimes(1);
+
+    closed.next();
+    component.openShortcutsModal();
 
     expect(openSpy).toHaveBeenCalledTimes(2);
   });

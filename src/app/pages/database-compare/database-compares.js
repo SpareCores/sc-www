@@ -8,7 +8,9 @@ const databaseCompares = [
   {
     type: "card",
     id: "aws-16vcpu-64gb",
+    featured: true,
     title: "16 vCPU and 64GB of RAM database options",
+    shortTitle: "16 vCPU and 64GB of RAM",
     description: `16 vCPU and 64GB of RAM managed PostgreSQL database options from the recent instance families.`,
     hide_description_in_index: true,
     instances: [
@@ -41,7 +43,9 @@ const databaseCompares = [
   {
     type: "card",
     id: "aws-16vcpu-128gb",
+    featured: true,
     title: "16 vCPU and 128GB of RAM database options",
+    shortTitle: "16 vCPU and 128GB of RAM",
     description: `16 vCPU and 128GB of RAM managed PostgreSQL database options from the recent instance families.`,
     hide_description_in_index: true,
     instances: [

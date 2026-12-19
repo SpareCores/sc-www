@@ -17,8 +17,7 @@ var specialServerLists = [
   {
     id: "shared",
     title: "Shared-Core Cloud Servers",
-    description:
-      'Explore, search, and evaluate shared-core cloud servers from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+    description: "Cloud servers with shared CPU cores, across all vendors.",
     parameters: {
       cpu_allocation: "Shared",
     },
@@ -26,8 +25,8 @@ var specialServerLists = [
   {
     id: "burstable",
     title: "Burstable Cloud Servers",
-    description:
-      'Explore, search, and evaluate burstable cloud servers from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+    description: "Burstable cloud servers, across all vendors.",
+    featured: true,
     parameters: {
       cpu_allocation: "Burstable",
     },
@@ -35,8 +34,8 @@ var specialServerLists = [
   {
     id: "dedicated",
     title: "Dedicated Cloud Servers",
-    description:
-      'Explore, search, and evaluate dedicated cloud servers from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+    description: "Cloud servers with dedicated CPU cores, across all vendors.",
+    featured: true,
     parameters: {
       cpu_allocation: "Dedicated",
     },
@@ -44,8 +43,8 @@ var specialServerLists = [
   {
     id: "gpu",
     title: "GPU Servers",
-    description:
-      'Explore, search, and evaluate GPU-assisted cloud servers from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+    description: "Cloud servers with at least one GPU, across all vendors.",
+    featured: true,
     parameters: {
       gpu_min: 1,
     },
@@ -57,7 +56,8 @@ var specialServerLists = [
     id: "retiring",
     title: "Retiring Servers",
     description:
-      'Explore servers that have already been publicly announced as planned for retirement by their vendors, by default sorted by the announced retirement date, to help your modernization efforts. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. Open the Advisor or the similar servers of a row to find a replacement effortlessly.',
+      "Servers their vendors have announced for retirement, sorted by retirement date. Open the Advisor or the similar servers of a row to find a replacement.",
+    featured: true,
     parameters: {
       only_active: false,
       only_orderable: false,
@@ -68,10 +68,22 @@ var specialServerLists = [
     order_dir: "asc",
   },
   {
+    id: "a10",
+    title: "A10 Servers",
+    description: "Cloud servers with at least one A10 GPU, across all vendors.",
+    parameters: {
+      gpu_min: 1,
+      gpu_model: "A10",
+    },
+    columns: "1187496",
+    order_by: "min_price",
+    order_dir: "asc",
+  },
+  {
     id: "a100",
     title: "A100 Servers",
     description:
-      'Explore, search, and evaluate servers with at least one A100 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one A100 GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "A100",
@@ -84,7 +96,7 @@ var specialServerLists = [
     id: "a10g",
     title: "A10G Servers",
     description:
-      'Explore, search, and evaluate servers with at least one A10G GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one A10G GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "A10G",
@@ -97,7 +109,7 @@ var specialServerLists = [
     id: "h100",
     title: "H100 Servers",
     description:
-      'Explore, search, and evaluate servers with at least one H100 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one H100 GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "H100",
@@ -110,7 +122,7 @@ var specialServerLists = [
     id: "h200",
     title: "H200 Servers",
     description:
-      'Explore, search, and evaluate servers with at least one H200 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one H200 GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "H200",
@@ -120,36 +132,9 @@ var specialServerLists = [
     order_dir: "asc",
   },
   {
-    id: "hl-205",
-    title: "HL-205 Servers",
-    description:
-      'Explore, search, and evaluate servers with at least one HL-205 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
-    parameters: {
-      gpu_min: 1,
-      gpu_model: "HL-205",
-    },
-    columns: "1187496",
-    order_by: "min_price",
-    order_dir: "asc",
-  },
-  {
-    id: "k80",
-    title: "K80 Servers",
-    description:
-      'Explore, search, and evaluate servers with at least one K80 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
-    parameters: {
-      gpu_min: 1,
-      gpu_model: "K80",
-    },
-    columns: "1187496",
-    order_by: "min_price",
-    order_dir: "asc",
-  },
-  {
     id: "l4",
     title: "L4 Servers",
-    description:
-      'Explore, search, and evaluate servers with at least one L4 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+    description: "Cloud servers with at least one L4 GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "L4",
@@ -162,7 +147,7 @@ var specialServerLists = [
     id: "l40s",
     title: "L40S Servers",
     description:
-      'Explore, search, and evaluate servers with at least one L40S GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one L40S GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "L40S",
@@ -172,13 +157,51 @@ var specialServerLists = [
     order_dir: "asc",
   },
   {
-    id: "m60",
-    title: "M60 Servers",
+    id: "p100",
+    title: "P100 Servers",
     description:
-      'Explore, search, and evaluate servers with at least one M60 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one P100 GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
-      gpu_model: "M60",
+      gpu_model: "P100",
+    },
+    columns: "1187496",
+    order_by: "min_price",
+    order_dir: "asc",
+  },
+  {
+    id: "p4",
+    title: "P4 Servers",
+    description: "Cloud servers with at least one P4 GPU, across all vendors.",
+    parameters: {
+      gpu_min: 1,
+      gpu_model: "P4",
+    },
+    columns: "1187496",
+    order_by: "min_price",
+    order_dir: "asc",
+  },
+  {
+    id: "rtx-pro-4500",
+    title: "RTX PRO 4500 Servers",
+    description:
+      "Cloud servers with at least one RTX PRO 4500 GPU, across all vendors.",
+    parameters: {
+      gpu_min: 1,
+      gpu_model: "RTX PRO 4500",
+    },
+    columns: "1187496",
+    order_by: "min_price",
+    order_dir: "asc",
+  },
+  {
+    id: "rtx-pro-6000",
+    title: "RTX PRO 6000 Servers",
+    description:
+      "Cloud servers with at least one RTX PRO 6000 GPU, across all vendors.",
+    parameters: {
+      gpu_min: 1,
+      gpu_model: "RTX PRO 6000",
     },
     columns: "1187496",
     order_by: "min_price",
@@ -187,8 +210,7 @@ var specialServerLists = [
   {
     id: "t4",
     title: "T4 Servers",
-    description:
-      'Explore, search, and evaluate servers with at least one T4 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+    description: "Cloud servers with at least one T4 GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "T4",
@@ -200,8 +222,7 @@ var specialServerLists = [
   {
     id: "t4g",
     title: "T4G Servers",
-    description:
-      'Explore, search, and evaluate servers with at least one T4G GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+    description: "Cloud servers with at least one T4G GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "T4G",
@@ -214,7 +235,7 @@ var specialServerLists = [
     id: "v100",
     title: "V100 Servers",
     description:
-      'Explore, search, and evaluate servers with at least one V100 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one V100 GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
       gpu_model: "V100",
@@ -224,13 +245,13 @@ var specialServerLists = [
     order_dir: "asc",
   },
   {
-    id: "v520",
-    title: "V520 Servers",
+    id: "v100s",
+    title: "V100S Servers",
     description:
-      'Explore, search, and evaluate servers with at least one V520 GPU from multiple vendors in the table below. This comprehensive list includes diverse attributes such as CPU count, detailed processor information, memory, GPU model and memory amount, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.',
+      "Cloud servers with at least one V100S GPU, across all vendors.",
     parameters: {
       gpu_min: 1,
-      gpu_model: "V520",
+      gpu_model: "V100S",
     },
     columns: "1187496",
     order_by: "min_price",

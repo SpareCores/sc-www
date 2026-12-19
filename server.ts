@@ -331,6 +331,17 @@ export function app(): express.Express {
     return res.redirect(301, "https://docs.sparecores.com/benchmarks");
   });
 
+  server.get(
+    ["/servers/k80", "/servers/m60", "/servers/hl-205", "/servers/v520"],
+    (req, res) => {
+      const query = req.originalUrl.indexOf("?");
+      return res.redirect(
+        301,
+        "/servers/gpu" + (query >= 0 ? req.originalUrl.slice(query) : ""),
+      );
+    },
+  );
+
   // Serve static files
   server.get("*.*", express.static(browserDistFolder));
 

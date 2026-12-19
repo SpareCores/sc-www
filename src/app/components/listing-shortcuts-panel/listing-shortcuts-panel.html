@@ -1,0 +1,193 @@
+<div class="flex flex-col gap-4 sm:gap-6">
+  <p class="sc-page-description">{{ description() }}</p>
+  <div
+    class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 sm:gap-6"
+    [class.xl:grid-cols-4]="kind() === 'servers'"
+    [class.xl:grid-cols-3]="kind() !== 'servers'"
+  >
+    <section
+      class="sc-card sc-card--primary listing_shortcuts_card"
+      [attr.aria-labelledby]="idPrefix() + '-getting-started'"
+    >
+      <h2
+        [id]="idPrefix() + '-getting-started'"
+        class="listing_shortcuts_title"
+      >
+        Getting Started
+      </h2>
+      @if (video(); as clip) {
+        @if (inlineVideo()) {
+          <sc-youtube-video
+            [videoId]="clip.id"
+            [title]="clip.title"
+            [thumbnail]="clip.thumbnail"
+          ></sc-youtube-video>
+        } @else {
+          <button
+            type="button"
+            [id]="idPrefix() + '-video'"
+            class="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-lg border-2 border-emerald-400 bg-black"
+            [attr.aria-label]="'Play the video: ' + clip.title"
+            data-ph-capture-attribute-sc-event="listing shortcuts video open"
+            (click)="playVideo.emit()"
+          >
+            <img
+              class="size-full object-cover"
+              [src]="clip.thumbnail"
+              alt=""
+              loading="lazy"
+            />
+            <span
+              class="absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-black/70 to-transparent"
+              aria-hidden="true"
+            ></span>
+            <span
+              class="absolute top-1/2 left-1/2 flex h-12 w-17 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-red-600 text-white transition-colors group-hover:bg-red-500"
+            >
+              <svg
+                lucidePlay
+                class="size-6 fill-current"
+                aria-hidden="true"
+              ></svg>
+            </span>
+          </button>
+        }
+        <a
+          class="sc-link inline-flex items-center gap-1 self-center"
+          [href]="docsUrl()"
+          target="_blank"
+          rel="noopener"
+          >Prefer reading? See the docs<svg
+            lucideExternalLink
+            class="size-4 shrink-0"
+            aria-hidden="true"
+          ></svg
+        ></a>
+      } @else {
+        <p>
+          Filters, Search Prompt and comparisons are explained step by step in
+          the documentation.
+        </p>
+        <a
+          class="listing_shortcuts_more"
+          [href]="docsUrl()"
+          target="_blank"
+          rel="noopener"
+          >Read the docs →</a
+        >
+      }
+    </section>
+
+    @if (views(); as viewList) {
+      <section
+        class="sc-card sc-card--primary listing_shortcuts_card"
+        [attr.aria-labelledby]="idPrefix() + '-views'"
+      >
+        <h2 [id]="idPrefix() + '-views'" class="listing_shortcuts_title">
+          Filtered Views
+        </h2>
+        @if (bookmarkedSearches(); as bookmarked) {
+          @if (bookmarked.total > 0) {
+            <div class="listing_shortcuts_label">Bookmarked</div>
+            <ul class="flex flex-col gap-2">
+              @for (item of bookmarked.items; track $index) {
+                <li>
+                  <a class="sc-link" [routerLink]="item.link">{{
+                    item.title
+                  }}</a>
+                </li>
+              }
+            </ul>
+            @if (bookmarked.total > bookmarked.items.length) {
+              <a class="listing_shortcuts_more" routerLink="/bookmarks"
+                >All {{ bookmarked.total }} bookmarked searches →</a
+              >
+            }
+            <hr class="listing_shortcuts_divider" />
+            <div class="listing_shortcuts_label">Featured</div>
+          }
+        }
+        <ul class="flex flex-col gap-2">
+          @for (item of viewList.items; track $index) {
+            <li>
+              <a class="sc-link" [routerLink]="item.link">{{ item.title }}</a>
+            </li>
+          }
+        </ul>
+        @if (viewList.total > viewList.items.length) {
+          <a class="listing_shortcuts_more" routerLink="/servers/views"
+            >All {{ viewList.total }} filtered views →</a
+          >
+        }
+      </section>
+    }
+
+    <section
+      class="sc-card sc-card--primary listing_shortcuts_card"
+      [attr.aria-labelledby]="idPrefix() + '-comparisons'"
+    >
+      <h2 [id]="idPrefix() + '-comparisons'" class="listing_shortcuts_title">
+        Comparisons
+      </h2>
+      @if (bookmarkedComparisons(); as bookmarked) {
+        @if (bookmarked.total > 0) {
+          <div class="listing_shortcuts_label">Bookmarked</div>
+          <ul class="flex flex-col gap-2">
+            @for (item of bookmarked.items; track $index) {
+              <li>
+                <a class="sc-link" [routerLink]="item.link">{{ item.title }}</a>
+              </li>
+            }
+          </ul>
+          @if (bookmarked.total > bookmarked.items.length) {
+            <a class="listing_shortcuts_more" routerLink="/bookmarks"
+              >All {{ bookmarked.total }} bookmarked comparisons →</a
+            >
+          }
+          <hr class="listing_shortcuts_divider" />
+          <div class="listing_shortcuts_label">Featured</div>
+        }
+      }
+      <ul class="flex flex-col gap-2">
+        @for (item of comparisons().items; track $index) {
+          <li>
+            <a class="sc-link" [routerLink]="item.link">{{ item.title }}</a>
+          </li>
+        }
+      </ul>
+      <a class="listing_shortcuts_more" [routerLink]="compareUrl()"
+        >All {{ comparisons().total }} featured comparisons →</a
+      >
+    </section>
+
+    <div class="flex flex-col gap-4 sm:gap-6">
+      @let other = otherListing();
+      <section
+        class="sc-card sc-card--primary listing_shortcuts_card"
+        [attr.aria-labelledby]="idPrefix() + '-other'"
+      >
+        <h2 [id]="idPrefix() + '-other'" class="listing_shortcuts_title">
+          {{ other.title }}
+        </h2>
+        <p>{{ other.text }}</p>
+        <a class="listing_shortcuts_more" [routerLink]="other.url"
+          >{{ other.label }} →</a
+        >
+      </section>
+      @if (kind() === "servers") {
+        <section
+          class="sc-card sc-card--primary listing_shortcuts_card"
+          [attr.aria-labelledby]="idPrefix() + '-advisor'"
+        >
+          <h2 [id]="idPrefix() + '-advisor'" class="listing_shortcuts_title">
+            Advisor
+          </h2>
+          <p>Start from the server you use today and get a ranked shortlist.</p>
+          <a class="listing_shortcuts_more" routerLink="/advisor"
+            >Launch Advisor →</a
+          >
+        </section>
+      }
+    </div>
+  </div>
+</div>
