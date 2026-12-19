@@ -20,7 +20,11 @@ describe("ListingShortcuts", () => {
   it("starts the featured views with All Servers and counts every view", () => {
     const views = service.featuredViews;
 
-    expect(views.items[0]).toEqual({ title: "All Servers", link: "/servers" });
+    expect(views.items[0]).toEqual({
+      title: "All Servers",
+      link: "/servers",
+      description: "All cloud servers we track, across all vendors.",
+    });
     expect(views.items.map((item) => item.link)).toContain("/servers/gpu");
     expect(views.total).toBe(
       service.viewGroups.reduce((sum, group) => sum + group.views.length, 0),

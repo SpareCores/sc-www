@@ -11,6 +11,8 @@ const databaseCompares = [
     featured: true,
     title: "16 vCPU and 64GB of RAM database options",
     shortTitle: "16 vCPU and 64GB of RAM",
+    summary:
+      "Managed PostgreSQL options with 16 vCPUs and 64 GB of RAM from recent instance families.",
     description: `16 vCPU and 64GB of RAM managed PostgreSQL database options from the recent instance families.`,
     hide_description_in_index: true,
     instances: [
@@ -46,6 +48,8 @@ const databaseCompares = [
     featured: true,
     title: "16 vCPU and 128GB of RAM database options",
     shortTitle: "16 vCPU and 128GB of RAM",
+    summary:
+      "Managed PostgreSQL options with 16 vCPUs and 128 GB of RAM from recent instance families.",
     description: `16 vCPU and 128GB of RAM managed PostgreSQL database options from the recent instance families.`,
     hide_description_in_index: true,
     instances: [

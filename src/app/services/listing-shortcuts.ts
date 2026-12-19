@@ -19,6 +19,7 @@ export type ListingKind = "servers" | "databases";
 export type ListingShortcutLink = {
   title: string;
   link: string | UrlTree;
+  description?: string;
 };
 
 export type ListingShortcutList = {
@@ -50,10 +51,16 @@ type CompareEntry = {
   id: string;
   title: string;
   shortTitle?: string;
+  summary?: string;
   featured?: boolean;
 };
 
 export const LISTING_SHORTCUTS_LIMIT = 4;
+
+export const LISTING_SHORT_DESCRIPTIONS: Record<ListingKind, string> = {
+  servers: "All cloud servers we track, across all vendors.",
+  databases: "All managed databases we track, across all vendors.",
+};
 
 export const LISTING_GENERAL_DESCRIPTIONS: Record<ListingKind, string> = {
   servers:
@@ -108,10 +115,18 @@ export class ListingShortcuts {
 
   readonly featuredViews: ListingShortcutList = {
     items: [
-      { title: "All Servers", link: "/servers" },
+      {
+        title: "All Servers",
+        link: "/servers",
+        description: LISTING_SHORT_DESCRIPTIONS.servers,
+      },
       ...specialServerLists
         .filter((list) => list.featured)
-        .map((list) => ({ title: list.title, link: `/servers/${list.id}` })),
+        .map((list) => ({
+          title: list.title,
+          link: `/servers/${list.id}`,
+          description: list.description,
+        })),
     ],
     total: specialServerLists.length,
   };
@@ -130,6 +145,7 @@ export class ListingShortcuts {
           link: this.router.parseUrl(
             collectionItemHref(`/${kind}`, item.query),
           ),
+          description: item.note || undefined,
         })),
         total: matching.length,
       };
@@ -149,6 +165,7 @@ export class ListingShortcuts {
         items: matching.slice(0, LISTING_SHORTCUTS_LIMIT).map((item) => ({
           title: item.name,
           link: this.router.parseUrl(item.compare_url),
+          description: item.note || undefined,
         })),
         total: matching.length,
       };
@@ -168,6 +185,7 @@ export class ListingShortcuts {
         .map((card) => ({
           title: card.shortTitle ?? card.title,
           link: `/${kind}/compare/${card.id}`,
+          description: card.summary,
         })),
       total: cards.length,
     };

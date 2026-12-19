@@ -1,8 +1,10 @@
 import { Component, computed, inject, input, output } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { RouterLink } from "@angular/router";
-import { LucideExternalLink } from "@lucide/angular";
+import { LucideExternalLink, LucideInfo } from "@lucide/angular";
 import { YoutubeVideo } from "../youtube-video/youtube-video";
+import { TooltipTrigger } from "../../directives/tooltip-trigger";
+import { UiTooltip } from "../../services/ui-tooltip";
 import {
   LISTING_DOCS_URL,
   LISTING_GENERAL_DESCRIPTIONS,
@@ -13,12 +15,21 @@ import {
 
 @Component({
   selector: "sc-listing-shortcuts-panel",
-  imports: [RouterLink, NgTemplateOutlet, LucideExternalLink, YoutubeVideo],
+  imports: [
+    RouterLink,
+    NgTemplateOutlet,
+    LucideExternalLink,
+    LucideInfo,
+    TooltipTrigger,
+    YoutubeVideo,
+  ],
   templateUrl: "./listing-shortcuts-panel.html",
   styleUrl: "./listing-shortcuts-panel.css",
 })
 export class ListingShortcutsPanel {
   private shortcuts = inject(ListingShortcuts);
+  private uiTooltip = inject(UiTooltip);
+  private infoAnchor: Element | null = null;
 
   kind = input.required<ListingKind>();
   idPrefix = input("listing-shortcuts");
@@ -62,4 +73,16 @@ export class ListingShortcutsPanel {
           label: "Open the Server Navigator",
         },
   );
+
+  protected showInfo(anchor: Element, text: string): void {
+    this.infoAnchor = anchor;
+    this.uiTooltip.showText(anchor, text);
+  }
+
+  protected hideInfo(): void {
+    if (this.infoAnchor) {
+      this.uiTooltip.hideText(this.infoAnchor);
+      this.infoAnchor = null;
+    }
+  }
 }

@@ -15,6 +15,15 @@
 
 var specialServerLists = [
   {
+    id: "dedicated",
+    title: "Dedicated Cloud Servers",
+    description: "Cloud servers with dedicated CPU cores, across all vendors.",
+    featured: true,
+    parameters: {
+      cpu_allocation: "Dedicated",
+    },
+  },
+  {
     id: "shared",
     title: "Shared-Core Cloud Servers",
     description: "Cloud servers with shared CPU cores, across all vendors.",
@@ -29,15 +38,6 @@ var specialServerLists = [
     featured: true,
     parameters: {
       cpu_allocation: "Burstable",
-    },
-  },
-  {
-    id: "dedicated",
-    title: "Dedicated Cloud Servers",
-    description: "Cloud servers with dedicated CPU cores, across all vendors.",
-    featured: true,
-    parameters: {
-      cpu_allocation: "Dedicated",
     },
   },
   {

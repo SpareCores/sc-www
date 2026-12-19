@@ -8,6 +8,18 @@
           [routerLink]="item.link"
           >{{ item.title }}</a
         >
+        @if (item.description) {
+          <span class="whitespace-nowrap"
+            >&#8288;<svg
+              lucideInfo
+              scTooltipTrigger
+              class="ms-1.5 inline-block size-4 align-[-0.125rem] text-gray-200"
+              [attr.aria-label]="'About ' + item.title"
+              (tooltipOpen)="showInfo($event, item.description)"
+              (tooltipClose)="hideInfo()"
+            ></svg
+          ></span>
+        }
       </li>
     }
   </ul>

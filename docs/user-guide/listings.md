@@ -20,6 +20,9 @@ lightbulb icon on phones, for:
 - your bookmarked searches and comparisons, when you are logged in,
 - links to the Database or Server Navigator and the Advisor.
 
+Hover or select the info icon next to a view, comparison set or bookmark to
+see its description, or the note you added to the bookmark.
+
 The panel stays open until you select **More ways to navigate** again. After
 that it stays hidden until you open it again: for the rest of the browser
 session, or on every visit when you are logged in.

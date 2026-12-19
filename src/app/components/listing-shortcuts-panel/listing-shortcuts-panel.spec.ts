@@ -93,6 +93,32 @@ describe("ListingShortcutsPanel", () => {
     );
   });
 
+  it("shows an info icon only for items with a description", () => {
+    signedIn.set(true);
+    bookmarkedSearches.set({
+      servers: {
+        items: [
+          { title: "Noted", link: "/servers", description: "My note" },
+          { title: "Plain", link: "/servers" },
+        ],
+        total: 2,
+      },
+      databases: emptyList,
+    });
+    fixture.detectChanges();
+    const icons = fixture.nativeElement.querySelectorAll(
+      '[aria-labelledby="listing-shortcuts-views"] svg[aria-label^="About"]',
+    );
+
+    expect(icons.length).toBe(1);
+    expect(icons[0].getAttribute("aria-label")).toBe("About Noted");
+    const item = icons[0].closest("li") as HTMLElement;
+    const textNodes = Array.from(item.childNodes).filter(
+      (node) => node.nodeType === Node.TEXT_NODE,
+    );
+    expect(textNodes.length).toBe(0);
+  });
+
   it("emits playVideo from the thumbnail unless the video plays inline", () => {
     const emitted = spyOn(fixture.componentInstance.playVideo, "emit");
 

@@ -74,6 +74,7 @@ import { ListingShortcutsPanel } from "../../components/listing-shortcuts-panel/
 import { InViewport } from "../../directives/in-viewport";
 import {
   LISTING_GENERAL_DESCRIPTIONS,
+  LISTING_SHORT_DESCRIPTIONS,
   ListingShortcuts,
 } from "../../services/listing-shortcuts";
 import { ListingShortcutsToggle } from "../../components/listing-shortcuts-toggle/listing-shortcuts-toggle";
@@ -280,7 +281,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
   isLoading = true;
   hasLoadedDatabases = false;
   title = "Cloud Databases Navigator";
-  description = "All managed databases we track, across all vendors.";
+  description = LISTING_SHORT_DESCRIPTIONS.databases;
 
   private readonly defaultTitle = "Cloud Databases Navigator";
   private readonly defaultDescription = this.description;

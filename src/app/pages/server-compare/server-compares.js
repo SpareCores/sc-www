@@ -78,6 +78,8 @@ LIMIT 25;`,
     featured: true,
     title: "Best multi-core performance servers with 4 vCPUs",
     shortTitle: "Best multi-core, 4 vCPUs",
+    summary:
+      "4 vCPU servers with the best multi-core performance (stress-ng div16), one per CPU model and vendor.",
     description: `This is a manually curated list of 4 vCPU servers with the best multi-core performance as per stress-ng's <code>div16</code> CPU burning method.
     Note that servers using the same CPU model at the same vendor were deduplicated, and only the most general options were kept with similar memory amounts(e.g. from AWS's <code>r6a.xlarge</code>, <code>m6a.xlarge</code>, and <code>c6a.xlarge</code> showing only <code>m6a.xlarge</code> with 16 GiB of memory; similarly GCP's <code>c2d-highmem-4</code>, <code>c2d-standard-4</code>, and <code>c2d-highcpu-4</code> showing only <code>c2d-standard-4</code> with 16 GiB of memory).`,
     hide_description_in_index: true,
@@ -164,6 +166,8 @@ LIMIT 25;`,
     featured: true,
     title: "Best multi-core performance servers with 16 vCPUs",
     shortTitle: "Best multi-core, 16 vCPUs",
+    summary:
+      "16 vCPU servers with the best multi-core performance (stress-ng div16), one per CPU model and vendor.",
     description: `This is a manually curated list of 16 vCPU servers with the best multi-core performance as per stress-ng's <code>div16</code> CPU burning method.
     Note that servers using the same CPU model at the same vendor were deduplicated, and only the most general options were kept with similar memory amounts(e.g. from AWS's <code>r6a.4xlarge</code>, <code>m6a.4xlarge</code>, and <code>c6a.4xlarge</code> showing only <code>m6a.4xlarge</code> with 64 GiB of memory; similarly GCP's <code>c2d-highmem-16</code>, <code>c2d-standard-16</code>, and <code>c2d-highcpu-16</code> showing only <code>c2d-standard-16</code> with 64 GiB of memory).`,
     hide_description_in_index: true,
@@ -242,6 +246,8 @@ LIMIT 25;`,
     featured: true,
     title: "Best single-core performance servers with 4 GiB of memory",
     shortTitle: "Best single-core, 4 GiB memory",
+    summary:
+      "Servers with 4 GiB of memory and the best single-core performance (stress-ng div16), the cheapest one per CPU model and vendor.",
     description: `<p>This is a manually curated list of low memory (4 GiB) servers with the best single-core performance as per stress-ng's <code>div16</code> CPU burning method.<br /><br />Note that servers using the same CPU model at the same vendor were deduplicated, and only the cheaper options were kept -- usually with lower number of physical cores (e.g. from AWS's <code>m7a.medium</code> and <code>c7a.large</code> showing only <code>m7a.medium</code> with a single core; or from <code>c6i.large</code>, <code>c6in.large</code>, and <code>c6id.large</code> showing only <code>c6i.large</code>).</p>`,
     hide_description_in_index: true,
     instances: [
@@ -898,6 +904,9 @@ LIMIT 25;`,
     id: "fastest-llama-3-3-70b",
     featured: true,
     title: "Fastest servers for Llama 3.3 70B",
+    shortTitle: "Fastest for Llama 3.3 70B",
+    summary:
+      "The fastest server per GPU model for Llama 3.3 70B text generation, plus the fastest server without a GPU.",
     description: `Servers with the fastest text generation for Llama 3.3 70B Instruct (Q4_K_M): the fastest server per GPU model (the smallest one when speeds tie), plus the fastest server without a GPU.`,
     query: `WITH minprice AS (
   SELECT vendor_id, server_id, MIN(price) AS price
@@ -946,6 +955,9 @@ LIMIT 25;`,
     id: "best-value-gemma-2b",
     featured: true,
     title: "Best value servers for Gemma 2B",
+    shortTitle: "Best value for Gemma 2B",
+    summary:
+      "The most Gemma 2B text generation speed per dollar, one server per vendor.",
     description: `Servers with the most text generation speed per dollar for Gemma 2B (Q4_K_M): the best server per vendor.`,
     query: `WITH minprice AS (
   SELECT vendor_id, server_id, MIN(price) AS price

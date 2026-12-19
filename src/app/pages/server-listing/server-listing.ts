@@ -117,6 +117,7 @@ import { InViewport } from "../../directives/in-viewport";
 import {
   LISTING_DOCS_URL,
   LISTING_GENERAL_DESCRIPTIONS,
+  LISTING_SHORT_DESCRIPTIONS,
   ListingShortcuts,
 } from "../../services/listing-shortcuts";
 import { ListingShortcutsToggle } from "../../components/listing-shortcuts-toggle/listing-shortcuts-toggle";
@@ -362,7 +363,7 @@ export class ServerListing implements OnInit, OnDestroy {
   specialList: any = null;
   specialParameters: any = {};
   title: string = "Cloud Servers Navigator";
-  description: string = "All cloud servers we track, across all vendors.";
+  description: string = LISTING_SHORT_DESCRIPTIONS.servers;
 
   private readonly defaultTitle = "Cloud Servers Navigator";
   private readonly defaultDescription = this.description;
