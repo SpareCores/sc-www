@@ -183,7 +183,7 @@ export class BenchmarkCoverage implements OnInit {
 
   readonly breadcrumbs = signal<BreadcrumbSegment[]>([
     { name: "Home", url: "/" },
-    { name: "Navigator", url: "/about/navigator" },
+    { name: "Navigator" },
     { name: "Benchmark Coverage", url: "/navigator/benchmark-coverage" },
   ]);
 

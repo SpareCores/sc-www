@@ -1,9 +1,6 @@
 export type PromoBannerVariant = "advisor" | "site";
 
-export type PromoBannerDismissalGroup =
-  | "advisor-launch"
-  | "advisor-contact"
-  | "servers";
+export type PromoBannerDismissalGroup = "advisor-launch" | "advisor-contact";
 
 export type PromoBannerMessage = {
   variant: PromoBannerVariant;
@@ -29,16 +26,6 @@ export const SITE_PROMO_BANNER: PromoBannerMessage = {
   dismissalGroup: "advisor-launch",
   ctaLabel: "Launch Advisor",
   ctaHref: "/advisor",
-};
-
-export const SERVER_PRICES_PROMO_BANNER: PromoBannerMessage = {
-  variant: "site",
-  lead: "Searching for servers?",
-  body: "Our server navigator now features granular filter for region, country, and price allocation types.",
-  ariaLabel: "Open the Spare Cores server navigator from the promo banner",
-  dismissalGroup: "servers",
-  ctaLabel: "Launch Navigator",
-  ctaHref: "/servers",
 };
 
 export const STORAGE_PRICES_PROMO_BANNER: PromoBannerMessage = {
@@ -75,7 +62,6 @@ export const PROMO_BANNER_BY_PATH: Readonly<
   Partial<Record<string, PromoBannerMessage>>
 > = {
   "/advisor": ADVISOR_PROMO_BANNER,
-  "/server_prices": SERVER_PRICES_PROMO_BANNER,
   "/storages": STORAGE_PRICES_PROMO_BANNER,
   "/traffic-prices": TRAFFIC_PRICES_PROMO_BANNER,
 };

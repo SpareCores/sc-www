@@ -6,7 +6,6 @@ import { Analytics } from "./services/analytics";
 import { sharedTestingProviders } from "../testing/testbed.providers";
 import {
   ADVISOR_PROMO_BANNER,
-  SERVER_PRICES_PROMO_BANNER,
   STORAGE_PRICES_PROMO_BANNER,
   TRAFFIC_PRICES_PROMO_BANNER,
 } from "./components/promo-banner/promo-banner.constants";
@@ -38,7 +37,6 @@ describe("App", () => {
         provideRouter([
           { path: "", component: TestRouteComponent },
           { path: "advisor", component: TestRouteComponent },
-          { path: "server_prices", component: TestRouteComponent },
           { path: "storages", component: TestRouteComponent },
           { path: "traffic-prices", component: TestRouteComponent },
           { path: "other", component: TestRouteComponent },
@@ -122,7 +120,7 @@ describe("App", () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
 
-    await router.navigateByUrl("/server_prices");
+    await router.navigateByUrl("/storages");
     fixture.detectChanges();
 
     let bannerHost = fixture.nativeElement.querySelector(
@@ -130,17 +128,11 @@ describe("App", () => {
     ) as HTMLElement | null;
     const ctaLink = bannerHost?.querySelector("a") as HTMLAnchorElement | null;
 
-    expect(bannerHost?.textContent).toContain(SERVER_PRICES_PROMO_BANNER.body);
-    expect(bannerHost?.textContent).toContain(
-      SERVER_PRICES_PROMO_BANNER.ctaLabel!,
-    );
-    expect(ctaLink?.getAttribute("href")).toContain("/servers");
-
-    await router.navigateByUrl("/storages");
-    fixture.detectChanges();
-
-    bannerHost = fixture.nativeElement.querySelector("sc-promo-banner");
     expect(bannerHost?.textContent).toContain(STORAGE_PRICES_PROMO_BANNER.body);
+    expect(bannerHost?.textContent).toContain(
+      STORAGE_PRICES_PROMO_BANNER.ctaLabel!,
+    );
+    expect(ctaLink?.getAttribute("href")).toContain("/advisor");
 
     await router.navigateByUrl("/traffic-prices");
     fixture.detectChanges();
@@ -193,27 +185,6 @@ describe("App", () => {
     expect(
       advisorBannerHost?.querySelector("#meeting-advisor-promo-banner"),
     ).not.toBeNull();
-
-    await router.navigateByUrl("/server_prices");
-    fixture.detectChanges();
-
-    expect(
-      fixture.nativeElement.querySelector("sc-promo-banner"),
-    ).not.toBeNull();
-
-    const serverCloseButton = fixture.nativeElement.querySelector(
-      ".promo-banner__close",
-    ) as HTMLButtonElement;
-
-    serverCloseButton.click();
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector("sc-promo-banner")).toBeNull();
-
-    await router.navigateByUrl("/storages");
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector("sc-promo-banner")).toBeNull();
   });
 
   it("should hide promo banners dismissed earlier in the session", async () => {

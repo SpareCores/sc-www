@@ -57,8 +57,6 @@ export class NeetoCal {
       "#meeting-header-menu": "",
       "#meeting-general-demo": "",
       "#meeting-advisor-promo-banner": advisorMeetingContext,
-      "#meeting-navigator-caas":
-        "I am interested in the managed Container-as-a-Service platform.",
       "#meeting-get-started":
         "I'd like to discuss data licensing or custom benchmarks.",
       "#meeting-optimization-api": optimizationApiContext,

@@ -89,7 +89,7 @@ export class LandingPage implements OnInit {
   ngOnInit() {
     this.SEOHandler.updateTitleAndMetaTags(
       "Spare Cores: Compare Cloud Server Prices and Performance",
-      "Compare 4,500+ cloud servers across 9 providers by price, specs, benchmarks and cost efficiency. Rightsize and modernize with open data and a free API.",
+      "Compare 4,500+ cloud servers across 9 providers by price, specs, benchmarks and cost efficiency. Rightsize and modernize with open data and an API.",
       "cloud, server, price, comparison, benchmark, performance, rightsizing, FinOps, sparecores",
     );
 

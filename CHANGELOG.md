@@ -49,6 +49,9 @@ Improvements:
   we stay open, transparent and independent, who we are, and what people say about us,
   with a call booking button; the Partners page describes our partners in plain words,
   with no inline links (#379)
+- The Server Prices page is retired: `/server_prices` redirects to the Servers listing,
+  which shows a notice about it, and the About Navigator page (`/about/navigator`,
+  `/navigator`) redirects to the Navigator overview in the docs (#379)
 - The floating Filters button of the Servers and Databases listings shows only while the
   table is in view, not over the "More ways to navigate" panel (#379)
 - GPU model lists of the Servers listing cover the GPUs offered in at least five servers:

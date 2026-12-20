@@ -331,6 +331,14 @@ export function app(): express.Express {
     return res.redirect(301, "https://docs.sparecores.com/benchmarks");
   });
 
+  server.get(["/about/navigator", "/navigator"], (req, res) => {
+    return res.redirect(301, "https://docs.sparecores.com/overview");
+  });
+
+  server.get("/server_prices", (req, res) => {
+    return res.redirect(301, "/servers?from=server_prices");
+  });
+
   server.get(
     ["/servers/k80", "/servers/m60", "/servers/hl-205", "/servers/v520"],
     (req, res) => {
@@ -434,7 +442,7 @@ export function app(): express.Express {
   let csrIndexHtml: string | undefined;
   const canonicalTag = /(<link href="[^"]*)(" rel="canonical">)/;
 
-  server.get(["/servers", "/server_prices", "/advisor"], (req, res, next) => {
+  server.get(["/servers", "/advisor"], (req, res, next) => {
     if (req.query["page"] === undefined) {
       return next();
     }
