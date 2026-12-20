@@ -1,0 +1,264 @@
+<div class="w-full bg-primary min-h-screen">
+  <div class="content pt-4 pb-8 sm:pt-8 lg:pt-16 lg:pb-16 text-white">
+    <sc-breadcrumbs [segments]="breadcrumbs"></sc-breadcrumbs>
+
+    <div class="content-gutter">
+      <div class="pt-4 sm:py-12 px-0 sm:px-12 mx-auto max-w-[750px]">
+        <div class="flex flex-col gap-4 sm:gap-8">
+          <sc-page-header icon="boxes" title="Products"></sc-page-header>
+          <p class="sc-page-description sm:text-lg">
+            Everything we build starts from the same data: the prices, specs and
+            measured performance of cloud servers. Here is what we make with it.
+          </p>
+        </div>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          Navigator
+          <sc-header-anchor
+            anchorId="navigator"
+            label="Navigator"
+          ></sc-header-anchor>
+        </h2>
+        <p class="about-paragraph about-paragraph--list-intro">
+          Search and compare 4,500+ cloud servers across 9 providers by price,
+          specs, measured performance and cost efficiency, along with managed
+          databases, storage and traffic prices.
+        </p>
+        <ul class="about-list">
+          <li>Live on-demand and spot prices in every region</li>
+          <li>Benchmarks from web serving and databases to LLM inference</li>
+          <li>Side-by-side server and database comparisons</li>
+          <li>
+            The same data through an API, a downloadable SQLite database, and
+            raw data under CC BY-SA 4.0, with docs that AI assistants can read
+            (<a
+              href="https://docs.sparecores.com/llms.txt"
+              target="_blank"
+              rel="noopener"
+              >llms.txt</a
+            >)
+          </li>
+          <li>
+            Commercial licenses for production use in your own products and
+            tools
+          </li>
+        </ul>
+        <div class="about-links">
+          <a routerLink="/servers">Search servers →</a>
+          <a
+            href="https://docs.sparecores.com/getting-started"
+            target="_blank"
+            rel="noopener"
+            >Getting started<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+          <a
+            href="https://docs.sparecores.com/overview#licensing"
+            target="_blank"
+            rel="noopener"
+            >Licensing<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+        </div>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          Advisor
+          <sc-header-anchor
+            anchorId="advisor"
+            label="Advisor"
+          ></sc-header-anchor>
+        </h2>
+        <p class="about-paragraph about-paragraph--list-intro">
+          Start from the server you use today, tell Advisor how busy it is and
+          what your workload does, and get better options ranked by cost,
+          performance or cost efficiency.
+        </p>
+        <ul class="about-list">
+          <li>
+            Rightsize or modernize, including replacements for
+            <a routerLink="/servers/retiring">retiring servers</a>
+          </li>
+          <li>Memory, GPU, storage and region requirements</li>
+          <li>Extra storage and traffic costs included in the comparison</li>
+          <li>
+            The Server Optimization API brings the same recommendations into
+            your own systems, at scale
+          </li>
+        </ul>
+        <div class="about-links">
+          <a routerLink="/advisor">Launch Advisor →</a>
+          <a
+            href="https://docs.sparecores.com/web-ui/advisor"
+            target="_blank"
+            rel="noopener"
+            >Guide<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+          <button type="button" id="meeting-products-advisor">
+            Book a call
+          </button>
+        </div>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          SCarpenter
+          <sc-header-anchor
+            anchorId="scarpenter"
+            label="SCarpenter"
+          ></sc-header-anchor>
+        </h2>
+        <p class="about-paragraph about-paragraph--list-intro">
+          Our open-source, multi-vendor Karpenter provider scales a single
+          Kubernetes cluster across 9 clouds. It picks the cheapest server that
+          fits your pending pods, starts it, adds it to the cluster, and removes
+          it when it's no longer needed. We built it to run our own benchmarks.
+        </p>
+        <ul class="about-list">
+          <li>3,600+ server types from 9 providers, in one cluster</li>
+          <li>Spot and on-demand servers, with automatic fallback</li>
+          <li>Built on Navigator data</li>
+        </ul>
+        <div class="about-links">
+          <a
+            href="https://github.com/SpareCores/scarpenter"
+            target="_blank"
+            rel="noopener"
+            >GitHub<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+          <a
+            href="https://www.youtube.com/watch?v=F-mUI0AEHWo"
+            target="_blank"
+            rel="noopener"
+            >Watch "SCarpenter 101"<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+          <a routerLink="/article/inspector-journey">How we built it →</a>
+        </div>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          Resource Tracker
+          <sc-header-anchor
+            anchorId="resource-tracker"
+            label="Resource Tracker"
+          ></sc-header-anchor>
+        </h2>
+        <p class="about-paragraph about-paragraph--list-intro">
+          Lightweight, open-source tools that measure what a job really uses,
+          from any command to a Python or R script or a Metaflow step, and
+          suggest servers that fit it better next time.
+        </p>
+        <ul class="about-list">
+          <li>
+            A single Rust binary that wraps any command on Linux, with nothing
+            else to install
+          </li>
+          <li>Tracks CPU, memory, GPU, disk and network usage</li>
+          <li>Collects metrics at the system, cgroup and process level</li>
+          <li>
+            Python, R and Metaflow integrations, with reports in the Metaflow
+            step's card
+          </li>
+        </ul>
+        <div class="about-links">
+          <a
+            href="https://sparecores.github.io/resource-tracker-rs/"
+            target="_blank"
+            rel="noopener"
+            >Docs<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+          <a
+            href="https://github.com/SpareCores/resource-tracker-rs"
+            target="_blank"
+            rel="noopener"
+            >GitHub<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+          <a
+            href="https://github.com/SpareCores/resource-tracker"
+            target="_blank"
+            rel="noopener"
+            >Python package<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+          <a routerLink="/article/metaflow-resource-tracker"
+            >How it started →</a
+          >
+        </div>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          Sentinel
+          <sc-header-anchor
+            anchorId="sentinel"
+            label="Sentinel"
+          ></sc-header-anchor>
+        </h2>
+        <p class="about-paragraph about-paragraph--list-intro">
+          A hosted dashboard for Resource Tracker data, for rightsizing the
+          batch jobs of data science and ML teams. Jobs stream their resource
+          usage to Sentinel, which shows them in one place.
+        </p>
+        <ul class="about-list">
+          <li>Free account for individual users</li>
+          <li>Connects with an API key in Resource Tracker</li>
+          <li>
+            We use it to track our own benchmarks, with over 100K batch jobs so
+            far
+          </li>
+        </ul>
+        <div class="about-links">
+          <a
+            href="https://sentinel.sparecores.com/"
+            target="_blank"
+            rel="noopener"
+            >Open Sentinel<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+        </div>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          Services
+          <sc-header-anchor
+            anchorId="services"
+            label="Services"
+          ></sc-header-anchor>
+        </h2>
+        <p class="about-paragraph about-paragraph--outro">
+          Custom benchmarks, benchmark studies and cloud optimization
+          assessments: see
+          <a routerLink="/" fragment="services">how we can help</a>, or
+          <button type="button" class="sc-link" id="meeting-products-services">
+            book a call</button
+          >.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

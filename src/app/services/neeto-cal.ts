@@ -47,6 +47,8 @@ export class NeetoCal {
   private initializeButtons(): void {
     const advisorMeetingContext =
       "I am interested in multi-server optimization, programmatic API access, or workflow automations for advanced cloud management.";
+    const optimizationApiContext =
+      "I am interested in the Server Optimization API.";
     const customBenchmarksContext =
       "I'd like to benchmark our software on cloud servers.";
 
@@ -59,14 +61,15 @@ export class NeetoCal {
         "I am interested in the managed Container-as-a-Service platform.",
       "#meeting-get-started":
         "I'd like to discuss data licensing or custom benchmarks.",
-      "#meeting-optimization-api":
-        "I am interested in the Server Optimization API.",
+      "#meeting-optimization-api": optimizationApiContext,
       "#meeting-services-data-license":
         "I am interested in a commercial data and API license.",
       "#meeting-services-custom-benchmarks": customBenchmarksContext,
       "#meeting-why-measure": customBenchmarksContext,
       "#meeting-services-benchmark-studies":
         "I am interested in a benchmark study.",
+      "#meeting-products-advisor": optimizationApiContext,
+      "#meeting-products-services": "",
       "#meeting-services-consulting":
         "I am interested in a Cloud Optimization Assessment.",
     } as Record<string, string>;

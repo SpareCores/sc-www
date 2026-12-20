@@ -227,6 +227,11 @@ export const routes: Routes = [
       import("./pages/about/about-spare-cores").then((m) => m.AboutSpareCores),
   },
   {
+    path: "about/products",
+    loadComponent: () =>
+      import("./pages/about/about-products").then((m) => m.AboutProducts),
+  },
+  {
     path: "about/navigator",
     loadComponent: () =>
       import("./pages/about/about-navigator").then((m) => m.AboutNavigator),

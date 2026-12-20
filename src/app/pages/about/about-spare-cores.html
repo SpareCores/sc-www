@@ -7,28 +7,25 @@
         <div class="flex flex-col gap-4 sm:gap-8">
           <sc-page-header
             icon="heart-handshake"
-            title="Welcome to Spare Cores!"
+            title="Our Mission"
           ></sc-page-header>
           <p class="sc-page-description sm:text-lg">
-            At Spare Cores, we believe cloud infrastructure shouldn't feel like
-            a guessing game -- especially for data science and machine learning
-            teams. Our mission is simple: help you run every ML and AI workflow
-            faster, cheaper, and with less hassle, by turning real usage data
-            into smart, actionable decisions.
+            Choosing a cloud server shouldn't be a guessing game. We measure
+            what servers actually deliver, and publish the results so anyone can
+            compare them.
             <br /><br />
-            We're building open-source tools and commercial services that give
-            teams clarity, control, and cost-efficiency -- without the overhead
-            of traditional DevOps. And we're doing it the way we wish every
-            infrastructure tool worked: transparent, developer-first, and
-            workflow-native.
+            Cloud providers describe their servers by vCPUs and memory, but
+            those numbers say little about how fast your software will run. We
+            collect the prices and specs, start the servers, run the same
+            benchmarks on them, and put everything in one place.
           </p>
         </div>
 
         <h2 class="about-heading sc-header-anchor-host">
-          Why we started
+          Why We Started
           <sc-header-anchor
             anchorId="why-we-started"
-            label="Why we started"
+            label="Why We Started"
           ></sc-header-anchor>
         </h2>
         <p class="about-paragraph">
@@ -38,155 +35,229 @@
             target="_blank"
             rel="noopener"
             >Gergely Daróczi</a
-          >, spent more than a decade managing infrastructure for data science
-          teams. In that time, he saw the same problems again and again:
-          engineers over-provisioning cloud instances "just to be safe",
-          expensive GPUs sitting idle, and workloads delayed by ticket queues
-          and trial-and-error. The costs added up quickly -- but even more
-          painful was the time lost to debugging cloud infrastructure configs
-          instead of building models. <br /><br />
-          Spare Cores started with a simple idea: what if teams could make smart
-          cloud decisions automatically, based on what their jobs actually use
-          -- not what they guess they'll need?
-          <br /><br />
-          We began by building a public benchmark engine, measuring thousands of
-          cloud instance types across AWS, GCP, Azure, and Hetzner. That data
-          became the foundation for
-          <a routerLink="/about/navigator">Spare Cores Navigator</a>, our open
-          platform for exploring real-world price and performance. From there,
-          we launched the open-source
-          <a routerLink="/about/resource-tracker">Resource Tracker</a> package
-          -- a lightweight Python/R integration for Metaflow (with Flyte,
-          Airflow, and other orchestration tools coming soon), that captures
-          real CPU, RAM, and GPU usage, and recommends better-fitting instances
-          for next time.
+          >, spent more than a decade designing, building and running
+          infrastructure for data science teams, and kept seeing the same
+          problem: servers picked by habit or guesswork, and over-provisioned
+          "just to be safe". Finding a better option meant digging through
+          pricing pages and running your own tests. <br /><br />
+          In 2017, we started
+          <a
+            href="https://github.com/bra-fsn/cloudperf"
+            target="_blank"
+            rel="noopener"
+            >cloudperf</a
+          >, an open-source project comparing AWS spot prices and benchmarks.
+          Spare Cores is its successor, covering many more providers and
+          workloads. A
+          <a routerLink="/article/ngi-search-grant"
+            >€150,000 EU NGI Search grant</a
+          >
+          let us build it in the open in 2024, and a
+          <a routerLink="/article/pre-seed">pre-seed investment round</a> at the
+          end of 2025 helped us grow the team.
         </p>
 
         <h2 class="about-heading sc-header-anchor-host">
-          What we offer
+          What We Do
           <sc-header-anchor
-            anchorId="what-we-offer"
-            label="What we offer"
+            anchorId="what-we-do"
+            label="What We Do"
           ></sc-header-anchor>
         </h2>
-        <p class="about-paragraph about-paragraph--list-intro">
-          Spare Cores is building a full suite of tools and services to help
-          DS/ML teams cut costs and speed up experimentation -- without changing
-          how they work.
+        <p class="about-paragraph">
+          All of that measuring ends up in
+          <b><a routerLink="/servers">Navigator</a></b
+          >, where you can compare the prices, specs and measured performance of
+          4,500+ cloud servers side by side, along with managed databases and
+          storage. <br /><br />
+          Most teams don't start from a blank page, though: they already run
+          something, and want to know whether it could be cheaper or faster.
+          <b><a routerLink="/advisor">Advisor</a></b> starts from the server you
+          use today, takes into account how busy it is and what your workload
+          needs, and suggests better options. <br /><br />
+          FinOps teams, cloud solution providers and platform teams often need
+          the same answers inside their own products and internal tools, without
+          building and maintaining benchmarks of their own. Our
+          <b><a routerLink="/" fragment="services">data and API licenses</a></b>
+          bring the data there.
           <br /><br />
-          Our open-source packages plug directly into your workflows, collecting
-          fine-grained usage data and showing exactly where you're wasting
-          compute. For teams who want more control and visibility, we offer a
-          cloud-based platform called Sentinel, with two flavors:
+          Sometimes the public data can't answer the question, such as how your
+          own software performs on the servers you shortlist. Then our
+          <b
+            ><a routerLink="/" fragment="services"
+              >custom benchmarks and studies</a
+            ></b
+          >
+          measure it for you.
+          <br /><br />
+          Running all those benchmarks means starting servers at 9 providers,
+          again and again. So we built
+          <a
+            href="https://github.com/SpareCores/scarpenter"
+            target="_blank"
+            rel="noopener"
+            >SCarpenter</a
+          >, an open-source tool that launches them into one Kubernetes cluster,
+          and anyone can use it for their own workloads too. <br /><br />
+          And for data science and ML teams who want to know what their jobs
+          really use, we maintain the open-source
+          <a
+            href="https://sparecores.github.io/resource-tracker-rs/"
+            target="_blank"
+            rel="noopener"
+            >Resource Tracker</a
+          >, and
+          <a
+            href="https://sentinel.sparecores.com/"
+            target="_blank"
+            rel="noopener"
+            >Sentinel</a
+          >, a dashboard built on it for rightsizing their batch jobs.
+          <br /><br />
+          Read more about each of them on our
+          <a routerLink="/about/products">products</a> page.
+        </p>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          Open, Transparent and Independent
+          <sc-header-anchor
+            anchorId="open-transparent-and-independent"
+            label="Open, Transparent and Independent"
+          ></sc-header-anchor>
+        </h2>
+        <p class="about-paragraph">
+          The cloud has a visibility problem. Providers publish their prices and
+          basic specs, each in their own format, but not how fast their servers
+          actually are, or how much work you get for your money. We're on a
+          mission to close that gap, and it only works if you can check our
+          results too.
+          <br /><br />
+          <b>Open source, not free of cost.</b> The
+          <a href="https://github.com/SpareCores" target="_blank" rel="noopener"
+            >code</a
+          >
+          that collects the prices, inspects the servers and runs the benchmarks
+          is open source (MPL 2.0). The
+          <a
+            href="https://docs.sparecores.com/data#datasets-and-licenses"
+            target="_blank"
+            rel="noopener"
+            >raw data</a
+          >
+          it collects, the hardware details and every benchmark result, is open
+          too (CC BY-SA 4.0), with its full history in git. So anyone can check
+          how a score was produced, today or years ago, and why we changed it.
+          Current prices are free to explore on the website, through the API and
+          in the downloadable database.
+          <br /><br />
+          Paying customers get the same data as everyone else. What they pay for
+          is us running it for them: the hosted API at higher limits, commercial
+          use of the compiled database (BSL 1.1), custom benchmarks and support.
+          Collecting the data takes significant cloud spend and engineering
+          work, so if our data creates value for your company, these services
+          are the way to contribute back.
+          <br /><br />
+          <b>Independent.</b> Some of the providers we benchmark are also our
+          customers, or support us with cloud credits. They can pay for data or
+          for a study, but not for better results.
         </p>
         <ul class="about-list">
           <li>
-            <b>Sentinel Access</b> is our free tier. It gives individual users a
-            dashboard to track their runs, see seven days of history, and get
-            real-time alerts about over-provisioned jobs.
+            We run the
+            <a
+              href="https://docs.sparecores.com/benchmarks"
+              target="_blank"
+              rel="noopener"
+              >same benchmarks</a
+            >
+            on every provider's servers.
           </li>
+          <li>We publish results as measured, whoever they favor.</li>
           <li>
-            <b>Sentinel Pro</b> is built for teams. It adds team-wide
-            dashboards, historical reports, cost savings deltas, policy-based
-            automation, and cross-cloud optimization -- plus support for SSO and
-            RBAC when you need governance.
+            Our methods are
+            <a
+              href="https://docs.sparecores.com/benchmarks"
+              target="_blank"
+              rel="noopener"
+              >documented</a
+            >, and our benchmarks run from
+            <a
+              href="https://docs.sparecores.com/images"
+              target="_blank"
+              rel="noopener"
+              >public container images</a
+            >, so anyone can repeat them.
           </li>
         </ul>
         <p class="about-paragraph">
-          Alongside these, we also offer scalable Shiny and Streamlit hosting
-          (on your cloud or ours), cloud optimization consulting, and sizing
-          services for ad-hoc AI workloads like LLM labeling or document
-          processing.
+          We've worked this way since the first day. Grants and investors helped
+          us start, and licenses and studies help keep it going.
         </p>
 
         <h2 class="about-heading sc-header-anchor-host">
-          How we're different
-          <sc-header-anchor
-            anchorId="how-were-different"
-            label="How we're different"
-          ></sc-header-anchor>
-        </h2>
-        <p class="about-paragraph">
-          There's no shortage of tools that show you where your cloud spend is
-          going. But most of them stop at visibility -- and none of them speak
-          the language of ML workflows. Spare Cores lives inside your workflow.
-          No portals to log into. No magic boxes. Just one line of code and
-          actionable results.
-          <br /><br />
-          We're open by design -- our benchmark engine is licensed under the
-          Mozilla Public License (MPL 2.0), the related raw data records under
-          Creative Commons Attribution-ShareAlike (CC-BY-SA), and we're
-          committed to transparency, verifiability, and community trust. Our
-          tools don't lock you in. They help you make smarter decisions, faster.
-          <br /><br />
-          And unlike traditional FinOps tools built for 24/7 SaaS traffic, we're
-          laser-focused on batch-based experimentation.
-          <br /><br />
-          We aim to be your trusted sidekick -- technical, transparent, and
-          always on your side when it comes to cloud costs.
-        </p>
-
-        <h2 class="about-heading sc-header-anchor-host">
-          Who we are
+          Who We Are
           <sc-header-anchor
             anchorId="who-we-are"
-            label="Who we are"
+            label="Who We Are"
           ></sc-header-anchor>
         </h2>
         <p class="about-paragraph">
-          Spare Cores was proudly bootstrapped, with early support from a
-          <a routerLink="/article/ngi-search-grant"
-            >€150,000 EU NGI Search grant</a
-          >, then we secured a
-          <a routerLink="/article/pre-seed">pre-seed investment round</a>. We're
-          a member of the
-          <a routerLink="/article/nvidia-inception">NVIDIA Inception program</a>
-          and have backing from AWS, GCP, Azure, Hetzner, UpCloud, OVH, and
-          Alibaba Cloud in the form of compute credits and cloud support. Learn
-          more about our
-          <a routerLink="/about/partners">partnerships</a>. <br /><br />
-          We've been featured in
+          We're a small team of engineers, with backgrounds in data science,
+          infrastructure and software development. We're backed by the EU's
+          <a routerLink="/article/ngi-search-grant">NGI Search</a> program,
+          where it all started, and boosted by
+          <a href="http://bnlstart.com" target="_blank" rel="noopener"
+            >BNL Start Partners</a
+          >
+          and
+          <a
+            href="https://www.first-principle.cc"
+            target="_blank"
+            rel="noopener"
+            >First Principle Innovation</a
+          >. We're also a member of the
+          <a routerLink="/article/nvidia-inception">NVIDIA Inception program</a
+          >. We also received the European Innovation Council's
+          <a routerLink="/article/eic-seal-of-excellence">Seal of Excellence</a
+          >. <br /><br />
+          You may have read about us in
           <a
             href="https://blog.pragmaticengineer.com/spare-cores/"
             target="_blank"
             rel="noopener"
             >The Pragmatic Engineer</a
-          >,
-          <a routerLink="/talks"
-            >presented at PyData, Berlin Buzzwords, and useR!</a
-          >, and have been lucky to receive early feedback and encouragement
-          from teams at Outerbounds, Too Good To Go, The Duckbill Group, and the
-          European Commission. <br /><br />
-          Our team brings deep experience in data science, MLOps, cloud
-          architecture, product, and growth. But more than anything, we care
-          about building tools we'd want to use ourselves.
+          >, or seen us at PyData, Berlin Buzzwords or useR!. See our
+          <a routerLink="/about/partners">partners</a> and
+          <a routerLink="/talks">talks</a>.
         </p>
 
         <h2 class="about-heading sc-header-anchor-host">
-          Let's talk
+          What People Say
+          <sc-header-anchor
+            anchorId="what-people-say"
+            label="What People Say"
+          ></sc-header-anchor>
+        </h2>
+        <sc-quote-carousel
+          id="mission-quotes"
+          class="my-4 sm:my-8"
+          [quotes]="quotes"
+        ></sc-quote-carousel>
+
+        <h2 class="about-heading sc-header-anchor-host">
+          Let's Talk
           <sc-header-anchor
             anchorId="lets-talk"
-            label="Let's talk"
+            label="Let's Talk"
           ></sc-header-anchor>
         </h2>
         <p class="about-paragraph about-paragraph--outro">
-          If you're struggling with cloud cost control, buried in infrastructure
-          tickets, or just want to spend less time configuring and more time
-          building, then Spare Cores is for you.
-          <br /><br />
-          Start by installing the open-source
-          <a routerLink="/about/resource-tracker">Resource Tracker</a>. Sign up
-          for early access to
-          <a routerLink="/feedback/sentinel-early-access">Sentinel Access</a> to
-          see your own 7-day job history. Or
-          <button class="sc-link" id="meeting-general-demo">
-            grab time with us for a quick 30-minute call
+          Want to use our data in your product, benchmark your own software, or
+          work with us as a partner?
+          <button type="button" class="sc-link" id="meeting-general-demo">
+            Book a 30-minute call
           </button>
-          -- we'd always love to hear your pain points and discuss what's coming
-          next.
-          <br /><br />
-          We're here to help you stop guessing, start optimizing, and make every
-          core count.
+          or <a routerLink="/contact">send us a message</a>.
         </p>
       </div>
     </div>

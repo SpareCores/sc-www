@@ -151,6 +151,7 @@ const sitemapStream = new SitemapStream({
 const links = [
   { url: "", changefreq: "monthly", priority: 1.0 },
   { url: "about/spare-cores", changefreq: "monthly", priority: 1.0 },
+  { url: "about/products", changefreq: "monthly", priority: 1.0 },
   { url: "about/navigator", changefreq: "monthly", priority: 1.0 },
   { url: "servers", changefreq: "hourly", priority: 0.75 },
   { url: "servers/views", changefreq: "monthly", priority: 0.6 },

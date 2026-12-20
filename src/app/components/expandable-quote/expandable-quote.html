@@ -21,7 +21,7 @@
           <p class="pb-4">{{ paragraph }}</p>
         }
       </div>
-    } @else {
+    } @else if (expandable()) {
       <button
         type="button"
         class="cursor-zoom-in text-left"
@@ -31,23 +31,42 @@
       >
         {{ item.short }}
       </button>
+    } @else {
+      <p>{{ item.short }}</p>
     }
     <p
       class="text-sm text-gray-400 sm:text-lg"
       [class.pt-2]="!expanded()"
       [class.sm:pt-4]="!expanded()"
     >
-      {{ attributionPrefix() }}
-      @if (item.organizationUrl) {
+      <span>— </span>
+      @if (item.authorUrl) {
         <a
-          [href]="item.organizationUrl"
+          [href]="item.authorUrl"
           target="_blank"
           rel="noopener"
           class="sc-link"
-          >{{ item.organization }}</a
+          >{{ item.author }}</a
         >
       } @else {
-        {{ item.organization }}
+        <span>{{ item.author }}</span>
+      }
+      @if (item.role) {
+        <span>, {{ item.role }}</span>
+      }
+      @if (item.organization) {
+        <span>, </span>
+        @if (item.organizationUrl) {
+          <a
+            [href]="item.organizationUrl"
+            target="_blank"
+            rel="noopener"
+            class="sc-link"
+            >{{ item.organization }}</a
+          >
+        } @else {
+          <span>{{ item.organization }}</span>
+        }
       }
     </p>
   </div>

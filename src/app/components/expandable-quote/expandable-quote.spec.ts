@@ -41,4 +41,22 @@ describe("ExpandableQuote", () => {
     await fixture.whenStable();
     expect(document.activeElement?.textContent).toContain("Second paragraph.");
   });
+
+  it("shows a quote without a full text as plain text, linking the author", () => {
+    fixture.componentRef.setInput("quote", {
+      short: "Plain quote.",
+      author: "Grace Hopper",
+      authorUrl: "https://example.com/grace",
+    });
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector("button")).toBeNull();
+    expect(element.textContent?.replace(/\s+/g, " ")).toContain(
+      "— Grace Hopper",
+    );
+    expect(element.querySelector("a")?.getAttribute("href")).toBe(
+      "https://example.com/grace",
+    );
+  });
 });

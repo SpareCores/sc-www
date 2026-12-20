@@ -14,9 +14,10 @@ import { LucideQuote } from "@lucide/angular";
 
 export type QuoteItem = {
   short: string;
-  full: string[];
+  full?: string[];
   author: string;
-  role: string;
+  authorUrl?: string;
+  role?: string;
   organization?: string;
   organizationUrl?: string;
   label?: string;
@@ -36,10 +37,9 @@ export class ExpandableQuote {
   readonly expandedChange = output<boolean>();
 
   protected readonly expanded = signal(false);
-  protected readonly attributionPrefix = computed(() => {
-    const { author, role, organization } = this.quote();
-    return `— ${author}, ${role}${organization ? ", " : ""}`;
-  });
+  protected readonly expandable = computed(
+    () => (this.quote().full?.length ?? 0) > 0,
+  );
 
   expand(): void {
     this.expanded.set(true);

@@ -9,6 +9,8 @@ New features:
   Advisor; it stays open until hidden, and stays hidden for
   the browser session (across sessions for logged-in users), and on phones it opens from
   the lightbulb icon as a full-screen dialog (#379)
+- Products page (`/about/products`) explaining Navigator, Advisor, SCarpenter, Resource
+  Tracker, Sentinel and our services, with their links (#379)
 - Featured Views page (`/servers/views`) listing every preset server view, such as GPU
   Servers, Retiring Servers and the GPU model lists (#379)
 - Curated comparison sets for LLM inference: the fastest servers for Llama 3.3 70B and
@@ -43,6 +45,10 @@ Improvements:
   top of the nearest section. The Resource Tracker and Sentinel sections, with their
   `#resource-tracker` and `#sentinel` anchors, and the Advisor banner are no longer on
   the homepage (#379)
+- Our Mission page (`/about/spare-cores`) rewritten: why we started, what we do, how
+  we stay open, transparent and independent, who we are, and what people say about us,
+  with a call booking button; the Partners page describes our partners in plain words,
+  with no inline links (#379)
 - The floating Filters button of the Servers and Databases listings shows only while the
   table is in view, not over the "More ways to navigate" panel (#379)
 - GPU model lists of the Servers listing cover the GPUs offered in at least five servers:
@@ -102,6 +108,7 @@ Improvements:
 
 Fixes:
 
+- The Contact page title is spaced from its intro like on other pages (#379)
 - The score panel and the breakdown table of the Workload Profiles card on the Server
   details page are joined again, without a gap between them (#379)
 - Header menus open above error notifications and stay open while the pointer moves
