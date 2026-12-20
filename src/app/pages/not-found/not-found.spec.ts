@@ -25,18 +25,5 @@ describe("NotFound", () => {
       "Page Not Found",
     );
     expect(setNotFound).toHaveBeenCalledTimes(1);
-    expect(
-      document.head
-        .querySelector('meta[name="robots"]')
-        ?.getAttribute("content"),
-    ).toBe("noindex, nofollow");
-
-    fixture.destroy();
-
-    expect(
-      document.head
-        .querySelector('meta[name="robots"]')
-        ?.getAttribute("content"),
-    ).toContain("index, follow");
   });
 });

@@ -63,14 +63,17 @@ describe("Not found responses", () => {
   });
 
   [
-    "/servers/no-such-list",
-    "/article/no-such-article",
-    "/legal/no-such-page",
-    "/vendors/no-such-vendor",
-  ].forEach((url) => {
-    it(`answers ${url} with 404`, () => {
+    { url: "/servers/no-such-list", title: "Page Not Found" },
+    { url: "/article/no-such-article", title: "Article Not Found" },
+    { url: "/legal/no-such-page", title: "Legal Document Not Found" },
+    { url: "/vendors/no-such-vendor", title: "Vendor Not Found" },
+    { url: "/server/aws/no-such-server", title: "Server Not Found" },
+    { url: "/database/aws/no-such-database", title: "Database Not Found" },
+  ].forEach(({ url, title }) => {
+    it(`answers ${url} with 404 and a not found message`, () => {
       cy.request({ url, failOnStatusCode: false }).then((response) => {
         expect(response.status).to.eq(404);
+        expect(response.body).to.contain(title);
       });
     });
   });
@@ -86,22 +89,4 @@ describe("Not found responses", () => {
       });
     },
   );
-
-  it("answers unknown servers with 404", () => {
-    cy.request({
-      url: "/server/aws/no-such-server",
-      failOnStatusCode: false,
-    }).then((response) => {
-      expect(response.status).to.eq(404);
-    });
-  });
-
-  it("answers unknown databases with 404", () => {
-    cy.request({
-      url: "/database/aws/no-such-database",
-      failOnStatusCode: false,
-    }).then((response) => {
-      expect(response.status).to.eq(404);
-    });
-  });
 });

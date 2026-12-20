@@ -200,11 +200,13 @@ describe("VendorDetails", () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
+    expect(component.notFound).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector("sc-not-found-message")?.textContent,
+    ).toContain("Vendor Not Found");
     expect(setNotFound).toHaveBeenCalledTimes(1);
-    expect(component.keeperResponseErrorMsg).toBe(
-      "The requested vendor was not found.",
-    );
   });
 
   it("shows http error toast when vendor load fails with 500", async () => {

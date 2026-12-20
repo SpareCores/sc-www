@@ -51,15 +51,25 @@ describe("Article load failures", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
 
-    return setNotFound;
+    return {
+      setNotFound,
+      message: fixture.nativeElement.querySelector("sc-not-found-message"),
+    };
   }
 
-  it("sets a 404 status when the article does not exist", async () => {
-    expect(await load({ status: 404 })).toHaveBeenCalledTimes(1);
+  it("shows the not found message with a 404 status", async () => {
+    const { setNotFound, message } = await load({ status: 404 });
+
+    expect(message?.textContent).toContain("Article Not Found");
+    expect(setNotFound).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the status on other load errors", async () => {
-    expect(await load({ status: 500 })).not.toHaveBeenCalled();
+    const { setNotFound, message } = await load({ status: 500 });
+
+    expect(message).toBeNull();
+    expect(setNotFound).not.toHaveBeenCalled();
   });
 });

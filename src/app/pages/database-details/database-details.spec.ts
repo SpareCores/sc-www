@@ -118,9 +118,13 @@ describe("DatabaseDetails", () => {
 
     component["loadDatabase"]("aws", "missing");
     flush();
+    fixture.detectChanges();
 
+    expect(component.notFound).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector("sc-not-found-message")?.textContent,
+    ).toContain("Database Not Found");
     expect(setNotFound).toHaveBeenCalledTimes(1);
-    expect(component.keeperResponseErrorMsg).toBe("Database not found");
   }));
 
   it("loads database details and builds availability rows", async () => {

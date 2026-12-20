@@ -27,7 +27,7 @@ describe("TOS", () => {
 });
 
 describe("TOS with an unknown legal page", () => {
-  it("sets a 404 status", async () => {
+  it("shows the not found message with a 404 status", async () => {
     await TestBed.configureTestingModule({
       imports: [TOS],
       providers: [
@@ -43,7 +43,12 @@ describe("TOS with an unknown legal page", () => {
     const fixture = TestBed.createComponent(TOS);
     fixture.detectChanges();
 
-    expect(setNotFound).toHaveBeenCalledTimes(1);
+    fixture.detectChanges();
+
     expect(fixture.componentInstance.articleNotFound).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector("sc-not-found-message")?.textContent,
+    ).toContain("Legal Document Not Found");
+    expect(setNotFound).toHaveBeenCalledTimes(1);
   });
 });

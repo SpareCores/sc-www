@@ -11,7 +11,6 @@ import { ServerDetails } from "./server-details";
 import { KeeperAPI } from "../../services/keeper-api";
 import { Toast } from "../../services/toast";
 import { ResponseStatus } from "../../services/response-status";
-import { SERVER_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 
 describe("ServerDetails", () => {
@@ -184,16 +183,14 @@ describe("ServerDetails route reloads", () => {
     tick();
 
     expect((component as any).serverDetails).toBeUndefined();
-    expect(component.keeperResponseErrorMsg).toBe(
-      "The requested server was not found.",
-    );
+    expect(component.notFound).toBeTrue();
+    expect(showHttpError).not.toHaveBeenCalled();
+
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector("sc-not-found-message")?.textContent,
+    ).toContain("Server Not Found");
     expect(setNotFound).toHaveBeenCalledTimes(1);
-    expect(showHttpError).toHaveBeenCalledWith(
-      jasmine.objectContaining({ status: 404 }),
-      jasmine.objectContaining({
-        id: SERVER_DETAILS_ERROR_TOAST_ID,
-        title: "Failed to load server details.",
-      }),
-    );
   }));
 });

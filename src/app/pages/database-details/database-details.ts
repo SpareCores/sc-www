@@ -43,7 +43,7 @@ import { KeeperAPI } from "../../services/keeper-api";
 import { SeoHandler } from "../../services/seo-handler";
 import { CompareSelection } from "../../services/compare-selection";
 import { Toast } from "../../services/toast";
-import { ResponseStatus } from "../../services/response-status";
+import { NotFoundMessage } from "../../components/not-found-message/not-found-message";
 import { DATABASE_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 import {
   DATABASE_PGBENCH_WIDGET_ID,
@@ -71,6 +71,7 @@ import {
     EmbedWidgetButton,
     DetailsHeader,
     HeaderAnchor,
+    NotFoundMessage,
   ],
   templateUrl: "./database-details.html",
   styleUrl: "./database-details.css",
@@ -82,7 +83,6 @@ export class DatabaseDetails implements OnInit, OnDestroy {
   private SEOHandler = inject(SeoHandler);
   private analytics = inject(Analytics);
   private toastService = inject(Toast);
-  private responseStatus = inject(ResponseStatus);
   private serverCompare = inject(CompareSelection);
   private specCards = inject(DatabaseSpecCards);
   private underlyingServerLoader = inject(DatabaseUnderlyingServer);
@@ -91,6 +91,7 @@ export class DatabaseDetails implements OnInit, OnDestroy {
   isLoading = true;
   databaseDetails: LoadedDatabase | null = null;
   keeperResponseErrorMsg = "Failed to load database details.";
+  notFound = false;
   description = "";
   cardPriceDescription = "";
   features: { name: string; value: string }[] = [];
@@ -153,6 +154,7 @@ export class DatabaseDetails implements OnInit, OnDestroy {
   private loadDatabase(vendor: string, id: string) {
     const requestId = ++this.loadRequestId;
     this.isLoading = true;
+    this.notFound = false;
     this.databaseDetails = null;
     this.toastService.removeToast(DATABASE_DETAILS_ERROR_TOAST_ID);
 
@@ -183,7 +185,7 @@ export class DatabaseDetails implements OnInit, OnDestroy {
 
           const database = databaseResponse.body;
           if (!database) {
-            this.keeperResponseErrorMsg = "Database not found.";
+            this.notFound = true;
             return;
           }
 
@@ -314,6 +316,11 @@ export class DatabaseDetails implements OnInit, OnDestroy {
           return;
         }
 
+        if (err?.status === 404) {
+          this.notFound = true;
+          return;
+        }
+
         this.analytics.SentryException(err, {
           tags: {
             location: this.constructor.name,
@@ -321,9 +328,6 @@ export class DatabaseDetails implements OnInit, OnDestroy {
           },
         });
         console.error(err);
-        if (err?.status === 404) {
-          this.responseStatus.setNotFound();
-        }
         this.keeperResponseErrorMsg =
           err.error?.detail || "Failed to load database details.";
         this.toastService.showHttpError(err, {

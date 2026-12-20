@@ -111,9 +111,9 @@ Improvements:
 
 Fixes:
 
-- Unknown URLs and featured server lists show a Page Not Found page instead of the
-  homepage, and they, unknown servers, databases, articles, legal pages and vendors
-  return a 404 status (#379)
+- Unknown URLs, featured server lists, servers, databases, vendors, articles and legal
+  pages show a not found message with links onward instead of the homepage or an empty
+  page with an error notification, and return a 404 status (#379)
 - Pages left open during a site update no longer receive the homepage in place of
   script and style files that the update removed; missing files return a 404 (#379)
 - The Contact page title is spaced from its intro like on other pages (#379)

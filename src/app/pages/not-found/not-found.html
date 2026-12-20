@@ -2,53 +2,6 @@
   <div
     class="content w-full pt-8 pb-16 lg:pt-16 text-white flex flex-1 flex-col"
   >
-    <div
-      class="max-w-5xl mx-auto w-full px-2 flex flex-1 flex-col lg:flex-none lg:flex-row lg:items-center gap-8"
-    >
-      <div class="flex flex-col gap-4 sm:gap-8 lg:flex-1">
-        <sc-page-header icon="search-x" title="Page Not Found"></sc-page-header>
-        <p class="sc-page-description sm:text-lg">
-          The page you're looking for doesn't exist or has moved.
-        </p>
-        <div
-          class="grid max-w-xl grid-cols-2 gap-x-4 gap-y-2 sm:grid-rows-2 sm:gap-x-8"
-        >
-          <sc-button
-            [label]="'Go to the\nhomepage'"
-            size="large"
-            link="/"
-            class="col-span-2 w-full self-center sm:col-span-1 sm:row-span-2"
-            buttonClass="text-center sm:min-h-23"
-            labelClass="whitespace-normal! sm:whitespace-pre-line!"
-          ></sc-button>
-          <sc-button
-            label="Search servers >"
-            variant="link"
-            size="small"
-            color="accent"
-            buttonClass="min-h-11 sm:min-h-0"
-            link="/servers"
-          ></sc-button>
-          <sc-button
-            label="Read the docs"
-            variant="link"
-            size="small"
-            color="accent"
-            icon="external-link"
-            buttonClass="min-h-11 sm:min-h-0"
-            href="https://docs.sparecores.com"
-            target="_blank"
-            rel="noopener"
-          ></sc-button>
-        </div>
-      </div>
-      <img
-        src="/assets/images/media/not-found-server.webp"
-        alt="A puzzled server shrugging under a question mark"
-        width="640"
-        height="446"
-        class="w-full max-w-xs m-auto lg:max-w-sm lg:mx-0 h-auto"
-      />
-    </div>
+    <sc-not-found-message></sc-not-found-message>
   </div>
 </div>
