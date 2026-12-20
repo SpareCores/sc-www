@@ -147,15 +147,7 @@
             actionLink="/servers"
           >
             Search servers, databases and storage across providers by price,
-            specs,
-            <a
-              href="https://docs.sparecores.com/benchmarks"
-              target="_blank"
-              rel="noopener"
-              class="sc-link"
-              >benchmarks</a
-            >
-            and cost efficiency.
+            specs, benchmarks and cost efficiency.
           </sc-feature-card>
           <sc-feature-card
             badge="Choose"
@@ -170,14 +162,14 @@
           </sc-feature-card>
           <sc-feature-card
             badge="Integrate"
-            heading="data_and_api"
+            heading="access"
             headingVariant="tag"
             actionIcon="square-arrow-out-up-right"
             actionLabel="Getting started"
             actionHref="https://docs.sparecores.com/getting-started"
           >
-            Bring the same data into your own tools through the API, a database
-            download or your AI assistant.
+            Bring the Navigator data into your own tools through the API, a SQL
+            query, or via your AI assistant.
           </sc-feature-card>
           <sc-feature-card
             badge="Measure"
@@ -187,7 +179,7 @@
             actionLabel="Book a call"
             actionId="meeting-why-measure"
           >
-            Need numbers for your own software? We can benchmark it on the
+            Need numbers for your own software? We can benchmark it on the cloud
             servers you're considering.
           </sc-feature-card>
         </div>
@@ -217,7 +209,7 @@
           A vCPU means something different at every provider, so the published
           specs alone can't tell you how fast a server will be. We fill that gap
           by starting the servers and measuring them, and we publish our code,
-          our raw data and our methods. So you don't have to take our results
+          our raw data and our methods, so you don't have to take our results
           for granted either: you can check them yourself.
         </sc-section-heading>
         <div
@@ -230,14 +222,7 @@
             actionHref="https://github.com/SpareCores"
           >
             The tools that collect the prices, run the benchmarks and serve the
-            data are open source under MPL 2.0. So is
-            <a
-              href="https://github.com/SpareCores/sc-www"
-              target="_blank"
-              rel="noopener"
-              class="sc-link"
-              >this website</a
-            >.
+            data are open source under MPL 2.0. So is this website.
           </sc-feature-card>
           <sc-feature-card
             heading="Open Data"
@@ -246,8 +231,7 @@
             actionHref="https://docs.sparecores.com/data#datasets-and-licenses"
           >
             The raw hardware details and benchmark results are free to use under
-            CC BY-SA 4.0, even commercially. Just credit us and share your
-            changes alike.
+            CC BY-SA 4.0, even commercially.
           </sc-feature-card>
           <sc-feature-card
             heading="Open Methods"
@@ -255,22 +239,8 @@
             actionLabel="Benchmarks"
             actionHref="https://docs.sparecores.com/benchmarks"
           >
-            Our benchmarks are
-            <a
-              href="https://docs.sparecores.com/benchmarks"
-              target="_blank"
-              rel="noopener"
-              class="sc-link"
-              >documented</a
-            >
-            and run from
-            <a
-              href="https://docs.sparecores.com/images"
-              target="_blank"
-              rel="noopener"
-              class="sc-link"
-              >public container images</a
-            >, so you can repeat them on your own servers.
+            Our benchmarks are documented and run from public container images,
+            so you can repeat them on your own servers.
           </sc-feature-card>
           <sc-feature-card
             heading="Open Access"
@@ -298,16 +268,19 @@
           anchorId="navigator"
           anchorLabel="Navigator"
         ></sc-section-heading>
-        <div class="grid gap-8 sm:pt-4 xl:grid-cols-2 xl:gap-12">
+        <div class="grid gap-8 sm:py-8 xl:grid-cols-2 xl:gap-12">
           <div class="flex flex-col justify-center sm:px-20 lg:px-0">
             <sc-check-list
               class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-4 *:sm:pb-3"
             >
               <sc-check-list-item>
-                Live on-demand and spot prices in every region
+                Live on-demand and spot prices in 250+ regions
               </sc-check-list-item>
               <sc-check-list-item>
-                Benchmarks from web serving and databases to LLM inference
+                Benchmarks from web serving to LLM inference
+              </sc-check-list-item>
+              <sc-check-list-item>
+                Filter by CPU, memory, GPU, storage and network
               </sc-check-list-item>
               <sc-check-list-item>
                 Side-by-side server and database comparisons
@@ -330,13 +303,6 @@
                 >
               </sc-check-list-item>
             </sc-check-list>
-            <div
-              class="w-full sm:w-4/5 lg:w-full text-xl sm:text-2xl font-bold pt-8 sm:pt-12 text-center lg:text-left mx-auto"
-            >
-              <a routerLink="/servers" class="sc-link"
-                >Start comparing servers!</a
-              >
-            </div>
           </div>
           <div class="flex items-center justify-start">
             <sc-youtube-video
@@ -348,6 +314,20 @@
             ></sc-youtube-video>
           </div>
         </div>
+        <div class="flex justify-center">
+          <sc-button
+            label="Start comparing servers"
+            size="large"
+            [link]="'/servers'"
+          ></sc-button>
+        </div>
+        <p class="mx-4.75 text-center text-sm text-gray-200 sm:mx-0 sm:text-xl">
+          Also compare
+          <a routerLink="/databases" class="sc-link">managed databases</a>,
+          <a routerLink="/storages" class="sc-link">block storage</a> and
+          <a routerLink="/traffic-prices" class="sc-link">traffic prices</a>
+          across vendors and regions.
+        </p>
       </div>
     </div>
   </div>
@@ -450,7 +430,7 @@
               class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-4 *:sm:pb-3"
             >
               <sc-check-list-item>
-                Rightsizing and modernization recommendations at scale
+                Recommendations for your whole server fleet
               </sc-check-list-item>
               <sc-check-list-item>
                 Optimize your own infrastructure, or your clients'
@@ -492,9 +472,10 @@
               class="sc-link"
               >SCarpenter</a
             >
-            is our open-source autoscaler for Kubernetes. It finds the cheapest
-            server that fits your workload across 9 clouds, starts it, and adds
-            it to your cluster.</span
+            is our open-source, multi-vendor Karpenter provider. It picks the
+            cheapest server that fits your pending pods across 9 clouds, starts
+            it, adds it to your Kubernetes cluster, and removes it when it's no
+            longer needed.</span
           >
         </sc-section-heading>
         <div class="grid gap-8 sm:pt-4 xl:grid-cols-2 xl:gap-12">
@@ -503,41 +484,53 @@
               class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-4 *:sm:pb-3"
             >
               <sc-check-list-item>
-                3,600+ server types from 9 providers, in one cluster
+                3,600+ server types from 9 clouds, in one cluster
+              </sc-check-list-item>
+              <sc-check-list-item>
+                Joins k3s, kubeadm, RKE2 or any conformant cluster
               </sc-check-list-item>
               <sc-check-list-item>
                 Typically ready in about two minutes
               </sc-check-list-item>
               <sc-check-list-item>
-                Spot and on-demand servers, with automatic fallback
+                Spot and GPU nodes, with automatic fallback
               </sc-check-list-item>
               <sc-check-list-item>
-                Built on Navigator data, and used to run our own benchmarks
+                Built on Navigator data, and runs our own benchmarks
               </sc-check-list-item>
             </sc-check-list>
-            <p
-              class="mx-4.75 pt-8 text-center text-sm sm:mx-0 sm:pt-12 sm:text-xl lg:text-left"
+            <div
+              class="mx-auto grid max-w-xl grid-cols-2 gap-x-4 gap-y-2 pt-8 sm:grid-rows-2 sm:gap-x-8 sm:pt-12 lg:mx-0"
             >
-              <a
+              <sc-button
+                [label]="'Get SCarpenter\non GitHub'"
+                size="large"
                 href="https://github.com/SpareCores/scarpenter"
                 target="_blank"
                 rel="noopener"
-                class="sc-link font-bold"
-                >Get SCarpenter on GitHub</a
-              >
-              ·
-              <a
+                class="col-span-2 w-full self-center sm:col-span-1 sm:row-span-2"
+                buttonClass="text-center sm:min-h-23"
+                labelClass="whitespace-normal! sm:whitespace-pre-line!"
+              ></sc-button>
+              <sc-button
+                label="Interactive walkthrough >"
+                variant="link"
+                size="small"
+                color="accent"
+                buttonClass="min-h-11 sm:min-h-0"
                 href="https://sparecores.github.io/scarpenter/demo/#play"
                 target="_blank"
                 rel="noopener"
-                class="sc-link"
-                >Interactive walkthrough</a
-              >
-              ·
-              <a routerLink="/article/inspector-journey" class="sc-link"
-                >Read how we built it</a
-              >
-            </p>
+              ></sc-button>
+              <sc-button
+                label="Read how we built it >"
+                variant="link"
+                size="small"
+                color="accent"
+                buttonClass="min-h-11 sm:min-h-0"
+                [link]="'/article/inspector-journey'"
+              ></sc-button>
+            </div>
           </div>
           <figure class="flex flex-col justify-center gap-4">
             <sc-youtube-video
@@ -548,16 +541,9 @@
               thumbnail="/assets/images/media/youtube-F-mUI0AEHWo.webp"
             ></sc-youtube-video>
             <figcaption
-              class="px-4.75 text-sm text-gray-200 sm:px-0 sm:text-base"
+              class="px-4.75 text-center text-sm text-gray-200 sm:px-0 sm:text-base"
             >
-              An illustrated walkthrough with real server types and prices. In
-              practice:
-              <a
-                routerLink="/article/inspector-journey"
-                fragment="what-this-cluster-can-do"
-                class="sc-link"
-                >half of our first 318 launches were ready within 105 seconds</a
-              >.
+              An illustrated walkthrough with real server types and prices.
             </figcaption>
           </figure>
         </div>
@@ -593,7 +579,7 @@
                 <a routerLink="/advisor" class="sc-link font-bold"
                   >Get recommendations</a
                 >
-                from Advisor, based on a server you already use.
+                from Advisor for free, based on a server you already use.
               </li>
               <li class="pb-4">
                 <a
@@ -603,7 +589,7 @@
                   class="sc-link font-bold"
                   >Query the data</a
                 >
-                through the API, or
+                through the API or our SDKs, or
                 <a
                   href="https://docs.sparecores.com/sqlite"
                   target="_blank"
@@ -613,14 +599,8 @@
                 >.
               </li>
               <li class="sm:pb-4">
-                <button
-                  type="button"
-                  id="meeting-get-started"
-                  class="sc-link cursor-pointer bg-transparent font-bold"
-                >
-                  Book a 30-minute call
-                </button>
-                about data licensing or custom benchmarks.
+                <span class="font-bold">Talk to us</span> about data licensing,
+                custom benchmarks or anything else you need.
               </li>
             </ol>
           </div>
@@ -639,6 +619,15 @@
             }
           </div>
         </div>
+        <div
+          class="flex flex-col items-center gap-3 px-4.75 text-center sm:px-0"
+        >
+          <sc-button
+            id="meeting-get-started"
+            label="Book a 30-minute call"
+            size="large"
+          ></sc-button>
+        </div>
       </div>
     </div>
   </div>
@@ -655,8 +644,8 @@
           anchorLabel="Services"
         >
           <span class="italic"
-            >For FinOps teams, cloud solution providers, and companies with
-            heavy compute spend.</span
+            >For FinOps teams, cloud solution providers, cloud market analysts,
+            and companies with heavy compute spend.</span
           >
         </sc-section-heading>
         <div

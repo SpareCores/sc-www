@@ -67,6 +67,10 @@
       scroll-padding-top: 4.25rem;
       scroll-snap-type: y proximity;
     }
+
+    html:has(sc-landingpage) .sc-main + footer {
+      scroll-snap-align: end;
+    }
   }
 
   .sc-shell-chrome *:not(.sc-dropdown, .sc-dropdown *) {
