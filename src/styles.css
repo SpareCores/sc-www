@@ -62,6 +62,13 @@
     scroll-padding-top: 5.5rem;
   }
 
+  @media (width >= theme(--breakpoint-xl)) and (height >= 47.5rem) {
+    html:has(sc-landingpage) {
+      scroll-padding-top: 4.25rem;
+      scroll-snap-type: y proximity;
+    }
+  }
+
   .sc-shell-chrome *:not(.sc-dropdown, .sc-dropdown *) {
     scroll-margin-top: -5.5rem;
   }

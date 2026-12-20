@@ -14,6 +14,19 @@
   }
 }
 
+@media (width >= theme(--breakpoint-xl)) and (height >= 47.5rem) {
+  .content_section {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 4.25rem);
+    scroll-snap-align: start;
+  }
+
+  .content_section > .content {
+    width: 100%;
+  }
+}
+
 .content_section--flush {
   border-top: 0;
   padding-top: 1rem;
