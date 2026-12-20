@@ -300,7 +300,7 @@ export function registerAuthVisualSuites(prefix: VisualSizePrefix): void {
       snapUntil(
         "auth-unlocked-server-listing-bookmarks",
         prefix,
-        "sc-page-header + div, sc-page-actions",
+        ".content-gutter > .sc-page-description, sc-page-actions",
       );
     });
 
@@ -315,7 +315,7 @@ export function registerAuthVisualSuites(prefix: VisualSizePrefix): void {
       snapUntil(
         "auth-unlocked-database-listing-bookmarks",
         prefix,
-        "sc-page-header + div, sc-page-actions",
+        ".content-gutter > .sc-page-description, sc-page-actions",
       );
     });
 
