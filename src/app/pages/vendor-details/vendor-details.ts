@@ -38,6 +38,7 @@ import { HeaderAnchorLink } from "../../services/header-anchor-link";
 import { KeeperAPI } from "../../services/keeper-api";
 import { SeoHandler } from "../../services/seo-handler";
 import { Toast } from "../../services/toast";
+import { ResponseStatus } from "../../services/response-status";
 import { VENDOR_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 
 import { chartColors } from "../../components/charts/shared/chart-colors.constants";
@@ -93,6 +94,7 @@ export class VendorDetails implements OnInit, OnDestroy {
   private SEOHandler = inject(SeoHandler);
   private analytics = inject(Analytics);
   private toastService = inject(Toast);
+  private responseStatus = inject(ResponseStatus);
   private destroyRef = inject(DestroyRef);
   private renderer = inject(Renderer2);
   private headerAnchorLink = inject(HeaderAnchorLink);
@@ -185,6 +187,7 @@ export class VendorDetails implements OnInit, OnDestroy {
 
         const vendor = vendors.find((item) => item.vendor_id === vendorId);
         if (!vendor) {
+          this.responseStatus.setNotFound();
           this.keeperResponseErrorMsg = "The requested vendor was not found.";
           return;
         }
@@ -226,6 +229,7 @@ export class VendorDetails implements OnInit, OnDestroy {
           },
         });
         if (error?.status === 404) {
+          this.responseStatus.setNotFound();
           this.keeperResponseErrorMsg = "The requested vendor was not found.";
         } else {
           this.keeperResponseErrorMsg =

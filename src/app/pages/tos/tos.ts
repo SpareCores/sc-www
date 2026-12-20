@@ -21,6 +21,7 @@ import {
   throwError,
 } from "rxjs";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ResponseStatus } from "../../services/response-status";
 
 interface LegalArticleMeta {
   title: string;
@@ -56,6 +57,7 @@ export class TOS implements OnInit {
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
+  private responseStatus = inject(ResponseStatus);
   private markdownService = inject(MarkdownService);
 
   readonly defaultBreadcrumbs: BreadcrumbSegment[] = [
@@ -133,6 +135,7 @@ export class TOS implements OnInit {
         }
 
         if (result.type === "not-found") {
+          this.responseStatus.setNotFound();
           this.articleNotFound = true;
           return;
         }

@@ -24,6 +24,7 @@ import { Lightbox, LightboxModule } from "ngx-lightbox";
 import * as yaml from "js-yaml";
 import { initGiscus } from "../../tools/initGiscus";
 import { Toast } from "../../services/toast";
+import { ResponseStatus } from "../../services/response-status";
 import { PrismHighlighter } from "../../services/prism-highlighter";
 import { Glossary } from "../../services/glossary";
 import { HeaderAnchorLink } from "../../services/header-anchor-link";
@@ -64,6 +65,7 @@ export class Article implements OnInit, OnDestroy {
   private lightbox = inject(Lightbox);
   private renderer = inject(Renderer2);
   private toastService = inject(Toast);
+  private responseStatus = inject(ResponseStatus);
   private prismService = inject(PrismHighlighter);
   private glossaryService = inject(Glossary);
   private anchorLink = inject(HeaderAnchorLink);
@@ -96,6 +98,7 @@ export class Article implements OnInit, OnDestroy {
           .getArticle(id)
           .then((file: any) => {
             if (!file) {
+              this.responseStatus.setNotFound();
               this.handleArticleNotFound(id);
               return;
             }
@@ -190,6 +193,9 @@ export class Article implements OnInit, OnDestroy {
           })
           .catch((error) => {
             console.error("Error loading article:", error);
+            if (error?.status === 404) {
+              this.responseStatus.setNotFound();
+            }
             this.handleArticleNotFound(id);
           });
       }),

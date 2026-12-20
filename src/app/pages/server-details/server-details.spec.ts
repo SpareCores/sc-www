@@ -10,6 +10,7 @@ import { BehaviorSubject } from "rxjs";
 import { ServerDetails } from "./server-details";
 import { KeeperAPI } from "../../services/keeper-api";
 import { Toast } from "../../services/toast";
+import { ResponseStatus } from "../../services/response-status";
 import { SERVER_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 
@@ -168,6 +169,7 @@ describe("ServerDetails route reloads", () => {
   it("clears stale server details before showing a failed route load", fakeAsync(() => {
     const toastService = TestBed.inject(Toast);
     const showHttpError = spyOn(toastService, "showHttpError");
+    const setNotFound = spyOn(TestBed.inject(ResponseStatus), "setNotFound");
 
     fixture.detectChanges();
     tick();
@@ -185,6 +187,7 @@ describe("ServerDetails route reloads", () => {
     expect(component.keeperResponseErrorMsg).toBe(
       "The requested server was not found.",
     );
+    expect(setNotFound).toHaveBeenCalledTimes(1);
     expect(showHttpError).toHaveBeenCalledWith(
       jasmine.objectContaining({ status: 404 }),
       jasmine.objectContaining({

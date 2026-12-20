@@ -59,6 +59,7 @@ import { ServerSpecCards } from "../../services/server-spec-cards";
 import { AvailabilityRegion } from "../../services/server-spec-cards.types";
 import { CompareSelection } from "../../services/compare-selection";
 import { Toast } from "../../services/toast";
+import { ResponseStatus } from "../../services/response-status";
 import { SERVER_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 import { initGiscus } from "../../tools/initGiscus";
 import { EmbedWidgetButton } from "../../components/embed-dialog/embed-widget-button";
@@ -131,6 +132,7 @@ export class ServerDetails implements OnInit, OnDestroy {
   private keeperAPI = inject(KeeperAPI);
   private SEOHandler = inject(SeoHandler);
   private toastService = inject(Toast);
+  private responseStatus = inject(ResponseStatus);
   private serverCompare = inject(CompareSelection);
   private renderer = inject(Renderer2);
   private location = inject(Location);
@@ -813,6 +815,7 @@ export class ServerDetails implements OnInit, OnDestroy {
 
             console.error(error);
             if (error?.status === 404) {
+              this.responseStatus.setNotFound();
               this.keeperResponseErrorMsg =
                 "The requested server was not found.";
             } else if (error?.status === 500) {

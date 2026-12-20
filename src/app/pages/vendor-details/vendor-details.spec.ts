@@ -10,6 +10,7 @@ import { VendorDetails } from "./vendor-details";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 import { KeeperAPI } from "../../services/keeper-api";
 import { Toast } from "../../services/toast";
+import { ResponseStatus } from "../../services/response-status";
 import { VENDOR_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 
 describe("VendorDetails", () => {
@@ -190,6 +191,21 @@ describe("VendorDetails", () => {
       "Servers",
     ]);
   }));
+
+  it("sets a 404 status for an unknown vendor", async () => {
+    const setNotFound = spyOn(TestBed.inject(ResponseStatus), "setNotFound");
+    getVendors.and.resolveTo({ body: [] });
+
+    fixture = TestBed.createComponent(VendorDetails);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(setNotFound).toHaveBeenCalledTimes(1);
+    expect(component.keeperResponseErrorMsg).toBe(
+      "The requested vendor was not found.",
+    );
+  });
 
   it("shows http error toast when vendor load fails with 500", async () => {
     const toastService = TestBed.inject(Toast);

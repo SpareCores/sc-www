@@ -69,6 +69,7 @@ import {
   LucideScale,
   LucideScrollText,
   LucideSearch,
+  LucideSearchX,
   LucideSend,
   LucideServer,
   LucideSettings,
@@ -244,4 +245,5 @@ export const lucideIcons = [
   LucideSquareArrowOutUpRight,
   LucideSquareArrowRight,
   LucideSettings,
+  LucideSearchX,
 ] as const;

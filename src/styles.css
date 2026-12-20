@@ -73,6 +73,11 @@
     }
   }
 
+  .sc-main:has(> sc-not-found) {
+    display: flex;
+    flex-direction: column;
+  }
+
   .sc-shell-chrome *:not(.sc-dropdown, .sc-dropdown *) {
     scroll-margin-top: -5.5rem;
   }

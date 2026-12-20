@@ -353,6 +353,11 @@ export function app(): express.Express {
   // Serve static files
   server.get("*.*", express.static(browserDistFolder));
 
+  server.get(["/assets/*", /\.(?:js|mjs|css|map|woff2?)$/], (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(404).type("text/plain").send("Not found");
+  });
+
   // Cache dynamic content for 10 mins, serve stale for a day on origin errors
   server.use((req, res, next) => {
     res.setHeader(

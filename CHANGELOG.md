@@ -111,6 +111,11 @@ Improvements:
 
 Fixes:
 
+- Unknown URLs and featured server lists show a Page Not Found page instead of the
+  homepage, and they, unknown servers, databases, articles, legal pages and vendors
+  return a 404 status (#379)
+- Pages left open during a site update no longer receive the homepage in place of
+  script and style files that the update removed; missing files return a 404 (#379)
 - The Contact page title is spaced from its intro like on other pages (#379)
 - The score panel and the breakdown table of the Workload Profiles card on the Server
   details page are joined again, without a gap between them (#379)

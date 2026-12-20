@@ -2,6 +2,7 @@ import { Routes } from "@angular/router";
 import { LandingPage } from "./pages/landing-page/landing-page";
 import { ServerListing } from "./pages/server-listing/server-listing";
 import { serverPricesRedirectGuard } from "./pages/server-listing/server-prices-redirect-guard";
+import { specialListGuard } from "./pages/server-listing/special-list-guard";
 import { authGuard, blockLandingDuringAuthGuard } from "./core/auth";
 
 export const routes: Routes = [
@@ -40,7 +41,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import("./pages/server-views/server-views").then((m) => m.ServerViews),
   },
-  { path: "servers/:id", component: ServerListing },
+  {
+    path: "servers/:id",
+    component: ServerListing,
+    canMatch: [specialListGuard],
+  },
   {
     path: "databases/compare",
     loadComponent: () =>
@@ -264,5 +269,9 @@ export const routes: Routes = [
     loadComponent: () => import("./pages/design/design").then((c) => c.Design),
   },
 
-  { path: "**", redirectTo: "" },
+  {
+    path: "**",
+    loadComponent: () =>
+      import("./pages/not-found/not-found").then((m) => m.NotFound),
+  },
 ];
