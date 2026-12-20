@@ -60,6 +60,7 @@ function prepareLandingPage(): void {
 
   // Prepare header position for a consistent visual regression snapshot
   E2EEvent.prepareHeaderForScreenshot();
+  E2EEvent.disableScrollSnapForScreenshot();
 
   // Hide slot machine for screenshot consistency
   cy.get("#slot-machine").invoke("css", "display", "none");

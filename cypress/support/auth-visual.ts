@@ -53,6 +53,7 @@ function waitForBaseInfoBox(boxId: string): void {
 
 function prepareLandingChrome(): void {
   E2EEvent.prepareHeaderForScreenshot();
+  E2EEvent.disableScrollSnapForScreenshot();
   cy.get("#slot-machine").invoke("css", "display", "none");
   cy.get("#navigator-video").invoke("css", "display", "none");
   cy.get("#scarpenter-video").invoke("css", "display", "none");
