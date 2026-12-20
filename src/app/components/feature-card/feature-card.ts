@@ -25,6 +25,7 @@ export class FeatureCard {
   readonly actionIcon = input<string>();
   readonly actionLabel = input<string>();
   readonly actionLink = input<string | null>(null);
+  readonly actionHref = input<string | null>(null);
   readonly actionId = input<string>();
 
   readonly actionClick = output<void>();

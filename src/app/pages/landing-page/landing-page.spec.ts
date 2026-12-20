@@ -30,4 +30,25 @@ describe("LandingPage", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+
+  it("leads with the hero heading and keeps every booking button", () => {
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector("h1")?.textContent).toContain(
+      "Don't gamble with your cloud costs.",
+    );
+    for (const id of [
+      "meeting-why-measure",
+      "meeting-optimization-api",
+      "meeting-get-started",
+      "meeting-services-data-license",
+      "meeting-services-custom-benchmarks",
+      "meeting-services-benchmark-studies",
+      "meeting-services-consulting",
+    ]) {
+      expect(element.querySelector(`#${id}`))
+        .withContext(id)
+        .not.toBeNull();
+    }
+  });
 });

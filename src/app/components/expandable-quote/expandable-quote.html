@@ -1,0 +1,52 @@
+@let item = quote();
+<div
+  class="flex flex-col items-center gap-4 px-2 sm:flex-row sm:items-start sm:gap-8"
+>
+  <span
+    class="flex size-12.5 shrink-0 items-center justify-center text-emerald-400 sm:size-22.5"
+  >
+    <svg lucideQuote class="size-12.5 shrink-0" aria-hidden="true"></svg>
+  </span>
+  <div class="w-full text-left text-sm sm:text-xl">
+    @if (item.label) {
+      <div
+        class="pb-2 text-xs font-semibold tracking-widest text-gray-400 uppercase sm:text-sm"
+      >
+        {{ item.label }}
+      </div>
+    }
+    @if (expanded()) {
+      @for (paragraph of item.full; track $index) {
+        <p class="pb-4">{{ paragraph }}</p>
+      }
+    } @else {
+      <button
+        type="button"
+        class="cursor-zoom-in text-left"
+        aria-expanded="false"
+        data-ph-capture-attribute-sc-event="quote expand"
+        (click)="expand()"
+      >
+        {{ item.short }}
+      </button>
+    }
+    <p
+      class="text-sm text-gray-400 sm:text-lg"
+      [class.pt-2]="!expanded()"
+      [class.sm:pt-4]="!expanded()"
+    >
+      {{ attributionPrefix() }}
+      @if (item.organizationUrl) {
+        <a
+          [href]="item.organizationUrl"
+          target="_blank"
+          rel="noopener"
+          class="sc-link"
+          >{{ item.organization }}</a
+        >
+      } @else {
+        {{ item.organization }}
+      }
+    </p>
+  </div>
+</div>

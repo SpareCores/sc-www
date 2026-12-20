@@ -54,7 +54,10 @@ function waitForBaseInfoBox(boxId: string): void {
 function prepareLandingChrome(): void {
   E2EEvent.prepareHeaderForScreenshot();
   cy.get("#slot-machine").invoke("css", "display", "none");
-  cy.get("#resource-tracker-video").invoke("css", "display", "none");
+  cy.get("#navigator-video").invoke("css", "display", "none");
+  cy.get("#scarpenter-video").invoke("css", "display", "none");
+  cy.get("#fun-facts").invoke("css", "display", "none");
+  cy.get("#services-quotes").invoke("css", "display", "none");
 }
 
 function prepareServerDetailsChrome(): void {

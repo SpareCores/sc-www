@@ -36,6 +36,9 @@
       [icon]="icon"
       [ariaLabel]="actionLabel() ?? null"
       [link]="actionLink()"
+      [href]="actionHref()"
+      [target]="actionHref() ? '_blank' : null"
+      [rel]="actionHref() ? 'noopener' : null"
       [attr.id]="actionId() ?? null"
       (buttonClick)="actionClick.emit()"
     ></sc-button>

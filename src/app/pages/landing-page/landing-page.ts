@@ -1,6 +1,5 @@
 import {
   ChangeDetectorRef,
-  CUSTOM_ELEMENTS_SCHEMA,
   Component,
   PLATFORM_ID,
   OnInit,
@@ -8,6 +7,7 @@ import {
   ElementRef,
   afterNextRender,
   inject,
+  signal,
 } from "@angular/core";
 import { ArticleMeta, ArticlesApi } from "../../services/articles-api";
 import { isPlatformBrowser } from "@angular/common";
@@ -19,10 +19,19 @@ import { CheckListItem } from "../../components/check-list/check-list-item";
 import { Button } from "../../components/button/button";
 import { SlotMachine } from "../../components/slot-machine/slot-machine";
 import { RouterLink } from "@angular/router";
-import { LucideQuote, LucideRocket, LucideScanEye } from "@lucide/angular";
+import { LucideBot, LucideCodeXml } from "@lucide/angular";
 import { ArticleCard } from "../../components/article-card/article-card";
 import { NeetoCal } from "../../services/neeto-cal";
 import { PrismHighlighter } from "../../services/prism-highlighter";
+import { HeroFacts } from "../../services/hero-facts";
+import { YoutubeVideo } from "../../components/youtube-video/youtube-video";
+import {
+  FactCarousel,
+  FactItem,
+} from "../../components/fact-carousel/fact-carousel";
+import { QuoteCarousel } from "../../components/quote-carousel/quote-carousel";
+import { ExpandableQuote } from "../../components/expandable-quote/expandable-quote";
+import { ADVISOR_QUOTE, SERVICES_QUOTES } from "./landing-page.constants";
 
 @Component({
   selector: "sc-landingpage",
@@ -34,12 +43,14 @@ import { PrismHighlighter } from "../../services/prism-highlighter";
     Button,
     SlotMachine,
     RouterLink,
-    LucideQuote,
-    LucideRocket,
-    LucideScanEye,
+    LucideBot,
+    LucideCodeXml,
     ArticleCard,
+    YoutubeVideo,
+    FactCarousel,
+    QuoteCarousel,
+    ExpandableQuote,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: "./landing-page.html",
   styleUrl: "./landing-page.css",
 })
@@ -50,8 +61,12 @@ export class LandingPage implements OnInit {
   private neetoCalService = inject(NeetoCal);
   private prismService = inject(PrismHighlighter);
   private cdr = inject(ChangeDetectorRef);
+  private heroFacts = inject(HeroFacts);
 
-  showResourceTrackerCode = false;
+  showApiCode = false;
+  readonly facts = signal<FactItem[]>([]);
+  readonly advisorQuote = ADVISOR_QUOTE;
+  readonly servicesQuotes = SERVICES_QUOTES;
 
   constructor() {
     afterNextRender(() => {
@@ -59,10 +74,11 @@ export class LandingPage implements OnInit {
         return;
       }
 
-      this.showResourceTrackerCode = true;
+      this.showApiCode = true;
       this.cdr.detectChanges();
       this.prismService.highlightAll();
       this.neetoCalService.initialize();
+      this.heroFacts.load().then((facts) => this.facts.set(facts));
     });
   }
 
@@ -72,9 +88,9 @@ export class LandingPage implements OnInit {
 
   ngOnInit() {
     this.SEOHandler.updateTitleAndMetaTags(
-      "Spare Cores: Run DS/ML/AI Workloads Faster, Cheaper, and with Less Hassle",
-      "Help you auto-track resource usage and optimize allocations on optimal cloud servers.",
-      "data science, machine learning, batch workloads, cloud, server, price, comparison, sparecores",
+      "Spare Cores: Compare Cloud Server Prices and Performance",
+      "Compare 4,500+ cloud servers across 9 providers by price, specs, benchmarks and cost efficiency. Rightsize and modernize with open data and a free API.",
+      "cloud, server, price, comparison, benchmark, performance, rightsizing, FinOps, sparecores",
     );
 
     this.SEOHandler.updateThumbnail(
@@ -88,20 +104,8 @@ export class LandingPage implements OnInit {
     }
   }
 
-  toggleQuote(event: Event) {
-    const clickedElement = event.currentTarget as HTMLElement;
-    const quoteContainer = clickedElement.closest(".quote-container");
-    if (quoteContainer) {
-      const preview = quoteContainer.querySelector(".quote-preview");
-      const full = quoteContainer.querySelector(".quote-full");
-      if (preview && full) {
-        preview.classList.toggle("hidden");
-        full.classList.toggle("hidden");
-      }
-    }
-  }
-
-  scrollTo(id: string) {
+  scrollTo(id: string, event?: Event) {
+    event?.preventDefault();
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });

@@ -32,6 +32,12 @@ New features:
 
 Improvements:
 
+- Homepage centered on comparing cloud servers: new hero text and numbers, fun facts
+  below the "Why" cards, a new "Open by default" section on our open-source code, open
+  data and methods, Navigator and Advisor sections (with the Server Optimization API), a
+  SCarpenter section with its walkthrough video, a free API example, services for data
+  licensing, custom benchmarks, benchmark studies and optimization assessments, and
+  customer quotes; the videos load only when played (#379)
 - The floating Filters button of the Servers and Databases listings shows only while the
   table is in view, not over the "More ways to navigate" panel (#379)
 - GPU model lists of the Servers listing cover the GPUs offered in at least five servers:

@@ -1,0 +1,42 @@
+<swiper-container
+  scSwiperInit
+  class="sc-carousel w-full"
+  slides-per-view="1"
+  space-between="32"
+  speed="2000"
+  loop="true"
+  autoplay="true"
+  pagination="true"
+  pagination-clickable="true"
+  init="false"
+>
+  @for (fact of facts(); track fact.text) {
+    <swiper-slide>
+      <div class="flex items-center gap-4 px-2 pb-6 sm:gap-8 sm:pb-10">
+        <span
+          class="inline-flex size-16 shrink-0 items-center justify-center rounded-full border border-emerald-400 text-emerald-400 sm:size-22.5"
+        >
+          <svg
+            lucideLightbulb
+            class="size-9 shrink-0 sm:size-12.5"
+            aria-hidden="true"
+          ></svg>
+        </span>
+        <p class="text-sm sm:text-xl">
+          @for (part of fact.parts; track $index) {
+            @if (part.link) {
+              <a
+                class="sc-link"
+                data-ph-capture-attribute-sc-event="fun fact link"
+                [routerLink]="part.link"
+                >{{ part.text }}</a
+              >
+            } @else {
+              <span>{{ part.text }}</span>
+            }
+          }
+        </p>
+      </div>
+    </swiper-slide>
+  }
+</swiper-container>

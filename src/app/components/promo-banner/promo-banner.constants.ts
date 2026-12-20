@@ -74,7 +74,6 @@ export const ADVISOR_PROMO_BANNER: PromoBannerMessage = {
 export const PROMO_BANNER_BY_PATH: Readonly<
   Partial<Record<string, PromoBannerMessage>>
 > = {
-  "/": SITE_PROMO_BANNER,
   "/advisor": ADVISOR_PROMO_BANNER,
   "/server_prices": SERVER_PRICES_PROMO_BANNER,
   "/storages": STORAGE_PRICES_PROMO_BANNER,

@@ -3,18 +3,38 @@
     <div class="content">
       <div class="flex gap-8 flex-col lg:flex-row">
         <div class="flex flex-col gap-4 sm:gap-12 w-full lg:w-1/2 my-auto">
-          <div class="text-3xl leading-10 font-bold sm:text-4xl sm:leading-12">
+          <h1 class="text-3xl leading-10 font-bold sm:text-4xl sm:leading-12">
             Don't gamble with your cloud costs.
             <span class="text-emerald-400">Use Spare Cores!</span>
-          </div>
+          </h1>
           <div class="text-sm sm:text-3xl">
             <p class="sm:py-2">
-              Right-size AI/ML compute with vendor-neutral cloud intelligence
-              and real workload telemetry.
+              Get clear insights into 4,500+ cloud servers across 9 providers:
+              prices, specs, measured performance and cost efficiency metrics.
             </p>
             <p class="mt-5 sm:mt-0 sm:py-2">
-              Compare cloud servers, measure real AI/ML job usage, and get
-              recommendations before over-provisioning becomes the default.
+              Explore cloud resources in
+              <a
+                href="#navigator"
+                class="sc-link"
+                (click)="scrollTo('navigator', $event)"
+                >Navigator</a
+              >, rightsize or modernize with
+              <a
+                href="#advisor"
+                class="sc-link"
+                (click)="scrollTo('advisor', $event)"
+                >Advisor</a
+              >,
+              <a
+                href="#get-started"
+                class="sc-link"
+                (click)="scrollTo('get-started', $event)"
+                >integrate our APIs</a
+              >, or
+              <a href="#open" class="sc-link" (click)="scrollTo('open', $event)"
+                >build on our open data</a
+              >.
             </p>
           </div>
           <div class="mt-4 sm:mt-0 sm:pb-12 lg:pb-0">
@@ -30,20 +50,21 @@
                 labelClass="whitespace-normal! sm:whitespace-pre-line!"
               ></sc-button>
               <sc-button
-                label="Measure AI/ML jobs >"
+                label="Get recommendations >"
                 variant="link"
                 size="small"
                 color="accent"
                 buttonClass="min-h-11 sm:min-h-0"
-                (click)="scrollTo('resource-tracker')"
+                [link]="'/advisor'"
               ></sc-button>
               <sc-button
-                label="Explore Sentinel >"
+                label="Put our data to work >"
                 variant="link"
                 size="small"
                 color="accent"
                 buttonClass="min-h-11 sm:min-h-0"
-                (click)="scrollTo('sentinel')"
+                href="#services"
+                (click)="scrollTo('services', $event)"
               ></sc-button>
             </div>
           </div>
@@ -71,7 +92,7 @@
           class="flex flex-col justify-center border-b border-emerald-400/40 p-4 sm:block sm:p-6 lg:border-b-0 lg:border-r"
         >
           <div class="text-xl font-bold text-emerald-400 sm:text-3xl">
-            6,500+
+            4,500+
           </div>
           <div class="text-sm font-light text-gray-200 sm:pt-2 sm:text-lg">
             cloud servers
@@ -84,7 +105,7 @@
             3.5M+
           </div>
           <div class="text-sm font-light text-gray-200 sm:pt-2 sm:text-lg">
-            benchmarks
+            benchmark scores collected
           </div>
         </div>
         <div class="flex flex-col justify-center p-4 sm:block sm:p-6">
@@ -106,291 +127,319 @@
           tag="why"
           attrName="use"
           attrValue="spare_cores"
+          subtitle="What is a vCPU, really?"
           anchorId="why"
           anchorLabel="Why use Spare Cores"
         >
-          AI/ML cloud waste starts with guesswork. Spare Cores helps teams
-          compare infrastructure, measure real workload usage, turn telemetry
-          into recommendations, and govern cloud usage across jobs, projects,
-          and teams.
+          Two servers with the same vCPU count and price can perform very
+          differently. We run the benchmarks, so you can compare what you
+          actually get for your money.
         </sc-section-heading>
         <div
-          class="grid gap-x-8 gap-y-22 px-4.75 pt-14 sm:gap-y-24 sm:px-4 sm:pt-20 md:grid-cols-2 xl:grid-cols-4"
+          class="grid gap-x-8 gap-y-22 px-4.75 pt-14 sm:gap-y-24 sm:px-4 sm:pt-16 md:grid-cols-2 xl:grid-cols-4"
         >
           <sc-feature-card
-            badge="Know"
+            badge="Compare"
             heading="navigator"
             headingVariant="tag"
-            actionIcon="square-arrow-up-right"
+            actionIcon="square-arrow-right"
             actionLabel="Explore Navigator"
             actionLink="/servers"
           >
-            Search and compare 6,500+ servers by price, specs,
+            Search servers, databases and storage across providers by price,
+            specs,
             <a
               href="https://docs.sparecores.com/benchmarks"
               target="_blank"
               rel="noopener"
               class="sc-link"
               >benchmarks</a
-            >, and cost efficiency.
+            >
+            and cost efficiency.
           </sc-feature-card>
           <sc-feature-card
-            badge="Track"
-            heading="resource_tracker"
-            headingVariant="tag"
-            actionIcon="square-arrow-down"
-            actionLabel="Explore Resource Tracker"
-            (actionClick)="scrollTo('resource-tracker')"
-          >
-            Track real CPU, GPU, memory, and runtime usage from AI/ML jobs with
-            open-source tooling.
-          </sc-feature-card>
-          <sc-feature-card
-            badge="Scale"
+            badge="Choose"
             heading="advisor"
             headingVariant="tag"
-            actionIcon="square-arrow-up-right"
-            actionLabel="Explore Advisor"
+            actionIcon="square-arrow-right"
+            actionLabel="Launch Advisor"
             actionLink="/advisor"
           >
-            Turn utilization data and constraints into ranked, explainable
-            instance recommendations.
+            Rightsize or modernize: start from your current server and get
+            better options, ranked for your workload.
           </sc-feature-card>
           <sc-feature-card
-            badge="Govern"
-            heading="sentinel"
+            badge="Integrate"
+            heading="data_and_api"
             headingVariant="tag"
-            actionIcon="square-arrow-down"
-            actionLabel="Explore Sentinel"
-            (actionClick)="scrollTo('sentinel')"
+            actionIcon="square-arrow-out-up-right"
+            actionLabel="Getting started"
+            actionHref="https://docs.sparecores.com/getting-started"
           >
-            Use dashboards, reports, alerts, and team controls to catch
-            over-provisioning and track savings.
+            Bring the same data into your own tools through the API, a database
+            download or your AI assistant.
           </sc-feature-card>
+          <sc-feature-card
+            badge="Measure"
+            heading="benchmarks"
+            headingVariant="tag"
+            actionIcon="message-square-more"
+            actionLabel="Book a call"
+            actionId="meeting-why-measure"
+          >
+            Need numbers for your own software? We can benchmark it on the
+            servers you're considering.
+          </sc-feature-card>
+        </div>
+        <div class="mx-auto min-h-24 w-full sm:min-h-28 lg:w-3/4 xl:w-2/3">
+          @if (facts().length) {
+            <sc-fact-carousel
+              id="fun-facts"
+              [facts]="facts()"
+            ></sc-fact-carousel>
+          }
         </div>
       </div>
     </div>
   </div>
-  <div id="resource-tracker" class="h-0"></div>
+  <div id="open" class="h-0"></div>
   <div class="content_section">
     <div class="content">
       <div class="flex flex-col gap-8 justify-center">
         <sc-section-heading
-          tag="product"
-          attrName="id"
-          attrValue="resource_tracker"
-          subtitle="For Data Scientists, ML engineers and AI practitioners"
-          [fullWidthSubtitle]="true"
-          anchorId="resource-tracker"
-          anchorLabel="Resource Tracker"
-        ></sc-section-heading>
-        <div class="grid gap-8 sm:pt-4 xl:grid-cols-2 xl:gap-12">
-          <div class="flex flex-col justify-center sm:px-20 lg:px-0">
-            <sc-check-list
-              class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-6 *:sm:pb-4.75"
-            >
-              <sc-check-list-item>
-                Add lightweight telemetry to AI/ML jobs.
-              </sc-check-list-item>
-              <sc-check-list-item>
-                Capture CPU, GPU, memory, disk and network usage.
-              </sc-check-list-item>
-              <sc-check-list-item>
-                Get reports plus basic sizing advice in your workflow.
-              </sc-check-list-item>
-              <sc-check-list-item>
-                Open-source and MPL-licensed.
-              </sc-check-list-item>
-            </sc-check-list>
-            <div
-              class="w-full sm:w-4/5 lg:w-full text-xl sm:text-2xl font-bold pt-8 sm:pt-12 text-center lg:text-left mx-auto"
-            >
-              <a
-                href="https://sparecores.github.io/resource-tracker/"
-                target="_blank"
-                rel="noopener"
-                class="sc-link"
-                >Get started with Resource Tracker!
-              </a>
-            </div>
-          </div>
-          <div class="flex items-center justify-start">
-            <iframe
-              id="resource-tracker-video"
-              width="100%"
-              height="auto"
-              src="https://www.youtube.com/embed/obkavneTmwU"
-              title="Optimizing Resource Allocation in Metaflow"
-              frameborder="0"
-              allow="
-                accelerometer;
-                autoplay;
-                clipboard-write;
-                encrypted-media;
-                gyroscope;
-                picture-in-picture;
-                web-share;
-              "
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-              class="border-emerald-400 border-2 rounded-lg mx-auto sm:mt-8 lg:mt-0 aspect-video"
-            ></iframe>
-          </div>
-        </div>
-        <div class="w-full lg:w-4/5 mx-auto my-auto text-2xl sm:pt-8">
-          <div
-            class="quote-container flex flex-col items-center gap-4 px-2 sm:flex-row sm:gap-8 sm:pb-2"
+          tag="open"
+          attrName="by"
+          attrValue="default"
+          subtitle="We bring transparency to the cloud"
+          anchorId="open"
+          anchorLabel="Open by default"
+        >
+          A vCPU means something different at every provider, so the published
+          specs alone can't tell you how fast a server will be. We fill that gap
+          by starting the servers and measuring them, and we publish our code,
+          our raw data and our methods. So you don't have to take our results
+          for granted either: you can check them yourself.
+        </sc-section-heading>
+        <div
+          class="grid gap-8 justify-center grid-cols-1 md:grid-cols-2 xl:grid-cols-4 px-4.75 sm:pt-8 sm:px-4"
+        >
+          <sc-feature-card
+            heading="Open Software"
+            actionIcon="square-arrow-out-up-right"
+            actionLabel="GitHub"
+            actionHref="https://github.com/SpareCores"
           >
-            <div>
-              <span
-                class="flex justify-center items-center size-12.5 sm:inline-flex sm:size-22.5 text-emerald-400"
-              >
-                <svg lucideQuote class="shrink-0 size-12.5"></svg>
-              </span>
-            </div>
-            <div class="w-full">
-              <button
-                class="quote-preview text-sm sm:text-2xl cursor-zoom-in"
-                (click)="toggleQuote($event)"
-              >
-                The Resource Tracker has become an essential part of our
-                production workflows [...] we were able to reduce our EC2 costs
-                by 50% [...]
-                <span class="text-gray-400"
-                  >— Data Engineer, Too Good To Go</span
-                >
-              </button>
-              <div class="quote-full text-sm sm:text-2xl hidden">
-                <p class="pb-4">
-                  We run several ML pipelines that process high volumes of data
-                  daily. Initially, we over-provisioned CPU and memory to avoid
-                  performance issues—driving up AWS costs.
-                </p>
-                <p class="pb-4">
-                  The Resource Tracker has become an essential part of our
-                  production workflows. Once we tuned the CPU and Memory based
-                  on the actual usage, we were able to reduce our EC2 costs by
-                  50%.
-                </p>
-                <p class="pb-4">
-                  We're particularly excited about the upcoming automated
-                  <code>&#64;resources</code> tuning, which promises to
-                  eliminate much of the manual analysis and resource adjustment
-                  work.
-                </p>
-                <p class="pb-4">
-                  Today, it continues to help us stay efficient and
-                  cost-conscious by ensuring we use only the resources we truly
-                  need.
-                </p>
-                <p class="text-gray-400">
-                  — Misael Ramírez Espinosa, Data Engineer,
-                  <a
-                    href="https://www.toogoodtogo.com/en-us"
-                    target="_blank"
-                    rel="noopener"
-                    class="sc-link"
-                    >Too Good To Go</a
-                  >
-                </p>
-              </div>
-            </div>
-          </div>
+            The tools that collect the prices, run the benchmarks and serve the
+            data are open source under MPL 2.0. So is
+            <a
+              href="https://github.com/SpareCores/sc-www"
+              target="_blank"
+              rel="noopener"
+              class="sc-link"
+              >this website</a
+            >.
+          </sc-feature-card>
+          <sc-feature-card
+            heading="Open Data"
+            actionIcon="square-arrow-out-up-right"
+            actionLabel="Data and licenses"
+            actionHref="https://docs.sparecores.com/data#datasets-and-licenses"
+          >
+            The raw hardware details and benchmark results are free to use under
+            CC BY-SA 4.0, even commercially. Just credit us and share your
+            changes alike.
+          </sc-feature-card>
+          <sc-feature-card
+            heading="Open Methods"
+            actionIcon="square-arrow-out-up-right"
+            actionLabel="Benchmarks"
+            actionHref="https://docs.sparecores.com/benchmarks"
+          >
+            Our benchmarks are
+            <a
+              href="https://docs.sparecores.com/benchmarks"
+              target="_blank"
+              rel="noopener"
+              class="sc-link"
+              >documented</a
+            >
+            and run from
+            <a
+              href="https://docs.sparecores.com/images"
+              target="_blank"
+              rel="noopener"
+              class="sc-link"
+              >public container images</a
+            >, so you can repeat them on your own servers.
+          </sc-feature-card>
+          <sc-feature-card
+            heading="Open Access"
+            actionIcon="square-arrow-out-up-right"
+            actionLabel="Licensing"
+            actionHref="https://docs.sparecores.com/overview#licensing"
+          >
+            Explore it all for free: on the website, through the API or in a
+            database you can download. Commercial licenses help fund this work.
+          </sc-feature-card>
         </div>
       </div>
     </div>
   </div>
-  <div id="sentinel" class="h-0"></div>
+  <div id="navigator" class="h-0"></div>
   <div class="content_section bg-secondary">
     <div class="content">
       <div class="flex flex-col gap-8 justify-center">
         <sc-section-heading
           tag="product"
           attrName="id"
-          attrValue="sentinel"
-          subtitle="For DS/AI/ML platform and FinOps leads"
-          description="lead"
-          anchorId="sentinel"
-          anchorLabel="Sentinel"
+          attrValue="navigator"
+          subtitle="For anyone choosing cloud servers"
+          [fullWidthSubtitle]="true"
+          anchorId="navigator"
+          anchorLabel="Navigator"
+        ></sc-section-heading>
+        <div class="grid gap-8 sm:pt-4 xl:grid-cols-2 xl:gap-12">
+          <div class="flex flex-col justify-center sm:px-20 lg:px-0">
+            <sc-check-list
+              class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-4 *:sm:pb-3"
+            >
+              <sc-check-list-item>
+                Live on-demand and spot prices in every region
+              </sc-check-list-item>
+              <sc-check-list-item>
+                Benchmarks from web serving and databases to LLM inference
+              </sc-check-list-item>
+              <sc-check-list-item>
+                Side-by-side server and database comparisons
+              </sc-check-list-item>
+              <sc-check-list-item>
+                <a
+                  href="https://github.com/SpareCores"
+                  target="_blank"
+                  rel="noopener"
+                  class="sc-link"
+                  >Open-source code</a
+                >
+                and
+                <a
+                  href="https://docs.sparecores.com/data"
+                  target="_blank"
+                  rel="noopener"
+                  class="sc-link"
+                  >open raw data</a
+                >
+              </sc-check-list-item>
+            </sc-check-list>
+            <div
+              class="w-full sm:w-4/5 lg:w-full text-xl sm:text-2xl font-bold pt-8 sm:pt-12 text-center lg:text-left mx-auto"
+            >
+              <a routerLink="/servers" class="sc-link"
+                >Start comparing servers!</a
+              >
+            </div>
+          </div>
+          <div class="flex items-center justify-start">
+            <sc-youtube-video
+              id="navigator-video"
+              class="mx-auto w-full sm:mt-8 lg:mt-0"
+              videoId="hO0KQoxk1SM"
+              title="Stop Overpaying for Cloud Servers"
+              thumbnail="/assets/images/media/youtube-hO0KQoxk1SM.webp"
+            ></sc-youtube-video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="advisor" class="h-0"></div>
+  <div class="content_section">
+    <div class="content">
+      <div class="flex flex-col gap-8 justify-center">
+        <sc-section-heading
+          tag="product"
+          attrName="id"
+          attrValue="advisor"
+          subtitle="For teams rightsizing or modernizing their servers"
+          anchorId="advisor"
+          anchorLabel="Advisor"
         >
-          Sentinel gives teams a live view of telemetry and cost signals across
-          their jobs to spot over-provisioning, catch drift, and turn
-          infrastructure guesswork into measurable optimization.
+          <span class="italic"
+            >Tell Advisor what you run today and how busy it is. It finds
+            servers that fit the workload, and shows how each one compares on
+            price and performance.</span
+          >
         </sc-section-heading>
         <div
           class="flex flex-col gap-8 sm:gap-24 sm:px-20 lg:flex-row lg:gap-24 lg:px-0 sm:pt-8"
         >
           <div class="flex flex-col w-full lg:w-1/2">
             <div
-              class="grid grid-cols-[auto_1fr] items-center gap-x-2 pb-4 sm:gap-x-4 sm:pb-8"
+              class="grid grid-cols-[auto_1fr] items-center gap-x-2 pb-4 sm:gap-x-4 sm:pb-6"
             >
               <div
-                class="flex size-9.5 items-center justify-center rounded-full border-2 border-emerald-400 sm:row-span-2 sm:size-25"
+                class="flex size-9.5 items-center justify-center rounded-full border-2 border-emerald-400 sm:row-span-2 sm:size-20"
               >
                 <svg
-                  lucideScanEye
-                  class="size-4.75 text-emerald-400 sm:size-12"
+                  lucideBot
+                  class="size-4.75 text-emerald-400 sm:size-10"
                   aria-hidden="true"
                 ></svg>
               </div>
               <div
                 class="text-xl font-bold text-emerald-400 sm:self-end sm:text-3xl"
               >
-                Sentinel Access
+                Advisor
               </div>
               <div
                 class="col-start-2 text-xl font-light sm:self-start sm:text-2xl"
               >
-                <a
-                  href="https://sentinel.sparecores.com/"
-                  target="_blank"
-                  rel="noopener"
-                  class="sc-link"
-                  >Start free</a
-                >
+                <a routerLink="/advisor" class="sc-link">Launch for free</a>
               </div>
             </div>
             <sc-check-list
-              class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-6 *:sm:pb-4.75"
+              class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-4 *:sm:pb-3"
             >
               <sc-check-list-item>
-                360-view of every job you run in a central dashboard
+                Find replacements for older or
+                <a routerLink="/servers/retiring" class="sc-link"
+                  >retiring servers</a
+                >
               </sc-check-list-item>
               <sc-check-list-item>
-                Feature-rich reports, 7-day retention
+                Optimize for cost, performance or cost efficiency
               </sc-check-list-item>
               <sc-check-list-item>
-                Hierarchical or tag-based report breakouts
+                Set memory, GPU, storage and region requirements
               </sc-check-list-item>
               <sc-check-list-item>
-                Free cloud service for individual users
+                Extra storage and traffic costs included
               </sc-check-list-item>
             </sc-check-list>
           </div>
           <div class="flex flex-col w-full lg:w-1/2">
             <div
-              class="grid grid-cols-[auto_1fr] items-center gap-x-2 pb-4 sm:gap-x-4 sm:pb-8"
+              class="grid grid-cols-[auto_1fr] items-center gap-x-2 pb-4 sm:gap-x-4 sm:pb-6"
             >
               <div
-                class="flex size-9.5 items-center justify-center rounded-full border-2 border-emerald-400 sm:row-span-2 sm:size-25"
+                class="flex size-9.5 items-center justify-center rounded-full border-2 border-emerald-400 sm:row-span-2 sm:size-20"
               >
                 <svg
-                  lucideRocket
-                  class="size-4.75 text-emerald-400 sm:size-12"
+                  lucideCodeXml
+                  class="size-4.75 text-emerald-400 sm:size-10"
                   aria-hidden="true"
                 ></svg>
               </div>
               <div
                 class="text-xl font-bold text-emerald-400 sm:self-end sm:text-3xl"
               >
-                Sentinel team plans
+                Server Optimization API
               </div>
               <div
                 class="col-start-2 text-xl font-light sm:self-start sm:text-2xl"
               >
                 <button
                   type="button"
-                  id="meeting-sentinel-team-plans"
+                  id="meeting-optimization-api"
                   class="bg-transparent sc-link"
                 >
                   Contact sales
@@ -398,72 +447,119 @@
               </div>
             </div>
             <sc-check-list
-              class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-6 *:sm:pb-4.75"
+              class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-4 *:sm:pb-3"
             >
               <sc-check-list-item>
-                Everything in Sentinel Access, plus team support
+                Rightsizing and modernization recommendations at scale
               </sc-check-list-item>
               <sc-check-list-item>
-                Full historical optimization and savings analysis
+                Optimize your own infrastructure, or your clients'
               </sc-check-list-item>
               <sc-check-list-item>
-                Auto-tuning resource allocations
+                Use the results in your own products and reports
               </sc-check-list-item>
               <sc-check-list-item>
-                Custom data retention, SLA, SSO & RBAC
-              </sc-check-list-item>
-              <sc-check-list-item>
-                Optional on-prem or hybrid deployment
+                Commercial agreement and support
               </sc-check-list-item>
             </sc-check-list>
           </div>
         </div>
+        <sc-expandable-quote
+          id="advisor-quote"
+          class="mx-auto w-full pt-4 sm:w-4/5 sm:pt-8"
+          [quote]="advisorQuote"
+        ></sc-expandable-quote>
       </div>
-      <div class="w-full sm:w-4/5 mx-auto my-auto text-2xl pt-8 sm:pt-16">
-        <div
-          class="quote-container flex flex-col items-center gap-4 px-2 sm:flex-row sm:gap-8 sm:pb-2"
+    </div>
+  </div>
+  <div id="scarpenter" class="h-0"></div>
+  <div class="content_section bg-secondary">
+    <div class="content">
+      <div class="flex flex-col gap-8 justify-center">
+        <sc-section-heading
+          tag="launch"
+          attrName="with"
+          attrValue="scarpenter"
+          subtitle="Found the right server? Launch it."
+          anchorId="scarpenter"
+          anchorLabel="SCarpenter"
         >
-          <div>
-            <span
-              class="flex justify-center items-center size-12.5 sm:inline-flex sm:size-22.5 text-emerald-400"
+          <span class="italic">
+            <a
+              href="https://github.com/SpareCores/scarpenter"
+              target="_blank"
+              rel="noopener"
+              class="sc-link"
+              >SCarpenter</a
             >
-              <svg lucideQuote class="shrink-0 size-12.5"></svg>
-            </span>
-          </div>
-          <div class="w-full">
-            <button
-              class="quote-preview text-sm sm:text-2xl cursor-zoom-in"
-              (click)="toggleQuote($event)"
+            is our open-source autoscaler for Kubernetes. It finds the cheapest
+            server that fits your workload across 9 clouds, starts it, and adds
+            it to your cluster.</span
+          >
+        </sc-section-heading>
+        <div class="grid gap-8 sm:pt-4 xl:grid-cols-2 xl:gap-12">
+          <div class="flex flex-col justify-center sm:px-20 lg:px-0">
+            <sc-check-list
+              class="mx-4.75 sm:mx-0 sm:font-light *:sm:pt-4 *:sm:pb-3"
             >
-              They brought stability and scalability to the platform,
-              significantly reduced on-call incidents, and helped cut our cloud
-              costs [...]
-              <span class="text-gray-400">— Chief Data Officer, System1</span>
-            </button>
-            <div class="quote-full text-sm sm:text-2xl hidden">
-              <p class="pb-4">
-                Gergely and his team played a key role in building and
-                productionizing the infrastructure for our data science
-                workflows.
-              </p>
-              <p class="pb-4">
-                They brought stability and scalability to the platform,
-                significantly reduced on-call incidents, and helped cut our
-                cloud costs from $5,000 to $1,500 per month.
-              </p>
-              <p class="pb-4">Their work had a lasting impact.</p>
-              <p class="text-gray-400">
-                — Nathan Janos, Chief Data Officer,
-                <a
-                  href="https://system1.com"
-                  target="_blank"
-                  rel="noopener"
-                  class="sc-link"
-                  >System1</a
-                >
-              </p>
-            </div>
+              <sc-check-list-item>
+                3,600+ server types from 9 providers, in one cluster
+              </sc-check-list-item>
+              <sc-check-list-item>
+                Typically ready in about two minutes
+              </sc-check-list-item>
+              <sc-check-list-item>
+                Spot and on-demand servers, with automatic fallback
+              </sc-check-list-item>
+              <sc-check-list-item>
+                Built on Navigator data, and used to run our own benchmarks
+              </sc-check-list-item>
+            </sc-check-list>
+            <p
+              class="mx-4.75 pt-8 text-center text-sm sm:mx-0 sm:pt-12 sm:text-xl lg:text-left"
+            >
+              <a
+                href="https://github.com/SpareCores/scarpenter"
+                target="_blank"
+                rel="noopener"
+                class="sc-link font-bold"
+                >Get SCarpenter on GitHub</a
+              >
+              ·
+              <a
+                href="https://sparecores.github.io/scarpenter/demo/#play"
+                target="_blank"
+                rel="noopener"
+                class="sc-link"
+                >Interactive walkthrough</a
+              >
+              ·
+              <a routerLink="/article/inspector-journey" class="sc-link"
+                >Read how we built it</a
+              >
+            </p>
           </div>
+          <figure class="flex flex-col justify-center gap-4">
+            <sc-youtube-video
+              id="scarpenter-video"
+              class="mx-auto w-full"
+              videoId="F-mUI0AEHWo"
+              title="SCarpenter 101"
+              thumbnail="/assets/images/media/youtube-F-mUI0AEHWo.webp"
+            ></sc-youtube-video>
+            <figcaption
+              class="px-4.75 text-sm text-gray-200 sm:px-0 sm:text-base"
+            >
+              An illustrated walkthrough with real server types and prices. In
+              practice:
+              <a
+                routerLink="/article/inspector-journey"
+                fragment="what-this-cluster-can-do"
+                class="sc-link"
+                >half of our first 318 launches were ready within 105 seconds</a
+              >.
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>
@@ -475,8 +571,8 @@
         <sc-section-heading
           tag="init"
           attrName="products"
-          attrValue="resource_tracker sentinel"
-          subtitle="Ready to right‑size your workflows?"
+          attrValue="navigator advisor"
+          subtitle="Ready to find a better server?"
           anchorId="get-started"
           anchorLabel="Get started"
         ></sc-section-heading>
@@ -488,77 +584,58 @@
               class="list-decimal list-outside mx-4.75 pl-6.75 text-sm leading-6 sm:mx-0 sm:pl-0 sm:text-2xl sm:leading-10.5"
             >
               <li class="pb-4">
-                <a routerLink="/servers" class="sc-link font-bold">
-                  Compare cloud servers for free
-                </a>
-                with
-                <span class="text-emerald-400 font-bold">Navigator</span>, or
+                <a routerLink="/servers" class="sc-link font-bold"
+                  >Compare cloud servers</a
+                >
+                for free with Navigator.
+              </li>
+              <li class="pb-4">
+                <a routerLink="/advisor" class="sc-link font-bold"
+                  >Get recommendations</a
+                >
+                from Advisor, based on a server you already use.
+              </li>
+              <li class="pb-4">
                 <a
-                  href="https://docs.sparecores.com/getting-started"
+                  href="https://docs.sparecores.com/api"
+                  target="_blank"
+                  rel="noopener"
+                  class="sc-link font-bold"
+                  >Query the data</a
+                >
+                through the API, or
+                <a
+                  href="https://docs.sparecores.com/sqlite"
                   target="_blank"
                   rel="noopener"
                   class="sc-link"
-                  >get its open data</a
-                >
-                via the API or SQLite
-              </li>
-              <li class="pb-4">
-                <a
-                  href="https://sparecores.github.io/resource-tracker/"
-                  target="_blank"
-                  rel="noopener"
-                  class="sc-link font-bold"
-                >
-                  Install
-                </a>
-                the open-source
-                <span class="text-emerald-400 font-bold">Resource Tracker</span>
-                package.
-              </li>
-              <li class="pb-4">
-                <a
-                  href="https://sentinel.sparecores.com/"
-                  target="_blank"
-                  rel="noopener"
-                  class="sc-link font-bold"
-                >
-                  Start free with
-                  <span class="text-emerald-400 font-bold">Sentinel</span>
-                  Access
-                </a>
-                to see recent workflow history and alerts.
+                  >download the whole database</a
+                >.
               </li>
               <li class="sm:pb-4">
-                <a
-                  class="sc-link cursor-pointer font-bold"
-                  id="meeting-painpoints"
-                  data-ph-capture-attribute-sc-event="meeting scheduler open"
+                <button
+                  type="button"
+                  id="meeting-get-started"
+                  class="sc-link cursor-pointer bg-transparent font-bold"
                 >
                   Book a 30-minute call
-                </a>
-                to discuss team plans or AI/ML cloud optimization needs.
+                </button>
+                about data licensing or custom benchmarks.
               </li>
             </ol>
           </div>
           <div class="flex min-w-0 flex-col w-full lg:w-1/2 justify-center">
-            @if (showResourceTrackerCode) {
-              <pre
-                class="language-python line-numbers text-sm sm:text-base"
-                data-line="4"
-              ><code>
-                                          from resource_tracker import ResourceTracker
-
-                                          # start trackers in the background (non-blocking)
-                                          tracker = ResourceTracker()
-
-                                          # your compute-heavy task
-                                          train_model_or_render_video()
-
-                                          # view a resource usage report at any time
-                                          tracker.report()
-                                          # or get resource allocation advice for future runs
-                                          tracker.suggest()
-                                        </code></pre>
+            @if (showApiCode) {
+              <pre class="language-shell text-sm sm:text-base"><code>
+                # most cost-efficient servers with 8+ vCPUs and 32+ GB memory
+                curl -G https://keeper.sparecores.net/servers \
+                  -d vcpus_min=8 \
+                  -d memory_min=32 \
+                  -d best_price_allocation=ONDEMAND_ONLY \
+                  -d order_by=score_per_price \
+                  -d order_dir=desc \
+                  -d limit=3
+              </code></pre>
             }
           </div>
         </div>
@@ -573,54 +650,60 @@
           tag="services"
           attrName="from"
           attrValue="spare_cores"
-          subtitle="More ways Spare Cores helps"
-          description="lead"
+          subtitle="Put our data to work"
           anchorId="services"
           anchorLabel="Services"
         >
-          Assess, implement, and operate AI/ML cloud optimization with the team
-          that built the tools.
+          <span class="italic"
+            >For FinOps teams, cloud solution providers, and companies with
+            heavy compute spend.</span
+          >
         </sc-section-heading>
         <div
           class="grid gap-8 justify-center grid-cols-1 md:grid-cols-2 xl:grid-cols-4 px-4.75 sm:pt-8 sm:px-4"
         >
           <sc-feature-card
-            heading="Spare Cores Navigator"
-            actionIcon="square-arrow-up-right"
-            actionLabel="Learn about Navigator"
-            actionLink="/about/navigator"
+            heading="Data & API License"
+            actionIcon="message-square-more"
+            actionLabel="Book a call about a data and API license"
+            actionId="meeting-services-data-license"
           >
-            Vendor-neutral cloud intelligence covering 6,500+ cloud servers
-            across providers, with standardized pricing, specs, and benchmarks.
+            Use Navigator data commercially, without building and maintaining
+            your own benchmarks.
+          </sc-feature-card>
+          <sc-feature-card
+            heading="Custom Benchmarks"
+            actionIcon="message-square-more"
+            actionLabel="Book a call about custom benchmarks"
+            actionId="meeting-services-custom-benchmarks"
+          >
+            Find out how your software performs, and what it costs to run, on
+            the servers you shortlist.
+          </sc-feature-card>
+          <sc-feature-card
+            heading="Benchmark Studies"
+            actionIcon="message-square-more"
+            actionLabel="Book a call about a benchmark study"
+            actionId="meeting-services-benchmark-studies"
+          >
+            Independent studies of a workload or platform for cloud vendors and
+            their partners, with results published as measured.
           </sc-feature-card>
           <sc-feature-card
             heading="Cloud Optimization Assessment"
             actionIcon="message-square-more"
-            actionLabel="Contact sales about Cloud Optimization Assessment"
+            actionLabel="Book a call about a Cloud Optimization Assessment"
             actionId="meeting-services-consulting"
           >
-            Baseline AI/ML infrastructure spend, identify workload
-            inefficiencies, recommend and prioritize right-sizing actions.
-          </sc-feature-card>
-          <sc-feature-card
-            heading="Scalable Shiny / Streamlit Hosting"
-            actionIcon="message-square-more"
-            actionLabel="Contact sales about Shiny and Streamlit hosting"
-            actionId="meeting-services-shiny"
-          >
-            Monitoring and auto‑scaling containerized dashboards from zero to
-            thousands of users on your cloud—or ours.
-          </sc-feature-card>
-          <sc-feature-card
-            heading="Ad-hoc AI Workload Sizing"
-            actionIcon="message-square-more"
-            actionLabel="Contact sales about AI workload sizing"
-            actionId="meeting-services-llms"
-          >
-            Instantly pick the lowest-cost, right-sized infra for one-off
-            tasks—like labeling 10 k PDFs with an LLM.
+            We review your current servers and recommend where to rightsize or
+            modernize first.
           </sc-feature-card>
         </div>
+        <sc-quote-carousel
+          id="services-quotes"
+          class="mx-auto w-full pt-4 sm:w-4/5 sm:pt-8"
+          [quotes]="servicesQuotes"
+        ></sc-quote-carousel>
       </div>
     </div>
   </div>

@@ -78,6 +78,7 @@ import {
   LucideSparkles,
   LucideSquareArrowDown,
   LucideSquareArrowOutUpRight,
+  LucideSquareArrowRight,
   LucideSquareArrowUpRight,
   LucideSquarePen,
   LucideTarget,
@@ -241,5 +242,6 @@ export const lucideIcons = [
   LucideBookmarkOff,
   LucideSquarePen,
   LucideSquareArrowOutUpRight,
+  LucideSquareArrowRight,
   LucideSettings,
 ] as const;

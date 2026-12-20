@@ -8,7 +8,7 @@
   border-top: 1px solid var(--color-emerald-400);
 
   @media (width >= theme(--breakpoint-sm)) {
-    padding-block: 4rem;
+    padding-block: 3rem;
     padding-inline: max(2rem, env(safe-area-inset-left))
       max(2rem, env(safe-area-inset-right));
   }

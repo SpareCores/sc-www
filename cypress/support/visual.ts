@@ -18,7 +18,7 @@ function waitForLandingPage(): void {
     "be.visible",
   );
   cy.get(".articles_holder sc-article-card").should("have.length.at.least", 1);
-  cy.get("pre.language-python .token").should("exist");
+  cy.get("pre.language-shell .token").should("exist");
 }
 
 function waitForFilteredListingPage(tableId: string, vendor: string): void {
@@ -64,8 +64,11 @@ function prepareLandingPage(): void {
   // Hide slot machine for screenshot consistency
   cy.get("#slot-machine").invoke("css", "display", "none");
 
-  // Hide resource tracker video for screenshot consistency
-  cy.get("#resource-tracker-video").invoke("css", "display", "none");
+  // Hide videos and autoplaying carousels for screenshot consistency
+  cy.get("#navigator-video").invoke("css", "display", "none");
+  cy.get("#scarpenter-video").invoke("css", "display", "none");
+  cy.get("#fun-facts").invoke("css", "display", "none");
+  cy.get("#services-quotes").invoke("css", "display", "none");
 
   E2EEvent.loadImagesForScreenshot(".articles_holder img");
 }

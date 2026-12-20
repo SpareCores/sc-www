@@ -237,6 +237,35 @@ function fetchJson(url) {
   });
 }
 
+const heroFactsFallback = [
+  "64 GB of memory is available from $0.18 an hour.",
+  "The cheapest GPU server costs $0.39 an hour.",
+  "The largest server has 48 TB of memory.",
+  "We track 255 regions in 38 countries.",
+  "We record about 10,000 price updates every hour.",
+];
+
+const toHeroFactItems = (data) => {
+  if (Array.isArray(data?.items) && data.items.length) {
+    return data.items;
+  }
+  const facts =
+    Array.isArray(data?.facts) && data.facts.length
+      ? data.facts
+      : heroFactsFallback;
+  return facts.map((text) => ({ text }));
+};
+
+fetchJson("https://docs.sparecores.com/hero-facts.json")
+  .then(toHeroFactItems)
+  .catch((err) => {
+    console.log("Error: " + err.message);
+    return toHeroFactItems(null);
+  })
+  .then((items) => {
+    fs.writeFileSync("./src/assets/hero-facts.json", JSON.stringify({ items }));
+  });
+
 function writeSitemap() {
   streamToPromise(Readable.from(links).pipe(sitemapStream))
     .then((data) => {
