@@ -16,9 +16,11 @@
       </div>
     }
     @if (expanded()) {
-      @for (paragraph of item.full; track $index) {
-        <p class="pb-4">{{ paragraph }}</p>
-      }
+      <div #fullText tabindex="-1">
+        @for (paragraph of item.full; track $index) {
+          <p class="pb-4">{{ paragraph }}</p>
+        }
+      </div>
     } @else {
       <button
         type="button"

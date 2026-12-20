@@ -1,4 +1,15 @@
-import { Component, computed, input, output, signal } from "@angular/core";
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from "@angular/core";
 import { LucideQuote } from "@lucide/angular";
 
 export type QuoteItem = {
@@ -18,6 +29,9 @@ export type QuoteItem = {
   host: { class: "block" },
 })
 export class ExpandableQuote {
+  private injector = inject(Injector);
+  private fullText = viewChild<ElementRef<HTMLElement>>("fullText");
+
   readonly quote = input.required<QuoteItem>();
   readonly expandedChange = output<boolean>();
 
@@ -30,5 +44,8 @@ export class ExpandableQuote {
   expand(): void {
     this.expanded.set(true);
     this.expandedChange.emit(true);
+    afterNextRender(() => this.fullText()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 }

@@ -38,13 +38,17 @@ Improvements:
   (with the Server Optimization API), a SCarpenter section with its walkthrough video, a
   free API example, services for data licensing, custom benchmarks, benchmark studies
   and optimization assessments, and customer quotes; the videos load only when played,
-  and on screens from 1440×900 each section fills the screen, with scrolling settling at
-  the top of the nearest section (#379)
+  the carousels pause on hover and focus and stay still for reduced motion, and on large
+  screens (from 1280×760) each section fills the screen, with scrolling settling at the
+  top of the nearest section. The Resource Tracker and Sentinel sections, with their
+  `#resource-tracker` and `#sentinel` anchors, and the Advisor banner are no longer on
+  the homepage (#379)
 - The floating Filters button of the Servers and Databases listings shows only while the
   table is in view, not over the "More ways to navigate" panel (#379)
 - GPU model lists of the Servers listing cover the GPUs offered in at least five servers:
   A10, P100, P4, RTX PRO 4500, RTX PRO 6000 and V100S are new, while the K80, M60, HL-205
-  and V520 lists, which matched no servers, redirect to GPU Servers (#379)
+  and V520 lists, which matched no servers, redirect to GPU Servers; the server type
+  views are listed as Dedicated, Shared, Burstable, GPU and Retiring (#379)
 - Shorter descriptions on the Servers and Databases listings and the preset server
   views, saying what each list shows; the general instructions moved into the "More ways
   to navigate" panel (#379)

@@ -21,7 +21,7 @@ describe("ExpandableQuote", () => {
     fixture.detectChanges();
   });
 
-  it("shows the short version until clicked, then the full text", () => {
+  it("shows the short version until clicked, then the full text", async () => {
     const element: HTMLElement = fixture.nativeElement;
     const expanded = spyOn(fixture.componentInstance.expandedChange, "emit");
 
@@ -38,5 +38,7 @@ describe("ExpandableQuote", () => {
       "https://example.com",
     );
     expect(expanded).toHaveBeenCalledWith(true);
+    await fixture.whenStable();
+    expect(document.activeElement?.textContent).toContain("Second paragraph.");
   });
 });
