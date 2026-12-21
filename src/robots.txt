@@ -10,8 +10,8 @@
 User-agent: *
 Allow: /
 Disallow: /servers?
+Allow: /servers?from=server_prices$
 Disallow: /servers/*?
-Disallow: /server_prices?
 Disallow: /advisor?
 Disallow: /navigator/benchmark-coverage?
 Disallow: /databases?

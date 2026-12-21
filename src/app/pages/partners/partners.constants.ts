@@ -3,12 +3,11 @@ import { PartnerCategory, PartnerInterestSection } from "./partners.types";
 export const PARTNERS_PAGE_TITLE = "Partners";
 
 export const PARTNERS_PAGE_DESCRIPTION =
-  "Spare Cores works with cloud providers, research institutions, and ecosystem partners to help organizations make better decisions about compute infrastructure for AI, data, and other workloads.";
+  "Spare Cores works with cloud providers, ecosystem partners, cloud solution providers and research institutions to make cloud pricing and performance easier to compare.";
 
 export const PARTNERS_PAGE_INTRO = [
-  "Spare Cores works with a growing network of cloud providers, research institutions, and ecosystem partners to help organizations make better decisions about compute infrastructure for AI, data, and other workloads.",
-  "Through our benchmarking platform and compute intelligence datasets, we provide partners with deep visibility into infrastructure performance, pricing, and efficiency across providers.",
-  "Our partners support our mission to bring transparency, efficiency, and better economics to the rapidly evolving cloud and AI infrastructure landscape.",
+  "Spare Cores works with cloud providers, ecosystem partners, cloud solution providers and research institutions to make cloud pricing and performance easier to compare.",
+  "Partners use our data to advise their customers, help us benchmark new servers, or work with us on research.",
 ] as const;
 
 export const PARTNERS_PAGE_KEYWORDS =
@@ -27,7 +26,7 @@ export const PARTNER_CATEGORIES: readonly PartnerCategory[] = [
         id: "finops-cloud-economics",
         heading: "FinOps & Cloud Economics",
         description: [
-          "We work closely with the innovation teams of leading cloud service providers, such as Crayon & SoftwareOne, providing them with detailed cloud server performance and cost-efficiency metrics and data interfaces. By collaborating directly with their technical architects, we empower their consultants to deliver more granular insights, helping their enterprise customers better understand infrastructure cost dynamics and optimize cloud spend with surgical precision.",
+          "We work closely with the innovation teams of leading cloud solution providers, such as Crayon and SoftwareOne. We provide them with detailed price, performance and cost-efficiency data and the interfaces to use it, and work directly with their technical architects. Their consultants use it to give enterprise customers more granular advice on what drives their cloud costs, and which infrastructure options fit them better.",
         ],
         logos: [
           {
@@ -48,7 +47,7 @@ export const PARTNER_CATEGORIES: readonly PartnerCategory[] = [
         id: "data-science-ml-infrastructure",
         heading: "Data Science & ML Infrastructure",
         description: [
-          "We collaborate with the creators of Metaflow, including code exchanges with Outerbounds and Netflix, to develop specialized extensions that enable data scientists to seamlessly track resource utilization directly within their workflows and receive automated recommendations for server allocations, ensuring models are trained and deployed on the most cost-effective infrastructure available.",
+          "We worked with the creators of Metaflow at Outerbounds and Netflix, including code exchanges, on an extension that tracks the resource usage of data science workflows from within the workflow itself, and recommends better-fitting servers for the next run, so models are trained and deployed on cost-effective infrastructure.",
         ],
         logoRowVariant: "compact",
         logos: [
@@ -237,7 +236,7 @@ export const PARTNER_INTEREST_SECTION: PartnerInterestSection = {
   areasHeading: "Potential partnership areas include:",
   areas: [
     "Cloud providers and infrastructure platforms",
-    "FinOps and cost-optimization consultancies",
+    "FinOps consultancies and cloud solution providers",
     "AI platform providers",
     "Research institutions",
     "Systems integrators and consulting firms",

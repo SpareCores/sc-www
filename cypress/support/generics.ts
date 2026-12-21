@@ -284,6 +284,12 @@ export abstract class E2EEvent {
     cy.get("header").invoke("css", "position", "static");
   }
 
+  public static disableScrollSnapForScreenshot() {
+    cy.document().then((doc) => {
+      doc.documentElement.style.scrollSnapType = "none";
+    });
+  }
+
   public static loadImagesForScreenshot(selector: string) {
     cy.get(selector).each(($img) => {
       const img = $img[0] as HTMLImageElement;

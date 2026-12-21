@@ -31,3 +31,12 @@
 a {
   @apply underline decoration-dotted hover:text-gray-500 focus-visible:text-gray-500;
 }
+
+.about-links {
+  @apply my-4 flex flex-wrap gap-x-6 gap-y-2 text-sm sm:my-8 sm:text-lg;
+}
+
+.about-links a,
+.about-links button {
+  @apply inline-flex items-center gap-1 font-semibold text-emerald-400 no-underline hover:text-emerald-300 focus-visible:text-emerald-300;
+}

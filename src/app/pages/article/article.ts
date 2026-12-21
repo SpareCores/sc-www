@@ -24,6 +24,7 @@ import { Lightbox, LightboxModule } from "ngx-lightbox";
 import * as yaml from "js-yaml";
 import { initGiscus } from "../../tools/initGiscus";
 import { Toast } from "../../services/toast";
+import { NotFoundMessage } from "../../components/not-found-message/not-found-message";
 import { PrismHighlighter } from "../../services/prism-highlighter";
 import { Glossary } from "../../services/glossary";
 import { HeaderAnchorLink } from "../../services/header-anchor-link";
@@ -49,6 +50,7 @@ import { Button } from "../../components/button/button";
     AuthorAvatars,
     AuthorBioCard,
     Button,
+    NotFoundMessage,
   ],
   templateUrl: "./article.html",
   styleUrls: ["../../../styles/prose.css", "./article.css"],
@@ -84,6 +86,7 @@ export class Article implements OnInit, OnDestroy {
   authors: string[] = [];
   authorLine = "";
   authorMembers: TeamMember[] = [];
+  notFound = false;
   private checkExistInterval: any;
   private unlistenArticleClick?: () => void;
 
@@ -92,18 +95,19 @@ export class Article implements OnInit, OnDestroy {
       this.route.params.subscribe((params) => {
         const id = params["id"];
         this.id = id;
+        this.notFound = false;
         this.articleHandler
           .getArticle(id)
           .then((file: any) => {
             if (!file) {
-              this.handleArticleNotFound(id);
+              this.notFound = true;
               return;
             }
 
             // Assuming `file` is a string containing your Markdown content...
             const match = /---\r?\n([\s\S]+?)\r?\n---/.exec(file);
             if (match === null) {
-              this.handleArticleNotFound(id);
+              this.notFound = true;
               return;
             }
             const data = yaml.load(match[1]);
@@ -189,8 +193,12 @@ export class Article implements OnInit, OnDestroy {
             }
           })
           .catch((error) => {
+            if (error?.status === 404) {
+              this.notFound = true;
+              return;
+            }
             console.error("Error loading article:", error);
-            this.handleArticleNotFound(id);
+            this.showArticleLoadError();
           });
       }),
     );
@@ -283,19 +291,13 @@ export class Article implements OnInit, OnDestroy {
     this.SEOHandler.setupStructuredData(this.document, [JSON.stringify(json)]);
   }
 
-  private handleArticleNotFound(id: string) {
+  private showArticleLoadError() {
     if (isPlatformBrowser(this.platformId)) {
       this.toastService.show({
-        title: "Article Not Found",
-        body: `We couldn't find the article "${id}". It may have been removed or doesn't exist.`,
+        title: "Failed to load the article",
+        body: "Please try again later.",
         type: "error",
       });
     }
-    // Update SEO to reflect 404 status
-    this.SEOHandler.updateTitleAndMetaTags(
-      "Article Not Found",
-      "The requested article could not be found",
-      "error,404",
-    );
   }
 }

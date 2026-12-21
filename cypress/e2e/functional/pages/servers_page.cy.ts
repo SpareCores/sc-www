@@ -43,7 +43,7 @@ describe("Server listing", () => {
     E2EEvent.doesNotExist(`[id="pagination_prev_arrow"]`);
 
     E2EEvent.visitURL(
-      "/server_prices?vcpus_min=11&benchmark_score_stressng_cpu_min=200&page=2",
+      "/servers?vcpus_min=11&benchmark_score_stressng_cpu_min=200&page=2",
     );
 
     // we are on page 2 now
@@ -69,6 +69,7 @@ describe("Server listing filter modal", () => {
 
     E2EEvent.visitURL("/servers");
     E2EEvent.waitForListingLoaded("servers_table");
+    cy.get('[id="servers_table"]').scrollIntoView();
 
     cy.get(`${OPEN_FILTERS_BUTTON} .sc-button__badge`).should("not.exist");
     cy.get(`${OPEN_FILTERS_BUTTON} button`).should("be.visible").click();

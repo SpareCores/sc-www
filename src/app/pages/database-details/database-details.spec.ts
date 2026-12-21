@@ -1,4 +1,9 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  flush,
+} from "@angular/core/testing";
 import { ActivatedRoute } from "@angular/router";
 import { of } from "rxjs";
 
@@ -13,6 +18,7 @@ import {
 } from "../../../../sdk/data-contracts";
 import { DatabaseDetails } from "./database-details";
 import { KeeperAPI } from "../../services/keeper-api";
+import { ResponseStatus } from "../../services/response-status";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 
 describe("DatabaseDetails", () => {
@@ -102,6 +108,24 @@ describe("DatabaseDetails", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+
+  it("sets a 404 status when Keeper does not know the database", fakeAsync(() => {
+    const setNotFound = spyOn(TestBed.inject(ResponseStatus), "setNotFound");
+    keeperAPI.getDatabase.and.rejectWith({
+      status: 404,
+      error: { detail: "Database not found" },
+    });
+
+    component["loadDatabase"]("aws", "missing");
+    flush();
+    fixture.detectChanges();
+
+    expect(component.notFound).toBeTrue();
+    expect(
+      fixture.nativeElement.querySelector("sc-not-found-message")?.textContent,
+    ).toContain("Database Not Found");
+    expect(setNotFound).toHaveBeenCalledTimes(1);
+  }));
 
   it("loads database details and builds availability rows", async () => {
     await fixture.whenStable();

@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ActivatedRoute } from "@angular/router";
+import { of } from "rxjs";
 
 import { Article } from "./article";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
+import { ArticlesApi } from "../../services/articles-api";
+import { ResponseStatus } from "../../services/response-status";
 
 describe("Article", () => {
   let component: Article;
@@ -20,5 +24,52 @@ describe("Article", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+});
+
+describe("Article load failures", () => {
+  async function load(error: { status: number }) {
+    await TestBed.configureTestingModule({
+      imports: [Article],
+      providers: [
+        ...sharedTestingProviders,
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ id: "no-such-article" }) },
+        },
+        {
+          provide: ArticlesApi,
+          useValue: {
+            getArticle: () => Promise.reject(error),
+          },
+        },
+      ],
+    }).compileComponents();
+    const setNotFound = spyOn(TestBed.inject(ResponseStatus), "setNotFound");
+
+    const fixture = TestBed.createComponent(Article);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+
+    return {
+      setNotFound,
+      message: fixture.nativeElement.querySelector("sc-not-found-message"),
+    };
+  }
+
+  it("shows the not found message with a 404 status", async () => {
+    const { setNotFound, message } = await load({ status: 404 });
+
+    expect(message?.textContent).toContain("Article Not Found");
+    expect(setNotFound).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the status on other load errors", async () => {
+    const { setNotFound, message } = await load({ status: 500 });
+
+    expect(message).toBeNull();
+    expect(setNotFound).not.toHaveBeenCalled();
   });
 });

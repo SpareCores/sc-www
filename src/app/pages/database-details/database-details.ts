@@ -43,6 +43,7 @@ import { KeeperAPI } from "../../services/keeper-api";
 import { SeoHandler } from "../../services/seo-handler";
 import { CompareSelection } from "../../services/compare-selection";
 import { Toast } from "../../services/toast";
+import { NotFoundMessage } from "../../components/not-found-message/not-found-message";
 import { DATABASE_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 import {
   DATABASE_PGBENCH_WIDGET_ID,
@@ -70,6 +71,7 @@ import {
     EmbedWidgetButton,
     DetailsHeader,
     HeaderAnchor,
+    NotFoundMessage,
   ],
   templateUrl: "./database-details.html",
   styleUrl: "./database-details.css",
@@ -89,6 +91,7 @@ export class DatabaseDetails implements OnInit, OnDestroy {
   isLoading = true;
   databaseDetails: LoadedDatabase | null = null;
   keeperResponseErrorMsg = "Failed to load database details.";
+  notFound = false;
   description = "";
   cardPriceDescription = "";
   features: { name: string; value: string }[] = [];
@@ -151,6 +154,7 @@ export class DatabaseDetails implements OnInit, OnDestroy {
   private loadDatabase(vendor: string, id: string) {
     const requestId = ++this.loadRequestId;
     this.isLoading = true;
+    this.notFound = false;
     this.databaseDetails = null;
     this.toastService.removeToast(DATABASE_DETAILS_ERROR_TOAST_ID);
 
@@ -181,7 +185,7 @@ export class DatabaseDetails implements OnInit, OnDestroy {
 
           const database = databaseResponse.body;
           if (!database) {
-            this.keeperResponseErrorMsg = "Database not found.";
+            this.notFound = true;
             return;
           }
 
@@ -309,6 +313,11 @@ export class DatabaseDetails implements OnInit, OnDestroy {
       )
       .catch((err) => {
         if (this.destroyRef.destroyed || requestId !== this.loadRequestId) {
+          return;
+        }
+
+        if (err?.status === 404) {
+          this.notFound = true;
           return;
         }
 

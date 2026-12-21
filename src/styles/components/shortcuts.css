@@ -1,0 +1,7 @@
+.sc-shortcuts-frame {
+  @apply rounded-lg rounded-tr-none border border-solid border-emerald-400 bg-secondary p-4 md:p-6;
+}
+
+.sc-shortcuts-tab {
+  @apply absolute inset-x-0 top-0 flex h-[calc(100%+--spacing(4)+1px)] cursor-pointer items-center justify-center gap-2 rounded-t-lg border border-b-0 border-solid border-emerald-400 bg-secondary pb-[calc(--spacing(4)+1px)] text-sm font-medium text-emerald-400 hover:text-emerald-400/80 focus-visible:outline-2 focus-visible:outline-emerald-400;
+}

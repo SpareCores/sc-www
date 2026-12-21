@@ -3,32 +3,41 @@
     <sc-breadcrumbs [segments]="breadcrumbs"></sc-breadcrumbs>
 
     <div class="flex flex-col gap-4 mt-4 mb-4 sm:mt-8 sm:mb-8 content-gutter">
-      <sc-page-header
-        icon="ship-wheel"
-        [title]="title"
-        [showBookmark]="true"
-        [bookmarkGuestLocked]="!isAuthenticated()"
-        [bookmarkActive]="!!activeSavedSearch()"
-        [bookmarkDisabled]="!activeSavedSearch() && !canSaveSearch()"
-        [bookmarkLoading]="isDeleteSearchPending()"
-        [showEdit]="!!activeSavedSearch()"
-        editAriaLabel="Edit search"
-        [showShare]="true"
-        [actionsFromSm]="true"
-        shareButtonId="server_listing_share_button"
-        (bookmarkClick)="toggleSavedSearch()"
-        (editClick)="openSaveSearchModal()"
-      >
-        <sc-button
-          id="server_listing_introduction_button"
-          label="Introduction"
-          [compact]="true"
-          icon="tv-minimal-play"
-          iconPosition="start"
-          variant="outline"
-          (click)="openIntroductionModal()"
-        ></sc-button>
-      </sc-page-header>
+      <div class="flex flex-col">
+        <sc-page-header
+          icon="ship-wheel"
+          [title]="title"
+          [showBookmark]="true"
+          [bookmarkGuestLocked]="!isAuthenticated()"
+          [bookmarkActive]="!!activeSavedSearch()"
+          [bookmarkDisabled]="!activeSavedSearch() && !canSaveSearch()"
+          [bookmarkLoading]="isDeleteSearchPending()"
+          [showEdit]="!!activeSavedSearch()"
+          editAriaLabel="Edit search"
+          [showShare]="true"
+          [actionsFromSm]="true"
+          shareButtonId="server_listing_share_button"
+          (bookmarkClick)="toggleSavedSearch()"
+          (editClick)="openSaveSearchModal()"
+        >
+          <sc-listing-shortcuts-toggle
+            pageHeaderActionsEnd
+            id="server_listing_shortcuts_toggle"
+            panelId="server_listing_shortcuts"
+            captureEvent="server listing shortcuts toggle"
+          ></sc-listing-shortcuts-toggle>
+        </sc-page-header>
+
+        @if (shortcuts.open()) {
+          <sc-listing-shortcuts-panel
+            id="server_listing_shortcuts"
+            class="sc-shortcuts-frame mt-4 hidden sm:mb-6 sm:block"
+            kind="servers"
+            (playVideo)="openIntroductionModal()"
+            (browse)="browseResults()"
+          ></sc-listing-shortcuts-panel>
+        }
+      </div>
       <div class="sc-page-description">
         {{ description }}
       </div>
@@ -70,11 +79,42 @@
               class="server-listing-video-frame"
             ></iframe>
           }
+          <p class="mt-4 text-center">
+            <a
+              class="sc-link inline-flex items-center gap-1 text-white"
+              [href]="docsUrl"
+              target="_blank"
+              rel="noopener"
+              >Prefer reading? See the docs<svg
+                lucideExternalLink
+                class="size-4 shrink-0"
+                aria-hidden="true"
+              ></svg
+            ></a>
+          </p>
         </div>
       </sc-modal>
     </ng-template>
 
-    <div class="flex gap-8 content-gutter">
+    <ng-template #shortcutsModalTemplate>
+      <sc-modal
+        id="server-listing-shortcuts-modal"
+        modalTitle="More Ways to Navigate"
+        size="4xl"
+      >
+        <div class="p-4">
+          <sc-listing-shortcuts-panel
+            class="listing-shortcuts-panel--on-primary"
+            idPrefix="listing-shortcuts-modal"
+            kind="servers"
+            [inlineVideo]="true"
+            (browse)="browseResults()"
+          ></sc-listing-shortcuts-panel>
+        </div>
+      </sc-modal>
+    </ng-template>
+
+    <div id="server_listing_results" class="flex gap-8 content-gutter">
       <div
         class="sc-filter-sidebar bg-primary"
         [class.sc-filter-sidebar--collapsed]="isCollapsed"
@@ -123,13 +163,14 @@
             (editClick)="openSaveSearchModal()"
           >
             <sc-button
-              id="server_listing_introduction_button_mobile"
-              label="Introduction"
+              id="server_listing_shortcuts_button_mobile"
+              label="More ways to navigate"
               [compact]="true"
-              icon="tv-minimal-play"
+              icon="lightbulb"
               iconPosition="start"
               variant="outline"
-              (click)="openIntroductionModal()"
+              data-ph-capture-attribute-sc-event="server listing shortcuts open"
+              (click)="openShortcutsModal()"
             ></sc-button>
           </sc-page-actions>
           <div class="min-w-0">
@@ -188,6 +229,8 @@
               <table
                 class="sc-table sc-table--compact sc-table--interactive w-full"
                 id="servers_table"
+                (scInViewport)="tableInView.set($event)"
+                scInViewportMargin="0px 0px -50% 0px"
               >
                 <thead>
                   <tr>
@@ -784,6 +827,7 @@
           </div>
           <div>
             <sc-table-footer
+              (scInViewport)="tableEndInView.set($event)"
               [baseURL]="baseUrl"
               pageSizeEvent="server listing page size select"
               [limit]="limit"
@@ -800,7 +844,7 @@
   </div>
 </div>
 
-@if (hasLoadedServers) {
+@if (hasLoadedServers && (tableInView() || tableEndInView())) {
   <sc-listing-floating-actions
     [filterCount]="activeFilterCount()"
     [sidebarCollapsed]="isCollapsed"

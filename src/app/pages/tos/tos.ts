@@ -21,6 +21,7 @@ import {
   throwError,
 } from "rxjs";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { NotFoundMessage } from "../../components/not-found-message/not-found-message";
 
 interface LegalArticleMeta {
   title: string;
@@ -47,6 +48,7 @@ type LegalArticleLoadResult =
     MarkdownModule,
     TimeToShortDatePipe,
     LoadingSpinner,
+    NotFoundMessage,
   ],
   templateUrl: "./tos.html",
   styleUrls: ["../../../styles/prose.css", "./tos.css"],

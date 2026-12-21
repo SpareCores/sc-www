@@ -1,0 +1,32 @@
+<div class="w-full bg-primary sm:min-h-screen">
+  <div
+    class="content pt-4 pb-8 sm:pt-8 lg:pt-16 lg:pb-16 text-white flex flex-col gap-4 sm:gap-8"
+  >
+    <sc-breadcrumbs [segments]="breadcrumbs"></sc-breadcrumbs>
+    <div class="content-gutter flex flex-col gap-4 sm:gap-8">
+      <sc-page-header icon="layers" [title]="title"></sc-page-header>
+      <p class="sc-page-description">{{ description }}</p>
+      @for (group of groups; track group.title) {
+        <section class="flex flex-col gap-4" [attr.aria-label]="group.title">
+          <h2 class="text-xl sm:text-2xl">{{ group.title }}</h2>
+          <div
+            class="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3"
+          >
+            @for (view of group.views; track view.id) {
+              <a
+                class="sc-card flex flex-col gap-2 p-4 text-white hover:bg-primary md:p-6"
+                [routerLink]="['/servers', view.id]"
+                [attr.id]="'server_view_' + view.id"
+              >
+                <h3 class="text-lg font-semibold text-emerald-400">
+                  {{ view.title }}
+                </h3>
+                <p>{{ view.description }}</p>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+</div>

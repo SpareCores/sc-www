@@ -16,6 +16,7 @@ import { Toast } from "../../services/toast";
 import { QUERY_ERROR_DATABASES_TOAST_ID } from "../../services/toast-ids";
 import { UiTooltip } from "../../services/ui-tooltip";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
+import { ListingShortcuts } from "../../services/listing-shortcuts";
 
 describe("DatabaseListing", () => {
   let component: DatabaseListing;
@@ -38,6 +39,27 @@ describe("DatabaseListing", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("shows the shortcuts panel without a Views card", () => {
+    const host = fixture.nativeElement as HTMLElement;
+    TestBed.inject(ListingShortcuts).open.set(false);
+    fixture.detectChanges();
+
+    host
+      .querySelector<HTMLButtonElement>(
+        "#database_listing_shortcuts_toggle button",
+      )
+      ?.click();
+    fixture.detectChanges();
+
+    const panel = host.querySelector("#database_listing_shortcuts");
+    expect(panel).not.toBeNull();
+    expect(panel?.querySelector("#listing-shortcuts-views")).toBeNull();
+    expect(
+      panel?.querySelector("#listing-shortcuts-comparisons"),
+    ).not.toBeNull();
+    expect(panel?.textContent).toContain("All 2 featured comparisons");
   });
 
   it("uses the shared tooltip service for column info tooltips", () => {
@@ -221,6 +243,7 @@ describe("DatabaseListing", () => {
     expect(filtersButton()).toBeNull();
 
     component.hasLoadedDatabases = true;
+    component.tableInView.set(true);
     fixture.detectChanges();
     filtersButton()?.click();
 

@@ -92,12 +92,6 @@ const COLUMNS = {
     key: "min_price_spot",
     orderField: "min_price_spot",
   },
-  continent: {
-    name: "CONTINENT",
-    type: "text",
-    key: "region.country.continent",
-  },
-  country: { name: "COUNTRY", type: "country" },
   cpuAllocation: {
     name: "CPU ALLOCATION",
     type: "text",
@@ -189,18 +183,6 @@ const COLUMNS = {
     orderField: "score_per_price",
     info: COLUMN_SCORE_PER_PRICE_TOOLTIP,
   },
-  serverAcceleratorMemoryMin: {
-    name: "XPU MIN MEMORY",
-    info: COLUMN_XPU_TOOLTIP,
-    type: "accelerator_memory_min",
-    key: "server.accelerator_memory_min",
-  },
-  serverAcceleratorMemoryTotal: {
-    name: "XPU TOTAL MEMORY",
-    info: COLUMN_XPU_TOOLTIP,
-    type: "accelerator_memory_total",
-    key: "server.accelerator_memory_total",
-  },
   startTime: {
     name: "START TIME",
     type: "text",
@@ -234,7 +216,6 @@ const COLUMNS = {
     key: "vendor_id",
     orderField: "vendor_id",
   },
-  zone: { name: "ZONE", type: "text", key: "zone.name" },
   engine: {
     name: "ENGINE",
     type: "text",
@@ -415,52 +396,6 @@ export function buildAdvisorColumns(workloadTooltip: string): TableColumn[] {
     { ...COLUMNS.bestOndemandMonthlyPrice, show: false },
     { ...COLUMNS.bestSpotPrice, show: false },
     { ...COLUMNS.status, orderField: "status", show: false },
-  ];
-}
-
-export function buildServerPricesColumns(): TableColumn[] {
-  return [
-    { ...COLUMNS.name, show: true },
-    { ...COLUMNS.vendor, show: false },
-    { ...COLUMNS.region, show: false },
-    { ...COLUMNS.zone, show: false },
-    { ...COLUMNS.continent, show: false },
-    { ...COLUMNS.country, show: false },
-    {
-      ...COLUMNS.architecture,
-      key: "server.cpu_architecture",
-      show: false,
-    },
-    { ...COLUMNS.processor, show: true },
-    { ...COLUMNS.cpuModel, show: false },
-    { ...COLUMNS.cpuAllocation, key: "server.cpu_allocation", show: false },
-    {
-      ...COLUMNS.hwVirt,
-      key: "server.hw_virt",
-      orderField: "server.hw_virt",
-      show: false,
-    },
-    {
-      ...COLUMNS.startTime,
-      key: "server.average_time_to_start",
-      orderField: "server.average_time_to_start",
-      show: false,
-    },
-    { ...COLUMNS.score, show: true },
-    { ...COLUMNS.scorePerPrice, show: false },
-    { ...COLUMNS.memory, show: true },
-    { ...COLUMNS.storage, show: true },
-    { ...COLUMNS.storageType, key: "server.storage_type", show: false },
-    {
-      ...COLUMNS.accelerator,
-      orderField: "server.accelerator_count",
-      show: true,
-    },
-    { ...COLUMNS.serverAcceleratorMemoryMin, show: false },
-    { ...COLUMNS.serverAcceleratorMemoryTotal, show: false },
-    { ...COLUMNS.acceleratorModel, show: false },
-    { ...COLUMNS.price, show: true },
-    { ...COLUMNS.status, key: "server.status", show: false },
   ];
 }
 

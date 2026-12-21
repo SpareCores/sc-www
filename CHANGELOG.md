@@ -2,13 +2,26 @@
 
 New features:
 
+- "More ways to navigate" panel on the Servers and Databases listings, replacing the
+  Introduction button: the video introduction (loaded only when played) and a link to the guide, featured filtered views and
+  comparison sets, the bookmarked searches and comparisons of logged-in users (each with an
+  info icon showing its description or note), links to the other listing and the
+  Advisor, and a "Browse servers" or "Browse databases" button that scrolls down to the
+  list; it stays open until hidden, and stays hidden for
+  the browser session (across sessions for logged-in users), and on phones it opens from
+  the lightbulb icon as a full-screen dialog (#379)
+- Products page (`/about/products`) explaining Navigator, Advisor, SCarpenter, Resource
+  Tracker, Sentinel and our services, with their links (#379)
+- Featured Views page (`/servers/views`) listing every preset server view, such as GPU
+  Servers, Retiring Servers and the GPU model lists (#379)
+- Curated comparison sets for LLM inference: the fastest servers for Llama 3.3 70B and
+  the best value servers for Gemma 2B (#379)
 - Retirement date column and a Links column in the Servers listing: show the announced
   retirement date of servers planned for retirement, sort by it, and open the Advisor
   (for servers with benchmark data), the similar servers or the details page of a server
   from the Links column, which replaces the unnamed arrow column (#355)
 - Retiring Servers page (`/servers/retiring`) listing servers planned for retirement,
-  sorted by retirement date, reachable from the new "Retiring" and "GPU"
-  entries below "Servers" in the header menu (#355)
+  sorted by retirement date (#355)
 - Retirement banner on the Server details page for retired and planned-for-retirement
   servers, with the retirement date and a link to find a replacement: the Advisor, or the
   Similar Servers section for servers without benchmark data (#355)
@@ -23,14 +36,51 @@ New features:
 Improvements:
 
 - The meeting scheduler of the "Book a Call" and other meeting buttons opens faster
+- Homepage centered on Navigator and Advisor: new hero text and numbers, fun facts
+  below the "Why" cards with links to the servers they name, a new "Open by default"
+  section on our open-source code, open data and methods, Navigator and Advisor sections
+  (with the Server Optimization API), a SCarpenter section with its walkthrough video, a
+  free API example, services for data licensing, custom benchmarks, benchmark studies
+  and optimization assessments, and customer quotes; the videos load only when played,
+  the carousels pause on hover and focus and stay still for reduced motion, and on large
+  screens (from 1280×760) each section fills the screen, with scrolling settling at the
+  top of the nearest section. The Resource Tracker and Sentinel sections, with their
+  `#resource-tracker` and `#sentinel` anchors, and the Advisor banner are no longer on
+  the homepage (#379)
+- Our Mission page (`/about/spare-cores`) rewritten: why we started, what we do, how
+  we stay open, transparent and independent, who we are, and what people say about us,
+  with a call booking button; the Partners page describes our partners in plain words,
+  with no inline links (#379)
+- The Server Prices page is retired: `/server_prices` redirects to the Servers listing,
+  which shows a notice about it, and the About Navigator page (`/about/navigator`,
+  `/navigator`) redirects to the Navigator overview in the docs (#379)
+- The floating Filters button of the Servers and Databases listings shows only while the
+  table is in view, not over the "More ways to navigate" panel (#379)
+- GPU model lists of the Servers listing cover the GPUs offered in at least five servers:
+  A10, P100, P4, RTX PRO 4500, RTX PRO 6000 and V100S are new, while the K80, M60, HL-205
+  and V520 lists, which matched no servers, redirect to GPU Servers; the server type
+  views are listed as Dedicated, Shared, Burstable, GPU and Retiring (#379)
+- Shorter descriptions on the Servers and Databases listings and the preset server
+  views, saying what each list shows; the general instructions moved into the "More ways
+  to navigate" panel (#379)
+- Header menus organized around the Navigator: Navigator (Vendors, Regions, Servers,
+  Databases, Storage Prices, Traffic Prices), Advisor, a new Docs menu that opens the
+  [documentation](https://docs.sparecores.com) in a new tab (Getting Started, Overview,
+  Data & Licenses, API, Workloads, Benchmark Coverage), and About, now with a Products
+  page; the GPU and Retiring server lists and the comparison pages are reached from the
+  Servers and Databases listings, Resource Tracker and Sentinel are described on the
+  Products page instead of the header, and the compare menu buttons read "Compare
+  Servers" and "Compare Databases" (#379)
+- Header menus work like the menus of the
+  [Spare Cores documentation](https://docs.sparecores.com): the About, Navigator,
+  account and compare menus open on mouse hover, and About, Navigator and the account
+  menu show a chevron that points up while the menu is open (#369)
 - The landing page and the About Navigator page (`/about/navigator`) show current
   coverage figures (9 providers, 6,500+ cloud servers, 3.5M+ benchmark scores), and the
   About Navigator vendor list shows Vultr as done and Oracle Cloud Infrastructure as in
   progress (#373)
 - The floating Filters button of the Benchmark Coverage page appears only once the
   server table header is fully in view, not over the vendor summary table (#366)
-- Header menu: "GPU" and "Retiring" listed below "Servers", and the comparison pages are
-  top-level entries named "Server Compare" and "Database Compare" (#355)
 - Even spacing above the "Status" filter in the Servers listing sidebar (#355)
 - The Name & Provider column of the Servers listing always stays visible, so the other
   column choices are kept in the `columns` URL parameter (#355)
@@ -63,6 +113,16 @@ Improvements:
 
 Fixes:
 
+- Unknown URLs, featured server lists, servers, databases, vendors, articles and legal
+  pages show a not found message with links onward instead of the homepage or an empty
+  page with an error notification, and return a 404 status (#379)
+- Pages left open during a site update no longer receive the homepage in place of
+  script and style files that the update removed; missing files return a 404 (#379)
+- The Contact page title is spaced from its intro like on other pages (#379)
+- The score panel and the breakdown table of the Workload Profiles card on the Server
+  details page are joined again, without a gap between them (#379)
+- Header menus open above error notifications and stay open while the pointer moves
+  over them to an item, instead of closing behind the notifications (#379)
 - Link buttons across the site (e.g. the header menu, pagination and the Server details
   page) take a single Tab stop, and Ctrl/Cmd+click or middle-click opens the link only
   in a new tab instead of also navigating the current one (#366)

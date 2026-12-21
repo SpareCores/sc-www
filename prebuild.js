@@ -151,10 +151,10 @@ const sitemapStream = new SitemapStream({
 const links = [
   { url: "", changefreq: "monthly", priority: 1.0 },
   { url: "about/spare-cores", changefreq: "monthly", priority: 1.0 },
-  { url: "about/navigator", changefreq: "monthly", priority: 1.0 },
+  { url: "about/products", changefreq: "monthly", priority: 1.0 },
   { url: "servers", changefreq: "hourly", priority: 0.75 },
+  { url: "servers/views", changefreq: "monthly", priority: 0.6 },
   { url: "databases", changefreq: "hourly", priority: 0.75 },
-  { url: "server_prices", changefreq: "hourly", priority: 0.75 },
   { url: "vendors", changefreq: "monthly", priority: 0.5 },
   { url: "regions", changefreq: "weekly", priority: 0.5 },
   { url: "legal", changefreq: "monthly", priority: 0.1 },
@@ -235,6 +235,35 @@ function fetchJson(url) {
       .on("error", reject);
   });
 }
+
+const heroFactsFallback = [
+  "64 GB of memory is available from $0.18 an hour.",
+  "The cheapest GPU server costs $0.39 an hour.",
+  "The largest server has 48 TB of memory.",
+  "We track 255 regions in 38 countries.",
+  "We record about 10,000 price updates every hour.",
+];
+
+const toHeroFactItems = (data) => {
+  if (Array.isArray(data?.items) && data.items.length) {
+    return data.items;
+  }
+  const facts =
+    Array.isArray(data?.facts) && data.facts.length
+      ? data.facts
+      : heroFactsFallback;
+  return facts.map((text) => ({ text }));
+};
+
+fetchJson("https://docs.sparecores.com/hero-facts.json")
+  .then(toHeroFactItems)
+  .catch((err) => {
+    console.log("Error: " + err.message);
+    return toHeroFactItems(null);
+  })
+  .then((items) => {
+    fs.writeFileSync("./src/assets/hero-facts.json", JSON.stringify({ items }));
+  });
 
 function writeSitemap() {
   streamToPromise(Readable.from(links).pipe(sitemapStream))

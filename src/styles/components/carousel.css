@@ -1,0 +1,17 @@
+.sc-carousel {
+  --swiper-pagination-bottom: 0px;
+
+  @media (width >= theme(--breakpoint-sm)) {
+    --swiper-pagination-bottom: 8px;
+  }
+}
+
+.sc-carousel::part(pagination) {
+  display: flex;
+  justify-content: center;
+
+  @media (width >= theme(--breakpoint-sm)) {
+    display: block;
+    justify-content: normal;
+  }
+}

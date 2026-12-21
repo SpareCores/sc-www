@@ -3,27 +3,61 @@
     <sc-breadcrumbs [segments]="breadcrumbs"></sc-breadcrumbs>
 
     <div class="flex flex-col gap-4 mt-4 mb-4 sm:mt-8 sm:mb-8 content-gutter">
-      <sc-page-header
-        icon="database"
-        [title]="title"
-        [showBookmark]="true"
-        [bookmarkGuestLocked]="!isAuthenticated()"
-        [bookmarkActive]="!!activeSavedSearch()"
-        [bookmarkDisabled]="!activeSavedSearch() && !canSaveSearch()"
-        [bookmarkLoading]="isDeleteSearchPending()"
-        [showEdit]="!!activeSavedSearch()"
-        editAriaLabel="Edit search"
-        [showShare]="true"
-        [actionsFromSm]="true"
-        shareButtonId="database_listing_share_button"
-        (bookmarkClick)="toggleSavedSearch()"
-        (editClick)="openSaveSearchModal()"
-      >
-      </sc-page-header>
+      <div class="flex flex-col">
+        <sc-page-header
+          icon="database"
+          [title]="title"
+          [showBookmark]="true"
+          [bookmarkGuestLocked]="!isAuthenticated()"
+          [bookmarkActive]="!!activeSavedSearch()"
+          [bookmarkDisabled]="!activeSavedSearch() && !canSaveSearch()"
+          [bookmarkLoading]="isDeleteSearchPending()"
+          [showEdit]="!!activeSavedSearch()"
+          editAriaLabel="Edit search"
+          [showShare]="true"
+          [actionsFromSm]="true"
+          shareButtonId="database_listing_share_button"
+          (bookmarkClick)="toggleSavedSearch()"
+          (editClick)="openSaveSearchModal()"
+        >
+          <sc-listing-shortcuts-toggle
+            pageHeaderActionsEnd
+            id="database_listing_shortcuts_toggle"
+            panelId="database_listing_shortcuts"
+            captureEvent="database listing shortcuts toggle"
+          ></sc-listing-shortcuts-toggle>
+        </sc-page-header>
+
+        @if (shortcuts.open()) {
+          <sc-listing-shortcuts-panel
+            id="database_listing_shortcuts"
+            class="sc-shortcuts-frame mt-4 hidden sm:mb-6 sm:block"
+            kind="databases"
+            (browse)="browseResults()"
+          ></sc-listing-shortcuts-panel>
+        }
+      </div>
       <div class="sc-page-description">
         {{ description }}
       </div>
     </div>
+
+    <ng-template #shortcutsModalTemplate>
+      <sc-modal
+        id="database-listing-shortcuts-modal"
+        modalTitle="More Ways to Navigate"
+        size="4xl"
+      >
+        <div class="p-4">
+          <sc-listing-shortcuts-panel
+            class="listing-shortcuts-panel--on-primary"
+            idPrefix="listing-shortcuts-modal"
+            kind="databases"
+            (browse)="browseResults()"
+          ></sc-listing-shortcuts-panel>
+        </div>
+      </sc-modal>
+    </ng-template>
 
     <sc-collection-save-modal
       modalId="database-listing-save-search-modal"
@@ -33,7 +67,7 @@
       (confirmed)="confirmSaveSearch($event)"
     ></sc-collection-save-modal>
 
-    <div class="flex gap-8 content-gutter">
+    <div id="database_listing_results" class="flex gap-8 content-gutter">
       <div
         class="sc-filter-sidebar bg-primary"
         [class.sc-filter-sidebar--collapsed]="isCollapsed"
@@ -74,7 +108,18 @@
             shareButtonId="database_listing_share_button_mobile"
             (bookmarkClick)="toggleSavedSearch()"
             (editClick)="openSaveSearchModal()"
-          ></sc-page-actions>
+          >
+            <sc-button
+              id="database_listing_shortcuts_button_mobile"
+              label="More ways to navigate"
+              [compact]="true"
+              icon="lightbulb"
+              iconPosition="start"
+              variant="outline"
+              data-ph-capture-attribute-sc-event="database listing shortcuts open"
+              (click)="openShortcutsModal()"
+            ></sc-button>
+          </sc-page-actions>
           <div class="min-w-0">
             <sc-button
               id="benchmark_select_button"
@@ -124,6 +169,8 @@
               <table
                 class="sc-table sc-table--compact sc-table--interactive w-full"
                 id="databases_table"
+                (scInViewport)="tableInView.set($event)"
+                scInViewportMargin="0px 0px -50% 0px"
               >
                 <thead>
                   <tr>
@@ -447,6 +494,7 @@
           </div>
           <div>
             <sc-table-footer
+              (scInViewport)="tableEndInView.set($event)"
               baseURL="/databases"
               pageSizeEvent="database listing page size select"
               [limit]="limit"
@@ -463,7 +511,7 @@
   </div>
 </div>
 
-@if (hasLoadedDatabases) {
+@if (hasLoadedDatabases && (tableInView() || tableEndInView())) {
   <sc-listing-floating-actions
     [filterCount]="activeFilterCount()"
     [sidebarCollapsed]="isCollapsed"

@@ -33,7 +33,7 @@ zones!
 Hetzner has five datacenters across Europe and USA, but they have not
 implemented separated zones within a datacenter. This put us in a
 difficult situation, as the <a
-href="https://sparecores.github.io/sc-crawler/" target="_blank"
+href="https://docs.sparecores.com/crawler" target="_blank"
 rel="noopener">SC Crawler</a> schemas require the presence of
 `zone_id` e.g. for server prices, so we decided to create "pseudo
 zones": one zone for each datacenter, using the same id and name.

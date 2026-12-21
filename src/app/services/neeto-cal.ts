@@ -47,24 +47,29 @@ export class NeetoCal {
   private initializeButtons(): void {
     const advisorMeetingContext =
       "I am interested in multi-server optimization, programmatic API access, or workflow automations for advanced cloud management.";
-    const sentinelTeamPlansContext =
-      "I am interested in Sentinel team plans for my organization.";
+    const optimizationApiContext =
+      "I am interested in the Server Optimization API.";
+    const customBenchmarksContext =
+      "I'd like to benchmark our software on cloud servers.";
 
     const buttonContextMap = {
       "#meeting-header-demo": "",
       "#meeting-header-menu": "",
       "#meeting-general-demo": "",
       "#meeting-advisor-promo-banner": advisorMeetingContext,
-      "#meeting-navigator-caas":
-        "I am interested in the managed Container-as-a-Service platform.",
-      "#meeting-painpoints":
-        "Discuss use-cases and painpoints, and get a demo of the Spare Cores Resource Tracker and Sentinel products.",
+      "#meeting-get-started":
+        "I'd like to discuss data licensing or custom benchmarks.",
+      "#meeting-optimization-api": optimizationApiContext,
+      "#meeting-services-data-license":
+        "I am interested in a commercial data and API license.",
+      "#meeting-services-custom-benchmarks": customBenchmarksContext,
+      "#meeting-why-measure": customBenchmarksContext,
+      "#meeting-services-benchmark-studies":
+        "I am interested in a benchmark study.",
+      "#meeting-products-advisor": optimizationApiContext,
+      "#meeting-products-services": "",
       "#meeting-services-consulting":
-        "I am interested in an AI/ML Cloud Optimization Assessment.",
-      "#meeting-sentinel-team-plans": sentinelTeamPlansContext,
-      "#meeting-services-shiny":
-        "I would like to discuss Scalable Shiny/Streamlit Hosting.",
-      "#meeting-services-llms": "I need help with AI Workload Sizing.",
+        "I am interested in a Cloud Optimization Assessment.",
     } as Record<string, string>;
     const buttonSelectors = Object.keys(buttonContextMap);
 

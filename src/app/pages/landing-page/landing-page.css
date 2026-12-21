@@ -8,9 +8,22 @@
   border-top: 1px solid var(--color-emerald-400);
 
   @media (width >= theme(--breakpoint-sm)) {
-    padding-block: 4rem;
+    padding-block: 3rem;
     padding-inline: max(2rem, env(safe-area-inset-left))
       max(2rem, env(safe-area-inset-right));
+  }
+}
+
+@media (width >= theme(--breakpoint-xl)) and (height >= 47.5rem) {
+  .content_section {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 4.25rem);
+    scroll-snap-align: start;
+  }
+
+  .content_section > .content {
+    width: 100%;
   }
 }
 

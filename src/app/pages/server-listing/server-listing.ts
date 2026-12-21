@@ -34,7 +34,7 @@ import {
   toSearchParams,
 } from "../../tools/listing-search-params";
 import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
-import { isPlatformBrowser } from "@angular/common";
+import { DOCUMENT, isPlatformBrowser } from "@angular/common";
 import { SeoHandler } from "../../services/seo-handler";
 import { FormsModule } from "@angular/forms";
 import {
@@ -42,6 +42,7 @@ import {
   LucideBot,
   LucidePcCase,
   LucideCheck,
+  LucideExternalLink,
   LucideChevronLeft,
   LucideChevronRight,
   LucideInfo,
@@ -111,6 +112,15 @@ import { TooltipTrigger } from "../../directives/tooltip-trigger";
 import { FilterModal } from "../../components/filter-modal/filter-modal";
 import { ListingFloatingActions } from "../../components/listing-floating-actions/listing-floating-actions";
 import { countActiveFilters } from "../../components/search-bar/utils/search-bar.utils";
+import { ListingShortcutsPanel } from "../../components/listing-shortcuts-panel/listing-shortcuts-panel";
+import { InViewport } from "../../directives/in-viewport";
+import {
+  LISTING_DOCS_URL,
+  LISTING_GENERAL_DESCRIPTIONS,
+  LISTING_SHORT_DESCRIPTIONS,
+  ListingShortcuts,
+} from "../../services/listing-shortcuts";
+import { ListingShortcutsToggle } from "../../components/listing-shortcuts-toggle/listing-shortcuts-toggle";
 
 @Component({
   selector: "sc-server-listing",
@@ -122,6 +132,7 @@ import { countActiveFilters } from "../../components/search-bar/utils/search-bar
     LucideBot,
     LucidePcCase,
     LucideCheck,
+    LucideExternalLink,
     LucideChevronLeft,
     LucideChevronRight,
     LucideInfo,
@@ -149,6 +160,9 @@ import { countActiveFilters } from "../../components/search-bar/utils/search-bar
     Modal,
     FilterModal,
     ListingFloatingActions,
+    ListingShortcutsPanel,
+    ListingShortcutsToggle,
+    InViewport,
   ],
   templateUrl: "./server-listing.html",
   styleUrl: "./server-listing.css",
@@ -167,7 +181,17 @@ export class ServerListing implements OnInit, OnDestroy {
   private collectionsUi = inject(CollectionsUi);
   private auth = inject(AuthState);
   private modalDialog = inject(ModalDialog);
+  private document = inject(DOCUMENT);
+  protected readonly shortcuts = inject(ListingShortcuts);
   saveSearchModal = viewChild(CollectionSaveModal);
+
+  readonly tableInView = signal(false);
+  readonly tableEndInView = signal(false);
+  readonly docsUrl = LISTING_DOCS_URL;
+  private shortcutsModalTemplate = viewChild.required<TemplateRef<unknown>>(
+    "shortcutsModalTemplate",
+  );
+  private shortcutsDialogRef: DialogRef | null = null;
 
   isCollapsed = false;
 
@@ -340,8 +364,7 @@ export class ServerListing implements OnInit, OnDestroy {
   specialList: any = null;
   specialParameters: any = {};
   title: string = "Cloud Servers Navigator";
-  description: string =
-    'Explore, search, and evaluate the supported cloud compute resources in the table below. This comprehensive comparison includes diverse attributes such as CPU count, detailed processor information, memory, GPU, storage, network speed and capacity, available operating systems. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare servers by selecting at least two rows using the checkboxes.';
+  description: string = LISTING_SHORT_DESCRIPTIONS.servers;
 
   private readonly defaultTitle = "Cloud Servers Navigator";
   private readonly defaultDescription = this.description;
@@ -406,7 +429,7 @@ export class ServerListing implements OnInit, OnDestroy {
   ngOnInit() {
     this.SEOHandler.updateTitleAndMetaTags(
       "Cloud Servers Navigator - Spare Cores",
-      "Harnessing the compute resources of the cloud to optimize efficiency and costs of batch and service tasks.",
+      this.metaDescription(),
       "cloud, server, instance, price, comparison, spot, sparecores",
     );
 
@@ -721,6 +744,7 @@ export class ServerListing implements OnInit, OnDestroy {
     this.sub?.unsubscribe();
     this.subscription.unsubscribe();
     this.introductionDialogRef?.close();
+    this.shortcutsDialogRef?.close();
     this.benchmarkDialogRef?.close();
     this.filterDialogRef?.close();
     this.toastService.removeToast(QUERY_ERROR_SERVERS_TOAST_ID);
@@ -848,7 +872,7 @@ export class ServerListing implements OnInit, OnDestroy {
     this.breadcrumbs = this.baseServerListingBreadcrumbs();
     this.SEOHandler.updateTitleAndMetaTags(
       `${this.title} - Spare Cores`,
-      this.description,
+      this.metaDescription(),
       "cloud, server, instance, price, comparison, spot, sparecores",
     );
   }
@@ -1381,6 +1405,36 @@ export class ServerListing implements OnInit, OnDestroy {
 
   isFavoriteServer(vendorId: string, serverId: string): boolean {
     return this.collectionsUi.store.isFavoriteServer(vendorId, serverId);
+  }
+
+  private metaDescription(): string {
+    return `${this.description} ${LISTING_GENERAL_DESCRIPTIONS.servers}`;
+  }
+
+  browseResults(): void {
+    const scroll = () =>
+      this.document
+        .getElementById("server_listing_results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (this.shortcutsDialogRef) {
+      this.shortcutsDialogRef.closed.subscribe(() => setTimeout(scroll));
+      this.shortcutsDialogRef.close();
+      return;
+    }
+    scroll();
+  }
+
+  openShortcutsModal(): void {
+    if (this.shortcutsDialogRef) {
+      return;
+    }
+
+    this.shortcutsDialogRef = this.modalDialog.open(
+      this.shortcutsModalTemplate(),
+    );
+    this.shortcutsDialogRef.closed.subscribe(() => {
+      this.shortcutsDialogRef = null;
+    });
   }
 
   openIntroductionModal(): void {

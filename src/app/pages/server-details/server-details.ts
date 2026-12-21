@@ -59,6 +59,7 @@ import { ServerSpecCards } from "../../services/server-spec-cards";
 import { AvailabilityRegion } from "../../services/server-spec-cards.types";
 import { CompareSelection } from "../../services/compare-selection";
 import { Toast } from "../../services/toast";
+import { NotFoundMessage } from "../../components/not-found-message/not-found-message";
 import { SERVER_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 import { initGiscus } from "../../tools/initGiscus";
 import { EmbedWidgetButton } from "../../components/embed-dialog/embed-widget-button";
@@ -119,6 +120,7 @@ function createEmptyBarChartData(): ChartData<"bar"> {
     DetailsHeader,
     HeaderAnchor,
     TruncatedTitle,
+    NotFoundMessage,
   ],
   templateUrl: "./server-details.html",
   styleUrl: "./server-details.css",
@@ -227,6 +229,7 @@ export class ServerDetails implements OnInit, OnDestroy {
   geekScoreMulti: string = "0";
 
   keeperResponseErrorMsg: string = DEFAULT_SERVER_DETAILS_ERROR_MESSAGE;
+  notFound = false;
 
   activeFAQ: number = -1;
 
@@ -257,6 +260,7 @@ export class ServerDetails implements OnInit, OnDestroy {
         const id = params["id"];
         const loadId = ++this.serverLoadId;
         this.resetServerState();
+        this.notFound = false;
         this.isLoading = true;
         const fragment = this.route.snapshot.fragment;
         if (
@@ -811,11 +815,13 @@ export class ServerDetails implements OnInit, OnDestroy {
               return;
             }
 
-            console.error(error);
             if (error?.status === 404) {
-              this.keeperResponseErrorMsg =
-                "The requested server was not found.";
-            } else if (error?.status === 500) {
+              this.notFound = true;
+              return;
+            }
+
+            console.error(error);
+            if (error?.status === 500) {
               this.analytics.SentryException(error, {
                 tags: {
                   location: this.constructor.name,
