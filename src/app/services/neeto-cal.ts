@@ -82,6 +82,7 @@ export class NeetoCal {
           type: "elementClick",
           id: "7c3c0ad8-812b-423f-b064-0ea44d527368",
           organization: "sparecores",
+          slug: "intro",
           elementSelector: selector,
           queryParams: { context: contextMessage },
         });
