@@ -55,57 +55,68 @@
     [class.xl:grid-cols-4]="kind() === 'servers'"
     [class.xl:grid-cols-3]="kind() !== 'servers'"
   >
-    <section
-      class="listing_shortcuts_card"
-      [attr.aria-labelledby]="idPrefix() + '-getting-started'"
-      data-ph-capture-attribute-listing-shortcuts-card="getting started"
-    >
-      <h2
-        [id]="idPrefix() + '-getting-started'"
-        class="listing_shortcuts_title"
+    <div class="flex flex-col gap-4 self-stretch sm:gap-6">
+      <section
+        class="listing_shortcuts_card"
+        [attr.aria-labelledby]="idPrefix() + '-getting-started'"
+        data-ph-capture-attribute-listing-shortcuts-card="getting started"
       >
-        Getting Started
-      </h2>
-      @if (video(); as clip) {
-        <sc-youtube-video
-          [videoId]="clip.id"
-          [title]="clip.title"
-          [thumbnail]="clip.thumbnail"
-          [buttonId]="idPrefix() + '-video'"
-          [inline]="inlineVideo()"
-          (thumbnailClick)="playVideo.emit()"
-        ></sc-youtube-video>
-        <a
-          class="sc-link inline-flex items-center gap-1 self-center"
-          data-ph-capture-attribute-sc-event="listing shortcuts link"
-          [href]="docsUrl"
-          target="_blank"
-          rel="noopener"
-          >Prefer reading? See the docs<svg
-            lucideExternalLink
-            class="size-4 shrink-0"
-            aria-hidden="true"
-          ></svg
-        ></a>
-      } @else {
-        <p>
-          Filters, Search Prompt and comparisons are explained step by step in
-          the documentation.
-        </p>
-        <a
-          class="listing_shortcuts_more inline-flex items-center gap-1"
-          data-ph-capture-attribute-sc-event="listing shortcuts link"
-          [href]="docsUrl"
-          target="_blank"
-          rel="noopener"
-          >Read the docs<svg
-            lucideExternalLink
-            class="size-4 shrink-0"
-            aria-hidden="true"
-          ></svg
-        ></a>
-      }
-    </section>
+        <h2
+          [id]="idPrefix() + '-getting-started'"
+          class="listing_shortcuts_title"
+        >
+          Getting Started
+        </h2>
+        @if (video(); as clip) {
+          <sc-youtube-video
+            [videoId]="clip.id"
+            [title]="clip.title"
+            [thumbnail]="clip.thumbnail"
+            [buttonId]="idPrefix() + '-video'"
+            [inline]="inlineVideo()"
+            (thumbnailClick)="playVideo.emit()"
+          ></sc-youtube-video>
+          <a
+            class="sc-link inline-flex items-center gap-1 self-center"
+            data-ph-capture-attribute-sc-event="listing shortcuts link"
+            [href]="docsUrl"
+            target="_blank"
+            rel="noopener"
+            >Prefer reading? See the docs<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+        } @else {
+          <p>
+            Filters, Search Prompt and comparisons are explained step by step in
+            the documentation.
+          </p>
+          <a
+            class="listing_shortcuts_more inline-flex items-center gap-1"
+            data-ph-capture-attribute-sc-event="listing shortcuts link"
+            [href]="docsUrl"
+            target="_blank"
+            rel="noopener"
+            >Read the docs<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+        }
+      </section>
+      <sc-button
+        [id]="idPrefix() + '-browse'"
+        [label]="'Browse ' + kind() + ' ↓'"
+        size="large"
+        class="mt-auto w-full"
+        buttonClass="w-full justify-center"
+        data-ph-capture-attribute-sc-event="listing shortcuts browse"
+        (buttonClick)="browse.emit()"
+      ></sc-button>
+    </div>
 
     @if (views(); as viewList) {
       <section

@@ -5,8 +5,9 @@ New features:
 - "More ways to navigate" panel on the Servers and Databases listings, replacing the
   Introduction button: the video introduction (loaded only when played) and a link to the guide, featured filtered views and
   comparison sets, the bookmarked searches and comparisons of logged-in users (each with an
-  info icon showing its description or note), and links to the other listing and the
-  Advisor; it stays open until hidden, and stays hidden for
+  info icon showing its description or note), links to the other listing and the
+  Advisor, and a "Browse servers" or "Browse databases" button that scrolls down to the
+  list; it stays open until hidden, and stays hidden for
   the browser session (across sessions for logged-in users), and on phones it opens from
   the lightbulb icon as a full-screen dialog (#379)
 - Products page (`/about/products`) explaining Navigator, Advisor, SCarpenter, Resource

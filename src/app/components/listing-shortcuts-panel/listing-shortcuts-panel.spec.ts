@@ -127,6 +127,27 @@ describe("ListingShortcutsPanel", () => {
     expect(emitted).toHaveBeenCalled();
   });
 
+  it("emits browse from the Browse button, named after the listing", () => {
+    const emitted = spyOn(fixture.componentInstance.browse, "emit");
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(
+      element.querySelector("#listing-shortcuts-browse")?.textContent,
+    ).toContain("Browse servers");
+    element
+      .querySelector<HTMLButtonElement>("#listing-shortcuts-browse button")
+      ?.click();
+
+    expect(emitted).toHaveBeenCalledTimes(1);
+
+    fixture.componentRef.setInput("kind", "databases");
+    fixture.detectChanges();
+
+    expect(
+      element.querySelector("#listing-shortcuts-browse")?.textContent,
+    ).toContain("Browse databases");
+  });
+
   it("links the docs with Read the docs when there is no video", () => {
     fixture.componentRef.setInput("kind", "databases");
     fixture.detectChanges();

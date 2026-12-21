@@ -14,7 +14,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { DialogRef } from "@angular/cdk/dialog";
-import { CommonModule, isPlatformBrowser } from "@angular/common";
+import { CommonModule, DOCUMENT, isPlatformBrowser } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
 import {
@@ -175,6 +175,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
   saveSearchModal = viewChild(CollectionSaveModal);
   private serverCompare = inject(CompareSelection);
   private modalDialog = inject(ModalDialog);
+  private document = inject(DOCUMENT);
   protected readonly shortcuts = inject(ListingShortcuts);
   filterModalTemplate = viewChild.required<TemplateRef<unknown>>(
     "filterModalTemplate",
@@ -503,6 +504,19 @@ export class DatabaseListing implements OnInit, OnDestroy {
 
   private metaDescription(): string {
     return `${this.description} ${LISTING_GENERAL_DESCRIPTIONS.databases}`;
+  }
+
+  browseResults(): void {
+    const scroll = () =>
+      this.document
+        .getElementById("database_listing_results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (this.shortcutsDialogRef) {
+      this.shortcutsDialogRef.closed.subscribe(() => setTimeout(scroll));
+      this.shortcutsDialogRef.close();
+      return;
+    }
+    scroll();
   }
 
   openShortcutsModal(): void {

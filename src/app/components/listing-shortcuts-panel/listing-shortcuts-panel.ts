@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from "@angular/common";
 import { RouterLink } from "@angular/router";
 import { LucideExternalLink, LucideInfo } from "@lucide/angular";
 import { YoutubeVideo } from "../youtube-video/youtube-video";
+import { Button } from "../button/button";
 import { TooltipTrigger } from "../../directives/tooltip-trigger";
 import { UiTooltip } from "../../services/ui-tooltip";
 import {
@@ -22,6 +23,7 @@ import {
     LucideInfo,
     TooltipTrigger,
     YoutubeVideo,
+    Button,
   ],
   templateUrl: "./listing-shortcuts-panel.html",
   styleUrl: "./listing-shortcuts-panel.css",
@@ -35,6 +37,7 @@ export class ListingShortcutsPanel {
   idPrefix = input("listing-shortcuts");
   inlineVideo = input(false);
   playVideo = output<void>();
+  browse = output<void>();
 
   protected readonly docsUrl = LISTING_DOCS_URL;
   protected readonly description = computed(

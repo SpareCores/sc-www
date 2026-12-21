@@ -34,7 +34,7 @@ import {
   toSearchParams,
 } from "../../tools/listing-search-params";
 import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
-import { isPlatformBrowser } from "@angular/common";
+import { DOCUMENT, isPlatformBrowser } from "@angular/common";
 import { SeoHandler } from "../../services/seo-handler";
 import { FormsModule } from "@angular/forms";
 import {
@@ -181,6 +181,7 @@ export class ServerListing implements OnInit, OnDestroy {
   private collectionsUi = inject(CollectionsUi);
   private auth = inject(AuthState);
   private modalDialog = inject(ModalDialog);
+  private document = inject(DOCUMENT);
   protected readonly shortcuts = inject(ListingShortcuts);
   saveSearchModal = viewChild(CollectionSaveModal);
 
@@ -1408,6 +1409,19 @@ export class ServerListing implements OnInit, OnDestroy {
 
   private metaDescription(): string {
     return `${this.description} ${LISTING_GENERAL_DESCRIPTIONS.servers}`;
+  }
+
+  browseResults(): void {
+    const scroll = () =>
+      this.document
+        .getElementById("server_listing_results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (this.shortcutsDialogRef) {
+      this.shortcutsDialogRef.closed.subscribe(() => setTimeout(scroll));
+      this.shortcutsDialogRef.close();
+      return;
+    }
+    scroll();
   }
 
   openShortcutsModal(): void {

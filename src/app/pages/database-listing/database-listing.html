@@ -33,6 +33,7 @@
             id="database_listing_shortcuts"
             class="sc-shortcuts-frame mt-4 hidden sm:mb-6 sm:block"
             kind="databases"
+            (browse)="browseResults()"
           ></sc-listing-shortcuts-panel>
         }
       </div>
@@ -52,6 +53,7 @@
             class="listing-shortcuts-panel--on-primary"
             idPrefix="listing-shortcuts-modal"
             kind="databases"
+            (browse)="browseResults()"
           ></sc-listing-shortcuts-panel>
         </div>
       </sc-modal>
@@ -65,7 +67,7 @@
       (confirmed)="confirmSaveSearch($event)"
     ></sc-collection-save-modal>
 
-    <div class="flex gap-8 content-gutter">
+    <div id="database_listing_results" class="flex gap-8 content-gutter">
       <div
         class="sc-filter-sidebar bg-primary"
         [class.sc-filter-sidebar--collapsed]="isCollapsed"

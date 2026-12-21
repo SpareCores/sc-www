@@ -34,6 +34,7 @@
             class="sc-shortcuts-frame mt-4 hidden sm:mb-6 sm:block"
             kind="servers"
             (playVideo)="openIntroductionModal()"
+            (browse)="browseResults()"
           ></sc-listing-shortcuts-panel>
         }
       </div>
@@ -107,12 +108,13 @@
             idPrefix="listing-shortcuts-modal"
             kind="servers"
             [inlineVideo]="true"
+            (browse)="browseResults()"
           ></sc-listing-shortcuts-panel>
         </div>
       </sc-modal>
     </ng-template>
 
-    <div class="flex gap-8 content-gutter">
+    <div id="server_listing_results" class="flex gap-8 content-gutter">
       <div
         class="sc-filter-sidebar bg-primary"
         [class.sc-filter-sidebar--collapsed]="isCollapsed"
