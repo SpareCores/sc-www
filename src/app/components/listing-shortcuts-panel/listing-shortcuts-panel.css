@@ -1,7 +1,11 @@
 @reference "../../../styles/tailwind.css";
 
 .listing_shortcuts_card {
-  @apply flex flex-col gap-3 p-4 text-base text-white md:p-6;
+  @apply flex flex-col gap-3 rounded-lg bg-primary p-4 text-base text-white md:p-6;
+}
+
+:host(.listing-shortcuts-panel--on-primary) .listing_shortcuts_card {
+  @apply bg-secondary;
 }
 
 .listing_shortcuts_title {
