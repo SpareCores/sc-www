@@ -1,6 +1,5 @@
 export const QUERY_ERROR_SERVERS_TOAST_ID = "query-error-servers";
 export const QUERY_ERROR_DATABASES_TOAST_ID = "query-error-databases";
-export const QUERY_ERROR_SERVER_PRICES_TOAST_ID = "query-error-server-prices";
 export const QUERY_ERROR_TRAFFIC_PRICES_TOAST_ID = "query-error-traffic-prices";
 export const QUERY_ERROR_STORAGE_PRICES_TOAST_ID = "query-error-storage-prices";
 export const QUERY_ERROR_LANDING_TOAST_ID = "query-error-landing";
@@ -46,3 +45,4 @@ export const SEARCH_BAR_COMPLIANCE_FRAMEWORKS_ERROR_TOAST_ID =
 export const CPU_CACHE_INPUT_ERROR_TOAST_ID = "cpu-cache-input-error";
 export const DESIGN_COLOR_COPY_TOAST_ID = "design-color-copy";
 export const LINK_COPY_TOAST_ID = "link-copy";
+export const SERVER_PRICES_RETIRED_TOAST_ID = "server-prices-retired";

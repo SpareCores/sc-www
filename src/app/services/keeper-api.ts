@@ -230,10 +230,6 @@ export class KeeperAPI {
         return this.AIController.assistStoragePriceFiltersAiAssistStoragePriceFiltersGet(
           query,
         );
-      case "server_prices":
-        return this.AIController.assistServerPriceFiltersAiAssistServerPriceFiltersGet(
-          query,
-        );
       case "databases":
         return this.AIController.assistDatabaseFiltersAiAssistDatabaseFiltersGet(
           query,

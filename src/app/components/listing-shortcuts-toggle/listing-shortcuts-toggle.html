@@ -1,0 +1,22 @@
+@if (shortcuts.open()) {
+  <button
+    type="button"
+    class="sc-shortcuts-tab"
+    aria-expanded="true"
+    [attr.aria-controls]="panelId()"
+    [attr.data-ph-capture-attribute-sc-event]="captureEvent()"
+    (click)="toggle()"
+  >
+    More ways to navigate
+    <svg lucideChevronDown class="size-4 rotate-180" aria-hidden="true"></svg>
+  </button>
+}
+<sc-button
+  [class.invisible]="shortcuts.open()"
+  label="More ways to navigate"
+  trailingIcon="chevron-down"
+  variant="outline"
+  [ariaExpanded]="false"
+  [attr.data-ph-capture-attribute-sc-event]="captureEvent()"
+  (click)="toggle()"
+></sc-button>

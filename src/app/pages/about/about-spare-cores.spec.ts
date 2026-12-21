@@ -21,4 +21,14 @@ describe("AboutSpareCores", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+
+  it("shows Our Mission with the quotes and the booking button", () => {
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector("h1")?.textContent).toContain("Our Mission");
+    expect(
+      element.querySelectorAll("#mission-quotes swiper-slide").length,
+    ).toBe(4);
+    expect(element.querySelector("#meeting-general-demo")).not.toBeNull();
+  });
 });

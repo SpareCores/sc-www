@@ -23,6 +23,8 @@
 @import "./styles/components/stepper.css" layer(components);
 @import "./styles/components/input.css" layer(components);
 @import "./styles/components/page-description.css" layer(components);
+@import "./styles/components/shortcuts.css" layer(components);
+@import "./styles/components/carousel.css" layer(components);
 
 @layer base {
   *,
@@ -58,6 +60,22 @@
 @layer base {
   html {
     scroll-padding-top: 5.5rem;
+  }
+
+  @media (width >= theme(--breakpoint-xl)) and (height >= 47.5rem) {
+    html:has(sc-landingpage) {
+      scroll-padding-top: 4.25rem;
+      scroll-snap-type: y proximity;
+    }
+
+    html:has(sc-landingpage) .sc-main + footer {
+      scroll-snap-align: end;
+    }
+  }
+
+  .sc-main:has(> sc-not-found) {
+    display: flex;
+    flex-direction: column;
   }
 
   .sc-shell-chrome *:not(.sc-dropdown, .sc-dropdown *) {

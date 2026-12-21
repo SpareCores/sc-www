@@ -42,7 +42,7 @@
 }
 
 .page-header__actions {
-  @apply order-4 flex items-center gap-2 empty:hidden sm:order-5 sm:ml-auto sm:shrink sm:flex-wrap sm:gap-4 sm:pl-4 lg:justify-end;
+  @apply order-4 flex items-center gap-2 empty:hidden sm:order-5 sm:ml-auto sm:shrink sm:flex-wrap sm:justify-end sm:gap-4 sm:pl-4;
 }
 
 .page-header__description {

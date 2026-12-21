@@ -8,7 +8,6 @@ import {
 import {
   buildAdvisorColumns,
   buildServerListingColumns,
-  buildServerPricesColumns,
   buildStoragePricesColumns,
   buildTrafficPricesColumns,
   TableColumn,
@@ -186,110 +185,6 @@ const EXPECTED_SERVER_LISTING_COLUMNS: TableColumn[] = [
     key: "retirement_date",
     orderField: "retirement_date",
   },
-];
-
-const EXPECTED_SERVER_PRICES_COLUMNS: TableColumn[] = [
-  { name: "NAME & PROVIDER", show: true, type: "name" },
-  {
-    name: "VENDOR",
-    show: false,
-    type: "vendor",
-    key: "vendor_id",
-    orderField: "vendor_id",
-  },
-  { name: "REGION", show: false, type: "region" },
-  { name: "ZONE", show: false, type: "text", key: "zone.name" },
-  {
-    name: "CONTINENT",
-    show: false,
-    type: "text",
-    key: "region.country.continent",
-  },
-  { name: "COUNTRY", show: false, type: "country" },
-  {
-    name: "ARCHITECTURE",
-    show: false,
-    type: "text",
-    key: "server.cpu_architecture",
-  },
-  { name: "PROCESSOR", show: true, type: "processor", orderField: "vcpus" },
-  { name: "CPU MODEL", show: false, type: "cpu_model" },
-  {
-    name: "CPU ALLOCATION",
-    show: false,
-    type: "text",
-    key: "server.cpu_allocation",
-  },
-  {
-    name: "HW VIRT",
-    show: false,
-    type: "text",
-    key: "server.hw_virt",
-    orderField: "server.hw_virt",
-  },
-  {
-    name: "START TIME",
-    show: false,
-    type: "text",
-    key: "server.average_time_to_start",
-    orderField: "server.average_time_to_start",
-  },
-  {
-    name: "SCORE",
-    show: true,
-    type: "score",
-    orderField: "score",
-    info: COLUMN_SCORE_TOOLTIP,
-  },
-  {
-    name: "$CORE",
-    show: false,
-    type: "score_per_price",
-    orderField: "score_per_price",
-    info: COLUMN_SCORE_PER_PRICE_TOOLTIP,
-  },
-  { name: "MEMORY", show: true, type: "memory", orderField: "memory_amount" },
-  {
-    name: "STORAGE",
-    show: true,
-    type: "storage",
-    orderField: "storage_size",
-  },
-  {
-    name: "STORAGE TYPE",
-    show: false,
-    type: "text",
-    key: "server.storage_type",
-  },
-  {
-    name: "XPU",
-    info: COLUMN_XPU_TOOLTIP,
-    show: true,
-    type: "accelerator",
-    orderField: "server.accelerator_count",
-  },
-  {
-    name: "XPU MIN MEMORY",
-    info: COLUMN_XPU_TOOLTIP,
-    show: false,
-    type: "accelerator_memory_min",
-    key: "server.accelerator_memory_min",
-  },
-  {
-    name: "XPU TOTAL MEMORY",
-    info: COLUMN_XPU_TOOLTIP,
-    show: false,
-    type: "accelerator_memory_total",
-    key: "server.accelerator_memory_total",
-  },
-  {
-    name: "XPU MODEL",
-    info: COLUMN_XPU_TOOLTIP,
-    show: false,
-    type: "accelerator_model",
-  },
-  { name: "PRICE", show: true, type: "price", orderField: "price" },
-  { name: "STATUS", show: false, type: "text", key: "server.status" },
 ];
 
 const EXPECTED_STORAGES_COLUMNS: TableColumn[] = [
@@ -522,10 +417,6 @@ describe("table-columns", () => {
     expect(buildServerListingColumns()).toEqual(
       EXPECTED_SERVER_LISTING_COLUMNS,
     );
-  });
-
-  it("builds server prices table columns with preserved order and fields", () => {
-    expect(buildServerPricesColumns()).toEqual(EXPECTED_SERVER_PRICES_COLUMNS);
   });
 
   it("builds storages table columns with preserved order and fields", () => {

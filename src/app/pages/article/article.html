@@ -3,6 +3,15 @@
     <sc-breadcrumbs [segments]="breadcrumbs"></sc-breadcrumbs>
 
     <div class="content-gutter">
+      @if (notFound) {
+        <sc-not-found-message
+          class="mt-8 sm:mt-12"
+          title="Article Not Found"
+          description="The article you're looking for doesn't exist or has moved."
+          linkLabel="Browse articles >"
+          link="/articles"
+        ></sc-not-found-message>
+      }
       @if (articleMeta && articleBody) {
         <div class="pt-4 sm:py-12 px-0 sm:px-12 mx-auto max-w-[750px]">
           <h1 class="text-emerald-400 text-xl font-bold mb-2 sm:text-3xl">

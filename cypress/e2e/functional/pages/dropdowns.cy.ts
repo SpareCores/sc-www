@@ -47,6 +47,30 @@ describe("Dropdowns", () => {
     cy.get("#navigator_options").should("not.be.visible");
   });
 
+  it("keeps header dropdown items above toasts", () => {
+    cy.intercept("GET", /\/table\/(region|storage|country)(\?.*)?$/, {
+      statusCode: 404,
+      body: {},
+    });
+    E2EEvent.visitURL("/");
+    cy.get("#navigator_button button").click();
+    cy.get("#navigator_options a[routerLink='/storages']").click();
+    cy.get("[data-cy=toast-title]").should("have.length.at.least", 1);
+
+    cy.get("#about_button button").click();
+    cy.get("#about_options a[routerLink='/about/spare-cores']").then(
+      ($link) => {
+        const link = $link[0];
+        const rect = link.getBoundingClientRect();
+        const topmost = link.ownerDocument.elementFromPoint(
+          rect.right - 8,
+          rect.top + rect.height / 2,
+        );
+        expect(link.contains(topmost)).to.equal(true);
+      },
+    );
+  });
+
   it("closes a page dropdown on an outside click", () => {
     E2EEvent.visitURL("/servers");
 
@@ -61,7 +85,7 @@ describe("Dropdowns", () => {
   it("layers header dropdowns above and page dropdowns below the header", () => {
     E2EEvent.visitURL("/servers");
 
-    cy.get(".sc-shell-chrome").should("have.css", "z-index", "50");
+    cy.get(".sc-shell-chrome").should("have.css", "z-index", "55");
 
     cy.get("#about_button button").click();
     cy.get("#about_options").should("be.visible");

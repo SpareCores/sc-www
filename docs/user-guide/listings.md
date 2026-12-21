@@ -3,9 +3,29 @@
 Find servers and managed databases in the site's listings with filters,
 search by name or ID, and Search Prompt, which turns a description of what you
 need into filters. Start from the
-[Servers listing](https://sparecores.com/servers). For a
-[video introduction](https://www.youtube.com/watch?v=hO0KQoxk1SM) to the
-listing, select **Introduction** in the page header.
+[Servers listing](https://sparecores.com/servers).
+
+## More ways to navigate
+
+Select **More ways to navigate** in the page header of a listing, or the
+lightbulb icon on phones, for:
+
+- a [video introduction](https://www.youtube.com/watch?v=hO0KQoxk1SM) to the
+  listing and a link to this guide,
+- under **Filtered Views**, featured views such as GPU Servers or Retiring
+  Servers, and all views on the
+  [Featured Views](https://sparecores.com/servers/views) page: preset filters
+  on the same listing that you can refine further,
+- featured and all curated comparison sets,
+- your bookmarked searches and comparisons, when you are logged in,
+- links to the Database or Server Navigator and the Advisor.
+
+Hover or select the info icon next to a view, comparison set or bookmark to
+see its description, or the note you added to the bookmark.
+
+The panel stays open until you select **More ways to navigate** again. After
+that it stays hidden until you open it again: for the rest of the browser
+session, or on every visit when you are logged in.
 
 ## Search for servers
 

@@ -38,6 +38,7 @@ import { HeaderAnchorLink } from "../../services/header-anchor-link";
 import { KeeperAPI } from "../../services/keeper-api";
 import { SeoHandler } from "../../services/seo-handler";
 import { Toast } from "../../services/toast";
+import { NotFoundMessage } from "../../components/not-found-message/not-found-message";
 import { VENDOR_DETAILS_ERROR_TOAST_ID } from "../../services/toast-ids";
 
 import { chartColors } from "../../components/charts/shared/chart-colors.constants";
@@ -80,6 +81,7 @@ const VENDOR_SCHEMA_PROPERTIES: Record<string, OpenApiProperty> =
     LucideX,
     CountryIdtoNamePipe,
     HeaderAnchor,
+    NotFoundMessage,
   ],
   templateUrl: "./vendor-details.html",
   styleUrl: "./vendor-details.css",
@@ -100,6 +102,7 @@ export class VendorDetails implements OnInit, OnDestroy {
   private vendorLoadId = 0;
 
   isLoading = true;
+  notFound = false;
   vendor: Vendor | null = null;
   vendorRegions: Region[] = [];
   keeperResponseErrorMsg =
@@ -160,6 +163,7 @@ export class VendorDetails implements OnInit, OnDestroy {
   private loadVendor(vendorId: string) {
     const loadId = ++this.vendorLoadId;
     this.isLoading = true;
+    this.notFound = false;
     this.vendor = null;
     this.bubbleMap = null;
     this.toastService.removeToast(VENDOR_DETAILS_ERROR_TOAST_ID);
@@ -185,7 +189,7 @@ export class VendorDetails implements OnInit, OnDestroy {
 
         const vendor = vendors.find((item) => item.vendor_id === vendorId);
         if (!vendor) {
-          this.keeperResponseErrorMsg = "The requested vendor was not found.";
+          this.notFound = true;
           return;
         }
 
@@ -218,6 +222,11 @@ export class VendorDetails implements OnInit, OnDestroy {
           return;
         }
 
+        if (error?.status === 404) {
+          this.notFound = true;
+          return;
+        }
+
         console.error(error);
         this.analytics.SentryException(error, {
           tags: {
@@ -225,12 +234,8 @@ export class VendorDetails implements OnInit, OnDestroy {
             function: "loadVendor",
           },
         });
-        if (error?.status === 404) {
-          this.keeperResponseErrorMsg = "The requested vendor was not found.";
-        } else {
-          this.keeperResponseErrorMsg =
-            "Failed to load vendor data. Please try again later.";
-        }
+        this.keeperResponseErrorMsg =
+          "Failed to load vendor data. Please try again later.";
         this.toastService.showHttpError(error, {
           id: VENDOR_DETAILS_ERROR_TOAST_ID,
           title: "Failed to load vendor",

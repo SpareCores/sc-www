@@ -9,10 +9,6 @@ const PAGES: { url: string; check: () => void }[] = [
   },
   { url: "/advisor", check: () => E2EEvent.isVisible("#serverSearchBar") },
   {
-    url: "/server_prices",
-    check: () => E2EEvent.waitForListingLoaded("server_prices_table"),
-  },
-  {
     url: "/vendors",
     check: () => cy.contains("h1", "Supported Vendors").should("be.visible"),
   },

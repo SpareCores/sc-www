@@ -1,7 +1,8 @@
 import { Routes } from "@angular/router";
 import { LandingPage } from "./pages/landing-page/landing-page";
 import { ServerListing } from "./pages/server-listing/server-listing";
-import { ServerPrices } from "./pages/server-prices/server-prices";
+import { serverPricesRedirectGuard } from "./pages/server-listing/server-prices-redirect-guard";
+import { specialListGuard } from "./pages/server-listing/special-list-guard";
 import { authGuard, blockLandingDuringAuthGuard } from "./core/auth";
 
 export const routes: Routes = [
@@ -30,8 +31,21 @@ export const routes: Routes = [
         (m) => m.ServerCompare,
       ),
   },
-  { path: "servers", component: ServerListing },
-  { path: "servers/:id", component: ServerListing },
+  {
+    path: "servers",
+    component: ServerListing,
+    canActivate: [serverPricesRedirectGuard],
+  },
+  {
+    path: "servers/views",
+    loadComponent: () =>
+      import("./pages/server-views/server-views").then((m) => m.ServerViews),
+  },
+  {
+    path: "servers/:id",
+    component: ServerListing,
+    canMatch: [specialListGuard],
+  },
   {
     path: "databases/compare",
     loadComponent: () =>
@@ -65,7 +79,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import("./pages/advisor/advisor").then((m) => m.Advisor),
   },
-  { path: "server_prices", component: ServerPrices },
   {
     path: "server/:vendor/:id",
     loadComponent: () =>
@@ -222,10 +235,9 @@ export const routes: Routes = [
       import("./pages/about/about-spare-cores").then((m) => m.AboutSpareCores),
   },
   {
-    path: "about/navigator",
+    path: "about/products",
     loadComponent: () =>
-      import("./pages/about/about-navigator").then((m) => m.AboutNavigator),
-    data: { skipHydration: true },
+      import("./pages/about/about-products").then((m) => m.AboutProducts),
   },
   {
     path: "about/resource-tracker",
@@ -233,7 +245,6 @@ export const routes: Routes = [
   },
   { path: "about/sentinel", redirectTo: "article/metaflow-resource-tracker" },
   { path: "about", redirectTo: "about/spare-cores" },
-  { path: "navigator", redirectTo: "about/navigator" },
 
   {
     path: "hu/funding/bnl",
@@ -258,5 +269,9 @@ export const routes: Routes = [
     loadComponent: () => import("./pages/design/design").then((c) => c.Design),
   },
 
-  { path: "**", redirectTo: "" },
+  {
+    path: "**",
+    loadComponent: () =>
+      import("./pages/not-found/not-found").then((m) => m.NotFound),
+  },
 ];

@@ -33,7 +33,8 @@ that collects cloud resource information and prices, inspects servers, and
 runs benchmark workloads; its Overview describes the data flow. The
 [Benchmarks](https://docs.sparecores.com/benchmarks/) reference describes
 benchmark workloads. For other ways to access the data, such as the API or an
-SQLite download, see [Data](https://docs.sparecores.com/data/).
+SQLite download, see [Data](https://docs.sparecores.com/data/). The **Docs**
+menu in the site header links to these pages.
 
 ## Help
 

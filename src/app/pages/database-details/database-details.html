@@ -10,7 +10,15 @@
         ></sc-loading-spinner>
       </div>
     }
-    @if (!isLoading && !databaseDetails) {
+    @if (notFound) {
+      <sc-not-found-message
+        class="mt-8 sm:mt-12"
+        title="Database Not Found"
+        description="The database you're looking for doesn't exist or has moved."
+        linkLabel="Search databases >"
+        link="/databases"
+      ></sc-not-found-message>
+    } @else if (!isLoading && !databaseDetails) {
       <div class="flex justify-center items-center mt-12">
         <div class="text-2xl text-red-400">{{ keeperResponseErrorMsg }}</div>
       </div>

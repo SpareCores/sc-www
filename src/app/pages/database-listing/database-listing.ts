@@ -14,7 +14,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { DialogRef } from "@angular/cdk/dialog";
-import { CommonModule, isPlatformBrowser } from "@angular/common";
+import { CommonModule, DOCUMENT, isPlatformBrowser } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Params, Router, RouterModule } from "@angular/router";
 import {
@@ -69,6 +69,15 @@ import {
 } from "../../tools/listing-search-params";
 import { BookmarkButton } from "../../components/bookmark-button/bookmark-button";
 import { CollectionSaveModal } from "../../components/modals/collections/collection-save-modal/collection-save-modal";
+import { Modal } from "../../components/modals/modal/modal";
+import { ListingShortcutsPanel } from "../../components/listing-shortcuts-panel/listing-shortcuts-panel";
+import { InViewport } from "../../directives/in-viewport";
+import {
+  LISTING_GENERAL_DESCRIPTIONS,
+  LISTING_SHORT_DESCRIPTIONS,
+  ListingShortcuts,
+} from "../../services/listing-shortcuts";
+import { ListingShortcutsToggle } from "../../components/listing-shortcuts-toggle/listing-shortcuts-toggle";
 import { CollectionsUi } from "../../collections/collections-ui";
 import {
   isDefaultListingQuery,
@@ -143,6 +152,10 @@ type DatabaseListingQuery = Params &
     CollectionSaveModal,
     FilterModal,
     ListingFloatingActions,
+    ListingShortcutsPanel,
+    ListingShortcutsToggle,
+    InViewport,
+    Modal,
   ],
   templateUrl: "./database-listing.html",
   styleUrl: "./database-listing.css",
@@ -162,9 +175,18 @@ export class DatabaseListing implements OnInit, OnDestroy {
   saveSearchModal = viewChild(CollectionSaveModal);
   private serverCompare = inject(CompareSelection);
   private modalDialog = inject(ModalDialog);
+  private document = inject(DOCUMENT);
+  protected readonly shortcuts = inject(ListingShortcuts);
   filterModalTemplate = viewChild.required<TemplateRef<unknown>>(
     "filterModalTemplate",
   );
+
+  readonly tableInView = signal(false);
+  readonly tableEndInView = signal(false);
+  private shortcutsModalTemplate = viewChild.required<TemplateRef<unknown>>(
+    "shortcutsModalTemplate",
+  );
+  private shortcutsDialogRef: DialogRef | null = null;
 
   isCollapsed = false;
 
@@ -260,8 +282,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
   isLoading = true;
   hasLoadedDatabases = false;
   title = "Cloud Databases Navigator";
-  description =
-    'Explore, search, and evaluate the supported managed database services (DBaaS) in the table below. This comprehensive comparison includes diverse attributes such as database engine, version support, vCPU count, memory, storage capacity, high availability, backup retention, and regional availability. Use the sidebar to filter the results, or enter your freetext query in the "Search prompt" bar. You can also compare database instances by selecting at least two rows using the checkboxes.';
+  description = LISTING_SHORT_DESCRIPTIONS.databases;
 
   private readonly defaultTitle = "Cloud Databases Navigator";
   private readonly defaultDescription = this.description;
@@ -328,7 +349,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
   ngOnInit() {
     this.SEOHandler.updateTitleAndMetaTags(
       "Cloud Databases Navigator - Spare Cores",
-      "Compare managed database instances across cloud providers by engine, capacity, HA, and price.",
+      this.metaDescription(),
       "cloud, database, dbaas, postgres, price, comparison, sparecores",
     );
 
@@ -478,6 +499,37 @@ export class DatabaseListing implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
     this.toastService.removeToast(QUERY_ERROR_DATABASES_TOAST_ID);
     this.filterModalRef?.close();
+    this.shortcutsDialogRef?.close();
+  }
+
+  private metaDescription(): string {
+    return `${this.description} ${LISTING_GENERAL_DESCRIPTIONS.databases}`;
+  }
+
+  browseResults(): void {
+    const scroll = () =>
+      this.document
+        .getElementById("database_listing_results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (this.shortcutsDialogRef) {
+      this.shortcutsDialogRef.closed.subscribe(() => setTimeout(scroll));
+      this.shortcutsDialogRef.close();
+      return;
+    }
+    scroll();
+  }
+
+  openShortcutsModal(): void {
+    if (this.shortcutsDialogRef) {
+      return;
+    }
+
+    this.shortcutsDialogRef = this.modalDialog.open(
+      this.shortcutsModalTemplate(),
+    );
+    this.shortcutsDialogRef.closed.subscribe(() => {
+      this.shortcutsDialogRef = null;
+    });
   }
 
   toggleCollapse() {
@@ -989,7 +1041,7 @@ export class DatabaseListing implements OnInit, OnDestroy {
     this.breadcrumbs = this.baseDatabaseListingBreadcrumbs();
     this.SEOHandler.updateTitleAndMetaTags(
       `${this.defaultTitle} - Spare Cores`,
-      this.description,
+      this.metaDescription(),
       "cloud, database, dbaas, postgres, price, comparison, sparecores",
     );
   }

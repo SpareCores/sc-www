@@ -1,0 +1,217 @@
+<ng-template #linkList let-list>
+  <ul class="flex flex-col gap-2">
+    @for (item of list.items; track $index) {
+      <li>
+        <a
+          class="sc-link"
+          data-ph-capture-attribute-sc-event="listing shortcuts link"
+          [routerLink]="item.link"
+          >{{ item.title }}</a
+        >
+        @if (item.description) {
+          <span class="whitespace-nowrap"
+            >&#8288;<svg
+              lucideInfo
+              scTooltipTrigger
+              class="ms-1.5 inline-block size-4 align-[-0.125rem] text-gray-200"
+              [attr.aria-label]="'About ' + item.title"
+              (tooltipOpen)="showInfo($event, item.description)"
+              (tooltipClose)="hideInfo()"
+            ></svg
+          ></span>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #bookmarkedList let-list let-noun="noun">
+  @if (list?.total > 0) {
+    <div class="listing_shortcuts_label">Bookmarked</div>
+    <ng-container
+      [ngTemplateOutlet]="linkList"
+      [ngTemplateOutletContext]="{ $implicit: list }"
+    ></ng-container>
+    @if (list.total > list.items.length) {
+      <a
+        class="listing_shortcuts_more"
+        data-ph-capture-attribute-sc-event="listing shortcuts link"
+        routerLink="/bookmarks"
+        >All {{ list.total }} bookmarked {{ noun }} →</a
+      >
+    }
+    <hr class="listing_shortcuts_divider" />
+    <div class="listing_shortcuts_label">Featured</div>
+  }
+</ng-template>
+
+<div
+  class="flex flex-col gap-4 sm:gap-6"
+  [attr.data-ph-capture-attribute-listing-shortcuts-kind]="kind()"
+>
+  <p class="sc-page-description">{{ description() }}</p>
+  <div
+    class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 sm:gap-6"
+    [class.xl:grid-cols-4]="kind() === 'servers'"
+    [class.xl:grid-cols-3]="kind() !== 'servers'"
+  >
+    <div class="flex flex-col gap-4 self-stretch sm:gap-6">
+      <section
+        class="listing_shortcuts_card"
+        [attr.aria-labelledby]="idPrefix() + '-getting-started'"
+        data-ph-capture-attribute-listing-shortcuts-card="getting started"
+      >
+        <h2
+          [id]="idPrefix() + '-getting-started'"
+          class="listing_shortcuts_title"
+        >
+          Getting Started
+        </h2>
+        @if (video(); as clip) {
+          <sc-youtube-video
+            [videoId]="clip.id"
+            [title]="clip.title"
+            [thumbnail]="clip.thumbnail"
+            [buttonId]="idPrefix() + '-video'"
+            [inline]="inlineVideo()"
+            (thumbnailClick)="playVideo.emit()"
+          ></sc-youtube-video>
+          <a
+            class="sc-link inline-flex items-center gap-1 self-center"
+            data-ph-capture-attribute-sc-event="listing shortcuts link"
+            [href]="docsUrl"
+            target="_blank"
+            rel="noopener"
+            >Prefer reading? See the docs<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+        } @else {
+          <p>
+            Filters, Search Prompt and comparisons are explained step by step in
+            the documentation.
+          </p>
+          <a
+            class="listing_shortcuts_more inline-flex items-center gap-1"
+            data-ph-capture-attribute-sc-event="listing shortcuts link"
+            [href]="docsUrl"
+            target="_blank"
+            rel="noopener"
+            >Read the docs<svg
+              lucideExternalLink
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            ></svg
+          ></a>
+        }
+      </section>
+      <sc-button
+        [id]="idPrefix() + '-browse'"
+        [label]="'Browse ' + kind() + ' ↓'"
+        size="large"
+        class="mt-auto w-full"
+        buttonClass="w-full justify-center"
+        data-ph-capture-attribute-sc-event="listing shortcuts browse"
+        (buttonClick)="browse.emit()"
+      ></sc-button>
+    </div>
+
+    @if (views(); as viewList) {
+      <section
+        class="listing_shortcuts_card"
+        [attr.aria-labelledby]="idPrefix() + '-views'"
+        data-ph-capture-attribute-listing-shortcuts-card="filtered views"
+      >
+        <h2 [id]="idPrefix() + '-views'" class="listing_shortcuts_title">
+          Filtered Views
+        </h2>
+        <ng-container
+          [ngTemplateOutlet]="bookmarkedList"
+          [ngTemplateOutletContext]="{
+            $implicit: bookmarkedSearches(),
+            noun: 'searches',
+          }"
+        ></ng-container>
+        <ng-container
+          [ngTemplateOutlet]="linkList"
+          [ngTemplateOutletContext]="{ $implicit: viewList }"
+        ></ng-container>
+        @if (viewList.total > viewList.items.length) {
+          <a
+            class="listing_shortcuts_more"
+            data-ph-capture-attribute-sc-event="listing shortcuts link"
+            routerLink="/servers/views"
+            >All {{ viewList.total }} filtered views →</a
+          >
+        }
+      </section>
+    }
+
+    <section
+      class="listing_shortcuts_card"
+      [attr.aria-labelledby]="idPrefix() + '-comparisons'"
+      data-ph-capture-attribute-listing-shortcuts-card="comparisons"
+    >
+      <h2 [id]="idPrefix() + '-comparisons'" class="listing_shortcuts_title">
+        Comparisons
+      </h2>
+      <ng-container
+        [ngTemplateOutlet]="bookmarkedList"
+        [ngTemplateOutletContext]="{
+          $implicit: bookmarkedComparisons(),
+          noun: 'comparisons',
+        }"
+      ></ng-container>
+      <ng-container
+        [ngTemplateOutlet]="linkList"
+        [ngTemplateOutletContext]="{ $implicit: comparisons() }"
+      ></ng-container>
+      <a
+        class="listing_shortcuts_more"
+        data-ph-capture-attribute-sc-event="listing shortcuts link"
+        [routerLink]="compareUrl()"
+        >All {{ comparisons().total }} featured comparisons →</a
+      >
+    </section>
+
+    <div class="flex flex-col gap-4 sm:gap-6">
+      @let other = otherListing();
+      <section
+        class="listing_shortcuts_card"
+        [attr.aria-labelledby]="idPrefix() + '-other'"
+        data-ph-capture-attribute-listing-shortcuts-card="other listing"
+      >
+        <h2 [id]="idPrefix() + '-other'" class="listing_shortcuts_title">
+          {{ other.title }}
+        </h2>
+        <p>{{ other.text }}</p>
+        <a
+          class="listing_shortcuts_more"
+          data-ph-capture-attribute-sc-event="listing shortcuts link"
+          [routerLink]="other.url"
+          >{{ other.label }} →</a
+        >
+      </section>
+      @if (kind() === "servers") {
+        <section
+          class="listing_shortcuts_card"
+          [attr.aria-labelledby]="idPrefix() + '-advisor'"
+          data-ph-capture-attribute-listing-shortcuts-card="advisor"
+        >
+          <h2 [id]="idPrefix() + '-advisor'" class="listing_shortcuts_title">
+            Advisor
+          </h2>
+          <p>Start from the server you use today and get a ranked shortlist.</p>
+          <a
+            class="listing_shortcuts_more"
+            data-ph-capture-attribute-sc-event="listing shortcuts link"
+            routerLink="/advisor"
+            >Launch Advisor →</a
+          >
+        </section>
+      }
+    </div>
+  </div>
+</div>

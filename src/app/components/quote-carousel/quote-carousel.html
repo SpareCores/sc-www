@@ -1,0 +1,23 @@
+<swiper-container
+  scSwiperInit
+  class="sc-carousel w-full"
+  slides-per-view="1"
+  space-between="32"
+  speed="2000"
+  loop="true"
+  autoplay="true"
+  autoplay-pause-on-mouse-enter="true"
+  pagination="true"
+  pagination-clickable="true"
+  init="false"
+>
+  @for (quote of quotes(); track quote.author) {
+    <swiper-slide>
+      <sc-expandable-quote
+        class="pb-6 sm:pb-10"
+        [quote]="quote"
+        (expandedChange)="stopAutoplay()"
+      ></sc-expandable-quote>
+    </swiper-slide>
+  }
+</swiper-container>

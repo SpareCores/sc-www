@@ -8,7 +8,7 @@ teaser: Compare PostgreSQL CPU and memory performance across self-managed and ma
 image: /assets/images/blog/thumbnails/postgresql-contour.webp
 image_alt: PostgreSQL logo, depicting a blue elephant on a transparent background.
 author: Adam Toth
-tags: [benchmark, performance, scalability, score]
+tags: [benchmark, performance, scalability, score, featured]
 glossary: [benchmark-pgbench-postgres]
 ---
 

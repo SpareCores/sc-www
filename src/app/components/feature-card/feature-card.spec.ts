@@ -43,6 +43,23 @@ describe("FeatureCard", () => {
     expect(clicks).toHaveBeenCalled();
   });
 
+  it("opens an external action link in a new tab", () => {
+    fixture.componentRef.setInput("actionIcon", "square-arrow-out-up-right");
+    fixture.componentRef.setInput("actionLabel", "GitHub");
+    fixture.componentRef.setInput(
+      "actionHref",
+      "https://github.com/SpareCores",
+    );
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector(
+      "sc-button a",
+    ) as HTMLAnchorElement;
+    expect(link.getAttribute("href")).toBe("https://github.com/SpareCores");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
+  });
+
   it("renders the badge and the tag heading", () => {
     fixture.componentRef.setInput("badge", "Know");
     fixture.componentRef.setInput("headingVariant", "tag");

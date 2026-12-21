@@ -75,7 +75,11 @@ LIMIT 25;`,
   {
     type: "card",
     id: "best-multicore-4vcpu",
+    featured: true,
     title: "Best multi-core performance servers with 4 vCPUs",
+    shortTitle: "Best multi-core, 4 vCPUs",
+    summary:
+      "4 vCPU servers with the best multi-core performance (stress-ng div16), one per CPU model and vendor.",
     description: `This is a manually curated list of 4 vCPU servers with the best multi-core performance as per stress-ng's <code>div16</code> CPU burning method.
     Note that servers using the same CPU model at the same vendor were deduplicated, and only the most general options were kept with similar memory amounts(e.g. from AWS's <code>r6a.xlarge</code>, <code>m6a.xlarge</code>, and <code>c6a.xlarge</code> showing only <code>m6a.xlarge</code> with 16 GiB of memory; similarly GCP's <code>c2d-highmem-4</code>, <code>c2d-standard-4</code>, and <code>c2d-highcpu-4</code> showing only <code>c2d-standard-4</code> with 16 GiB of memory).`,
     hide_description_in_index: true,
@@ -159,7 +163,11 @@ LIMIT 25;`,
   {
     type: "card",
     id: "best-multicore-16vcpu",
+    featured: true,
     title: "Best multi-core performance servers with 16 vCPUs",
+    shortTitle: "Best multi-core, 16 vCPUs",
+    summary:
+      "16 vCPU servers with the best multi-core performance (stress-ng div16), one per CPU model and vendor.",
     description: `This is a manually curated list of 16 vCPU servers with the best multi-core performance as per stress-ng's <code>div16</code> CPU burning method.
     Note that servers using the same CPU model at the same vendor were deduplicated, and only the most general options were kept with similar memory amounts(e.g. from AWS's <code>r6a.4xlarge</code>, <code>m6a.4xlarge</code>, and <code>c6a.4xlarge</code> showing only <code>m6a.4xlarge</code> with 64 GiB of memory; similarly GCP's <code>c2d-highmem-16</code>, <code>c2d-standard-16</code>, and <code>c2d-highcpu-16</code> showing only <code>c2d-standard-16</code> with 64 GiB of memory).`,
     hide_description_in_index: true,
@@ -235,7 +243,11 @@ LIMIT 25;`,
   {
     type: "card",
     id: "best-singlecore-4gb",
+    featured: true,
     title: "Best single-core performance servers with 4 GiB of memory",
+    shortTitle: "Best single-core, 4 GiB memory",
+    summary:
+      "Servers with 4 GiB of memory and the best single-core performance (stress-ng div16), the cheapest one per CPU model and vendor.",
     description: `<p>This is a manually curated list of low memory (4 GiB) servers with the best single-core performance as per stress-ng's <code>div16</code> CPU burning method.<br /><br />Note that servers using the same CPU model at the same vendor were deduplicated, and only the cheaper options were kept -- usually with lower number of physical cores (e.g. from AWS's <code>m7a.medium</code> and <code>c7a.large</code> showing only <code>m7a.medium</code> with a single core; or from <code>c6i.large</code>, <code>c6in.large</code>, and <code>c6id.large</code> showing only <code>c6i.large</code>).</p>`,
     hide_description_in_index: true,
     instances: [
@@ -879,6 +891,115 @@ LIMIT 25;`,
       { vendor: "aws", server: "m7g.metal" },
       { vendor: "aws", server: "m8g.metal-48xl" },
       { vendor: "aws", server: "m9g.metal-48xl" },
+    ],
+  },
+  {
+    type: "section",
+    id: "best-servers-for-llm-inference",
+    title: "Best servers for LLM inference",
+    description: `<p>Manually curated lists of servers for serving language models, as per our <code>llama.cpp</code> text generation benchmark (tokens per second while generating 128 tokens). Small and large models need very different hardware: a small model runs well and cheaply on CPUs, while a 70B model needs plenty of GPU memory.</p>`,
+  },
+  {
+    type: "card",
+    id: "fastest-llama-3-3-70b",
+    featured: true,
+    title: "Fastest servers for Llama 3.3 70B",
+    shortTitle: "Fastest for Llama 3.3 70B",
+    summary:
+      "The fastest server per GPU model for Llama 3.3 70B text generation, plus the fastest server without a GPU.",
+    description: `Servers with the fastest text generation for Llama 3.3 70B Instruct (Q4_K_M): the fastest server per GPU model (the smallest one when speeds tie), plus the fastest server without a GPU.`,
+    query: `WITH minprice AS (
+  SELECT vendor_id, server_id, MIN(price) AS price
+  FROM server_price
+  WHERE allocation = 'ONDEMAND'
+  GROUP BY 1, 2
+),
+benchmarks AS (
+  SELECT vendor_id, resource_id AS server_id, MAX(score) AS score
+  FROM benchmark_score
+  WHERE
+    resource_type = 'SERVER'
+    AND benchmark_id = 'llm_speed:text_generation'
+    AND json_extract(config, '$.model') = 'Llama-3.3-70B-Instruct-Q4_K_M.gguf'
+    AND json_extract(config, '$.tokens') = 128
+    AND status = 'ACTIVE'
+  GROUP BY 1, 2
+)
+SELECT
+  s.vendor_id, s.family, s.api_reference,
+  s.vcpus, s.memory_amount / 1024 AS memory,
+  s.accelerator_count, s.accelerator_model,
+  b.score,
+  p.price,
+  b.score / p.price AS score_per_price
+FROM server AS s
+JOIN benchmarks AS b
+  ON s.vendor_id = b.vendor_id and s.server_id = b.server_id
+LEFT JOIN minprice AS p
+  ON s.vendor_id = p.vendor_id and s.server_id = p.server_id
+WHERE s.status = 'ACTIVE'
+ORDER BY b.score DESC
+LIMIT 25;`,
+    instances: [
+      { vendor: "aws", server: "p5.4xlarge" },
+      { vendor: "aws", server: "p5en.48xlarge" },
+      { vendor: "aws", server: "g7e.4xlarge" },
+      { vendor: "gcp", server: "a2-ultragpu-1g" },
+      { vendor: "ovh", server: "t2-le-90" },
+      { vendor: "aws", server: "g6e.4xlarge" },
+      { vendor: "aws", server: "m8azn.metal-12xl" },
+    ],
+  },
+  {
+    type: "card",
+    id: "best-value-gemma-2b",
+    featured: true,
+    title: "Best value servers for Gemma 2B",
+    shortTitle: "Best value for Gemma 2B",
+    summary:
+      "The most Gemma 2B text generation speed per dollar, one server per vendor.",
+    description: `Servers with the most text generation speed per dollar for Gemma 2B (Q4_K_M): the best server per vendor.`,
+    query: `WITH minprice AS (
+  SELECT vendor_id, server_id, MIN(price) AS price
+  FROM server_price
+  WHERE allocation = 'ONDEMAND'
+  GROUP BY 1, 2
+),
+benchmarks AS (
+  SELECT vendor_id, resource_id AS server_id, MAX(score) AS score
+  FROM benchmark_score
+  WHERE
+    resource_type = 'SERVER'
+    AND benchmark_id = 'llm_speed:text_generation'
+    AND json_extract(config, '$.model') = 'gemma-2b.Q4_K_M.gguf'
+    AND json_extract(config, '$.tokens') = 128
+    AND status = 'ACTIVE'
+  GROUP BY 1, 2
+)
+SELECT
+  s.vendor_id, s.family, s.api_reference,
+  s.vcpus, s.memory_amount / 1024 AS memory,
+  s.accelerator_count, s.accelerator_model,
+  b.score,
+  p.price,
+  b.score / p.price AS score_per_price
+FROM server AS s
+JOIN benchmarks AS b
+  ON s.vendor_id = b.vendor_id and s.server_id = b.server_id
+LEFT JOIN minprice AS p
+  ON s.vendor_id = p.vendor_id and s.server_id = p.server_id
+WHERE s.status = 'ACTIVE'
+ORDER BY score_per_price DESC
+LIMIT 25;`,
+    instances: [
+      { vendor: "hcloud", server: "cx33" },
+      { vendor: "upcloud", server: "STARTER-4xCPU-8GB" },
+      { vendor: "gcp", server: "g2-standard-4" },
+      { vendor: "azure", server: "Standard_F2ams_v6" },
+      { vendor: "vultr", server: "vhp-1c-2gb-amd" },
+      { vendor: "ovh", server: "rtx5000-28" },
+      { vendor: "aws", server: "t9g.medium" },
+      { vendor: "oci", server: "VM.Standard.E6.Flex.1-8" },
     ],
   },
   {
