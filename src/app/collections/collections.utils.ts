@@ -641,7 +641,7 @@ export function savedComparisonDetailEntries(
       if ("server" in instance) {
         return {
           field: instance.vendor,
-          fieldHref: `/vendors/${instance.vendor}`,
+          fieldHref: `/vendor/${instance.vendor}`,
           value: instance.display_name || instance.server,
           valueHref: `/server/${instance.vendor}/${instance.server}`,
           isBaseline:
@@ -653,7 +653,7 @@ export function savedComparisonDetailEntries(
 
       return {
         field: instance.vendor,
-        fieldHref: `/vendors/${instance.vendor}`,
+        fieldHref: `/vendor/${instance.vendor}`,
         value: instance.display_name || instance.database,
         valueHref: `/database/${instance.vendor}/${instance.database}`,
         isBaseline:

@@ -21,6 +21,15 @@ describe("Redirects of retired pages", () => {
     });
   });
 
+  it("redirects the old vendor page URLs", () => {
+    cy.request({ url: "/vendors/aws?a=b", followRedirect: false }).then(
+      (response) => {
+        expect(response.status).to.eq(301);
+        expect(response.redirectedToUrl).to.match(/\/vendor\/aws\?a=b$/);
+      },
+    );
+  });
+
   it("shows a notice and a clean URL after the Server Prices redirect", () => {
     cy.visit("/server_prices");
     cy.location("pathname").should("eq", "/servers");
@@ -66,7 +75,7 @@ describe("Not found responses", () => {
     { url: "/servers/no-such-list", title: "Page Not Found" },
     { url: "/article/no-such-article", title: "Article Not Found" },
     { url: "/legal/no-such-page", title: "Legal Document Not Found" },
-    { url: "/vendors/no-such-vendor", title: "Vendor Not Found" },
+    { url: "/vendor/no-such-vendor", title: "Vendor Not Found" },
     { url: "/server/aws/no-such-server", title: "Server Not Found" },
     { url: "/database/aws/no-such-database", title: "Database Not Found" },
   ].forEach(({ url, title }) => {

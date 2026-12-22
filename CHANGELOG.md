@@ -35,6 +35,9 @@ New features:
 
 Improvements:
 
+- The vendor pages moved to `/vendor/<vendor>` (e.g. `/vendor/aws`), like the server and
+  database pages; the old `/vendors/<vendor>` links permanently redirect to the new URL
+  (#380)
 - The meeting scheduler of the "Book a Call" and other meeting buttons opens faster
 - Homepage centered on Navigator and Advisor: new hero text and numbers, fun facts
   below the "Why" cards with links to the servers they name, a new "Open by default"

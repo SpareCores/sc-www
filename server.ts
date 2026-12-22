@@ -327,6 +327,10 @@ export function app(): express.Express {
     );
   });
 
+  server.get("/vendors/:vendorId", (req, res) => {
+    return res.redirect(301, req.originalUrl.replace(/^\/vendors/i, "/vendor"));
+  });
+
   server.get("/navigator/benchmark-workloads", (req, res) => {
     return res.redirect(301, "https://docs.sparecores.com/benchmarks");
   });

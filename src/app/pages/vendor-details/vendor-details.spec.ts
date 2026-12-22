@@ -116,7 +116,7 @@ describe("VendorDetails", () => {
       "Vendors",
       "Amazon Web Services",
     ]);
-    expect(component.breadcrumbs[2].url).toBe("/vendors/aws");
+    expect(component.breadcrumbs[2].url).toBe("/vendor/aws");
     expect(component.regionCount).toBe(1);
     expect(component.zoneCount).toBe(3);
     expect(component.serverCount).toBe(10);

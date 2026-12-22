@@ -241,7 +241,7 @@ export class SlotMachine {
       return null;
     }
 
-    return ["/vendors", item.vendorId];
+    return ["/vendor", item.vendorId];
   }
 
   getServerRouteCommands(item: SlotMachineServerItem) {

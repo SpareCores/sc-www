@@ -398,7 +398,7 @@ export class ServerDetails implements OnInit, OnDestroy {
                 { name: "Servers", url: "/servers" },
                 {
                   name: this.serverDetails.vendor.name,
-                  url: "/vendors/" + this.serverDetails.vendor.vendor_id,
+                  url: "/vendor/" + this.serverDetails.vendor.vendor_id,
                 },
                 {
                   name: this.serverDetails.display_name,

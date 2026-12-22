@@ -211,7 +211,7 @@ export class DatabaseDetails implements OnInit, OnDestroy {
             { name: "Databases", url: "/databases" },
             {
               name: this.databaseDetails.vendor?.name || database.vendor_id,
-              url: `/vendors/${database.vendor_id}`,
+              url: `/vendor/${database.vendor_id}`,
             },
             {
               name: database.display_name,

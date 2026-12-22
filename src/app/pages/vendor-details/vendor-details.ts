@@ -207,7 +207,7 @@ export class VendorDetails implements OnInit, OnDestroy {
           { name: "Vendors", url: "/vendors" },
           {
             name: vendor.name,
-            url: `/vendors/${vendor.vendor_id}`,
+            url: `/vendor/${vendor.vendor_id}`,
           },
         ];
 
@@ -400,7 +400,7 @@ export class VendorDetails implements OnInit, OnDestroy {
     const keywords = `${vendor.name}, ${vendor.vendor_id}, cloud vendor, sparecores`;
     this.SEOHandler.updateTitleAndMetaTags(title, this.description, keywords);
 
-    const url = this.SEOHandler.getBaseURL() + "/vendors/" + vendor.vendor_id;
+    const url = this.SEOHandler.getBaseURL() + "/vendor/" + vendor.vendor_id;
     this.SEOHandler.updateCanonical(this.document, url);
 
     if (vendor.logo) {

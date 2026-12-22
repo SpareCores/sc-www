@@ -237,7 +237,7 @@ describe("Landing page slot machine links", () => {
 
     cy.get("#slot_vendor_link", { timeout: 30000 })
       .should("have.attr", "href")
-      .and("include", "/vendors/aws");
+      .and("include", "/vendor/aws");
     cy.get("#slot_server_link")
       .should("have.attr", "href")
       .and("include", "/server/aws/m7g.large");

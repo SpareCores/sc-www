@@ -146,12 +146,13 @@ export const routes: Routes = [
       import("./pages/vendors/vendors").then((m) => m.Vendors),
   },
   {
-    path: "vendors/:vendorId",
+    path: "vendor/:vendorId",
     loadComponent: () =>
       import("./pages/vendor-details/vendor-details").then(
         (m) => m.VendorDetails,
       ),
   },
+  { path: "vendors/:vendorId", redirectTo: "vendor/:vendorId" },
   {
     path: "storages",
     loadComponent: () =>
