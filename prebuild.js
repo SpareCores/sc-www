@@ -207,7 +207,7 @@ if (specialServerLists?.length) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-// get server and database tables from the Keeper API
+// get server, database and vendor tables from the Keeper API
 ////////////////////////////////////////////////////////////////////////////////
 
 const https = require("https");
@@ -284,7 +284,8 @@ function writeSitemap() {
 Promise.allSettled([
   fetchJson("https://keeper.sparecores.net/table/server"),
   fetchJson("https://keeper.sparecores.net/table/database"),
-]).then(([serversResult, databasesResult]) => {
+  fetchJson("https://keeper.sparecores.net/table/vendor"),
+]).then(([serversResult, databasesResult, vendorsResult]) => {
   if (serversResult.status === "fulfilled" && serversResult.value?.length) {
     serversResult.value.forEach((server) => {
       links.push({
@@ -307,6 +308,18 @@ Promise.allSettled([
     });
   } else if (databasesResult.status === "rejected") {
     console.log("Error: " + databasesResult.reason?.message);
+  }
+
+  if (vendorsResult.status === "fulfilled" && vendorsResult.value?.length) {
+    vendorsResult.value.forEach((vendor) => {
+      links.push({
+        url: `vendor/${vendor.vendor_id}`,
+        changefreq: "daily",
+        priority: 0.75,
+      });
+    });
+  } else if (vendorsResult.status === "rejected") {
+    console.log("Error: " + vendorsResult.reason?.message);
   }
 
   writeSitemap();
