@@ -13,7 +13,7 @@
         class="vendor-logo size-13 min-w-13 sm:w-28 sm:h-28 sm:min-w-28 xl:w-20 xl:h-20 xl:min-w-20 bg-white rounded-lg"
       >
         @if (vendorLogo(); as logo) {
-          <a [routerLink]="['/vendors', vendorId()]" class="block h-full">
+          <a [routerLink]="['/vendor', vendorId()]" class="block h-full">
             <img [src]="logo" alt="logo" />
           </a>
         }
@@ -45,7 +45,7 @@
           class="col-[2/-1] row-start-3 inline-flex items-center gap-x-2 text-base sm:text-2xl sm:basis-full xl:basis-auto"
         >
           by
-          <a [routerLink]="['/vendors', vendorId()]" class="sc-link">
+          <a [routerLink]="['/vendor', vendorId()]" class="sc-link">
             {{ vendorName() }}
           </a>
         </span>

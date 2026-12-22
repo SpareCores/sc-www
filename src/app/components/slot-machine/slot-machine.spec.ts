@@ -91,7 +91,7 @@ describe("SlotMachine", () => {
       .withContext("Expected #slot_region_link to be rendered")
       .not.toBeNull();
 
-    expect(vendorLink.getAttribute("href")).toContain("/vendors/aws");
+    expect(vendorLink.getAttribute("href")).toContain("/vendor/aws");
     expect(serverLink.getAttribute("href")).toContain("/server/aws/m7g.large");
     expect(regionLink.getAttribute("href")).toContain(
       "/servers?vendor_regions=aws~us-east-1",

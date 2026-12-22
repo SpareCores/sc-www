@@ -62,7 +62,7 @@ You can find these links on the following pages:
 - database details pages: sections and benchmark charts
 - server and database comparisons: every section of the comparison table,
   replacing the separate link buttons of the server comparison page
-- [vendor pages](/vendors/aws): the details, metadata, billing, and regions
+- [vendor pages](/vendor/aws): the details, metadata, billing, and regions
   sections
 - [benchmark docs](https://docs.sparecores.com/benchmarks): each benchmark
   framework and workload on the category pages, such as

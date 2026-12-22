@@ -164,6 +164,6 @@ export class Vendors implements OnInit {
   }
 
   openLink(item: any) {
-    this.router.navigateByUrl(`/vendors/${item.vendor_id}`);
+    this.router.navigateByUrl(`/vendor/${item.vendor_id}`);
   }
 }
