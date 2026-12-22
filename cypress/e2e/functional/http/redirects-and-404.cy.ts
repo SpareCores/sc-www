@@ -30,6 +30,16 @@ describe("Redirects of retired pages", () => {
     );
   });
 
+  it("redirects paths starting with more slashes to a single one", () => {
+    cy.request({
+      url: `${Cypress.config("baseUrl")}//servers?a=b`,
+      followRedirect: false,
+    }).then((response) => {
+      expect(response.status).to.eq(301);
+      expect(response.headers["location"]).to.eq("/servers?a=b");
+    });
+  });
+
   it("shows a notice and a clean URL after the Server Prices redirect", () => {
     cy.visit("/server_prices");
     cy.location("pathname").should("eq", "/servers");

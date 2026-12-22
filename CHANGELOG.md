@@ -119,6 +119,8 @@ Fixes:
 - Unknown URLs, featured server lists, servers, databases, vendors, articles and legal
   pages show a not found message with links onward instead of the homepage or an empty
   page with an error notification, and return a 404 status (#379)
+- Links with more slashes after the domain (e.g. `https://sparecores.com//servers`) open
+  the page instead of a server error (#380)
 - Pages left open during a site update no longer receive the homepage in place of
   script and style files that the update removed; missing files return a 404 (#379)
 - The Contact page title is spaced from its intro like on other pages (#379)

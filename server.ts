@@ -312,6 +312,15 @@ export function app(): express.Express {
     return res.sendFile(join(browserDistFolder, "assets", "poll.html"));
   });
 
+  server.get(/^[/\\]{2,}/, (req, res) => {
+    const query = req.originalUrl.indexOf("?");
+    return res.redirect(
+      301,
+      req.path.replace(/^[/\\]+/, "/") +
+        (query >= 0 ? req.originalUrl.slice(query) : ""),
+    );
+  });
+
   // Legacy comparison URL redirects
   server.get("/compare", (req, res) => {
     return res.redirect(
@@ -328,7 +337,13 @@ export function app(): express.Express {
   });
 
   server.get("/vendors/:vendorId", (req, res) => {
-    return res.redirect(301, req.originalUrl.replace(/^\/vendors/i, "/vendor"));
+    const query = req.originalUrl.indexOf("?");
+    return res.redirect(
+      301,
+      "/vendor/" +
+        encodeURIComponent(req.params["vendorId"]) +
+        (query >= 0 ? req.originalUrl.slice(query) : ""),
+    );
   });
 
   server.get("/navigator/benchmark-workloads", (req, res) => {
