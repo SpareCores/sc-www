@@ -149,6 +149,7 @@ New content:
 
 - Articles:
   - [The Hidden Costs of Downloading LLMs](https://sparecores.com/article/hf-download-costs)
+  - [Open Source Is Not Free](https://sparecores.com/article/open-source-is-not-free)
 
 ## November 2026
 
