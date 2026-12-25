@@ -150,6 +150,8 @@ Fixes:
   links on tablets, instead of cutting off the end (#381)
 - Alibaba Cloud and Vultr have different colors on the map of the Regions page, and charts
   with nine or ten series no longer repeat a color (#381)
+- Articles show their reading time right away, instead of "0 mins" until the page has
+  loaded (#381)
 - The maps of the Regions and Vendor details pages follow the width of the window when it
   is resized or the device is rotated (#381)
 - Pages left open during a site update no longer receive the homepage in place of

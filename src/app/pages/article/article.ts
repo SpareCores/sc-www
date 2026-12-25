@@ -117,11 +117,11 @@ export class Article implements OnInit, OnDestroy {
             this.authors = authorNames(this.articleMeta.author);
             this.authorLine = joinAuthorNames(this.authors);
             this.authorMembers = [];
-            this.articleBody = this.domSanitizer.bypassSecurityTrustHtml(
-              this.markdownService.parse(content, {
-                disableSanitizer: true,
-              }) as string,
-            );
+            const html = this.markdownService.parse(content, {
+              disableSanitizer: true,
+            }) as string;
+            this.articleBody = this.domSanitizer.bypassSecurityTrustHtml(html);
+            this.readingTime = this.estimateReadingTime(html);
             this.breadcrumbs = [
               { name: "Home", url: "/" },
               { name: "Articles", url: `/articles` },
@@ -178,15 +178,6 @@ export class Article implements OnInit, OnDestroy {
                     this.articleDiv.nativeElement,
                     this.articleMeta.glossary,
                   );
-                  // estimate reading time
-                  const text =
-                    this.articleDiv.nativeElement.textContent ||
-                    this.articleDiv.nativeElement.innerText ||
-                    "";
-                  const words = text.split(/\s+/).filter(Boolean);
-                  const readingTime = Math.ceil(words.length / 265); // as per medium.com
-                  this.readingTime = readingTime;
-
                   clearInterval(this.checkExistInterval);
                 }
               }, 100);
@@ -202,6 +193,15 @@ export class Article implements OnInit, OnDestroy {
           });
       }),
     );
+  }
+
+  private estimateReadingTime(html: string): number {
+    const wordsPerMinute = 265;
+    const words = html
+      .replace(/<[^>]*>/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+    return Math.ceil(words.length / wordsPerMinute);
   }
 
   ngOnDestroy() {
