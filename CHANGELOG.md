@@ -57,6 +57,8 @@ Improvements:
 - The Server Prices page is retired: `/server_prices` redirects to the Servers listing,
   which shows a notice about it, and the About Navigator page (`/about/navigator`,
   `/navigator`) redirects to the Navigator overview in the docs (#379)
+- Long API references in the server table of the Benchmark Coverage page are shortened with
+  an ellipsis, with the full one shown on hover (#381)
 - The floating Filters button of the Servers and Databases listings shows only while the
   table is in view, not over the "More ways to navigate" panel (#379)
 - GPU model lists of the Servers listing cover the GPUs offered in at least five servers:
@@ -121,6 +123,8 @@ Fixes:
   page with an error notification, and return a 404 status (#379)
 - Links with more slashes after the domain (e.g. `https://sparecores.com//servers`) open
   the page instead of a server error (#380)
+- Pages keep a margin on both sides on laptop screens (1280 to 1440 px wide), in line with
+  the header, instead of touching the edges of the window (#381)
 - Pages left open during a site update no longer receive the homepage in place of
   script and style files that the update removed; missing files return a 404 (#379)
 - The Contact page title is spaced from its intro like on other pages (#379)

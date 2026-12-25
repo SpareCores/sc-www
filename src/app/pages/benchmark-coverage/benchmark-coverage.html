@@ -301,7 +301,10 @@
                   @for (row of paginatedTableRows(); track row.serverKey) {
                     <tr>
                       <td class="text-xs sm:text-sm">{{ row.vendor_id }}</td>
-                      <td class="text-xs sm:text-sm">
+                      <td
+                        class="text-xs sm:text-sm"
+                        [title]="row.api_reference"
+                      >
                         {{ row.api_reference }}
                       </td>
                       <td
