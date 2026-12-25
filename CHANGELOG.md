@@ -148,6 +148,8 @@ Fixes:
   sideways on phones (#381)
 - The spec cards of the Server, Database and Vendor details pages show full values and
   links on tablets, instead of cutting off the end (#381)
+- Alibaba Cloud and Vultr have different colors on the map of the Regions page, and charts
+  with nine or ten series no longer repeat a color (#381)
 - The maps of the Regions and Vendor details pages follow the width of the window when it
   is resized or the device is rotated (#381)
 - Pages left open during a site update no longer receive the homepage in place of

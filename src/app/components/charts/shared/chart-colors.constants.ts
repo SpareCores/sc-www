@@ -7,6 +7,8 @@ export const chartColors = {
   "gray-600": "#4b5563",
   "indigo-400": "#818cf8",
   "lime-400": "#a3e635",
+  "orange-400": "#fb923c",
+  "pink-400": "#f472b6",
   "red-400": "#f87171",
   "red-500": "#ef4444",
   "sky-400": "#38bdf8",
@@ -35,6 +37,8 @@ export const chartSeriesTokens: ChartColorToken[] = [
   "lime-400",
   "indigo-400",
   "slate-400",
+  "pink-400",
+  "orange-400",
 ];
 
 export const radarDatasetColors: ChartColorPair[] = chartSeriesTokens.map(
