@@ -141,6 +141,8 @@ Fixes:
   connections as the file size (#381)
 - Dates of articles, talks and legal documents are the same in every time zone, instead of
   one day early in the Americas (#381)
+- The Contact page and the legal documents have their own page title in the browser tab and
+  in search results (#381)
 - The maps of the Regions and Vendor details pages follow the width of the window when it
   is resized or the device is rotated (#381)
 - Pages left open during a site update no longer receive the homepage in place of

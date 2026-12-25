@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
+import { Title } from "@angular/platform-browser";
 import { Contact } from "./contact";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 
@@ -20,5 +21,9 @@ describe("Contact", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("should set the page title", () => {
+    expect(TestBed.inject(Title).getTitle()).toBe("Contact Us - Spare Cores");
   });
 });
