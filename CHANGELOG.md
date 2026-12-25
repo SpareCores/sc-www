@@ -59,8 +59,12 @@ Improvements:
   `/navigator`) redirects to the Navigator overview in the docs (#379)
 - The default columns of the Databases listing fit on screens from 1440 px wide, so the
   $ Efficiency and Best Price columns are in view: the Engine column (every listed
-  database is PostgreSQL) and the SLA column are hidden until added with Columns, and long
-  names are shortened with an ellipsis, with the full name shown on hover (#381)
+  database is PostgreSQL) and the SLA column are hidden until added with Columns, and very
+  long names end in an ellipsis (#381)
+- The Name & Provider column of the Servers and Databases listings shows the API reference,
+  the identifier used in API calls, instead of the display name (e.g.
+  `Standard_B2ats_v2` instead of `B2ats_v2` on Azure); on the Databases listing the display
+  name shows on hover (#381)
 - Long API references in the server table of the Benchmark Coverage page are shortened with
   an ellipsis, with the full one shown on hover (#381)
 - The floating Filters button of the Servers and Databases listings shows only while the

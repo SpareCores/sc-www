@@ -138,21 +138,6 @@ describe("DatabaseListing", () => {
     expect(shown).not.toContain("HA STRATEGY");
   });
 
-  it("adds the API reference to the full name only when it differs", () => {
-    expect(
-      component.getFullName({
-        display_name: "Enterprise db1-15",
-        api_reference: "postgresql-enterprise-db1-15",
-      } as never),
-    ).toBe("Enterprise db1-15 | postgresql-enterprise-db1-15");
-    expect(
-      component.getFullName({
-        display_name: "db.t4g.micro",
-        api_reference: "db.t4g.micro",
-      } as never),
-    ).toBe("db.t4g.micro");
-  });
-
   it("formats benchmark scores", () => {
     expect(component.getScore(null)).toBe("-");
     expect(component.getScore(0.12)).toBe("0.1");
@@ -244,6 +229,32 @@ describe("DatabaseListing", () => {
       limit: 50,
       columns: jasmine.any(Number),
     });
+  });
+
+  it("shows the API reference of a database, not its display name", () => {
+    component.tableColumns = component.possibleColumns.filter(
+      (column) => column.type === "name",
+    );
+    component.databases = [
+      {
+        vendor_id: "ovh",
+        vendor: { vendor_id: "ovh" },
+        display_name: "Enterprise db1-15",
+        api_reference: "postgresql-enterprise-db1-15",
+      },
+    ] as never;
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const link = host.querySelector(
+      'tbody a[href="/database/ovh/postgresql-enterprise-db1-15"]',
+    );
+
+    expect(link?.textContent).toContain("postgresql-enterprise-db1-15");
+    expect(link?.textContent).not.toContain("Enterprise db1-15");
+    expect(link?.querySelector("[title]")?.getAttribute("title")).toBe(
+      "Enterprise db1-15",
+    );
   });
 
   it("opens the filter modal from the floating Filters button once the table has loaded", () => {

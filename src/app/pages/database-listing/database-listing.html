@@ -264,18 +264,10 @@
                                 }}/{{ item.api_reference }}"
                               >
                                 <div
-                                  class="flex max-w-72 gap-1 text-xs sm:text-sm text-white"
-                                  [title]="getFullName(item)"
+                                  class="max-w-72 truncate text-xs sm:text-sm text-white"
+                                  [title]="item.display_name"
                                 >
-                                  <span class="truncate">{{
-                                    item.display_name
-                                  }}</span>
-                                  @if (showAPIReference(item)) {
-                                    <span class="text-emerald-400">|</span>
-                                    <span class="shrink-0">{{
-                                      item.api_reference
-                                    }}</span>
-                                  }
+                                  {{ item.api_reference }}
                                 </div>
                                 <div class="text-xs text-white flex gap-1">
                                   <span>{{ item.vendor_id }}</span>

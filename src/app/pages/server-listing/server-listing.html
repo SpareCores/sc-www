@@ -336,17 +336,9 @@
                                 "
                               >
                                 <div
-                                  class="text-xs sm:text-sm text-white flex gap-1"
+                                  class="text-xs sm:text-sm text-white whitespace-nowrap"
                                 >
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.display_name }}
-                                  </span>
-                                  @if (showAPIReference(item)) {
-                                    <span class="text-emerald-400">|</span>
-                                    <span class="whitespace-nowrap"
-                                      >{{ item.api_reference }}
-                                    </span>
-                                  }
+                                  {{ item.api_reference }}
                                 </div>
                                 <div class="text-xs text-white flex gap-1">
                                   <span>{{ item.vendor_id }}</span>
@@ -726,7 +718,7 @@
                               (tooltipClose)="hideTooltip()"
                               [attr.aria-label]="
                                 'Find alternatives to ' +
-                                item.display_name +
+                                item.api_reference +
                                 ' in the Advisor'
                               "
                               data-ph-capture-attribute-sc-event="server listing route to advisor"
@@ -755,7 +747,7 @@
                             "
                             (tooltipClose)="hideTooltip()"
                             [attr.aria-label]="
-                              'Show servers similar to ' + item.display_name
+                              'Show servers similar to ' + item.api_reference
                             "
                             data-ph-capture-attribute-sc-event="server listing route to similar servers"
                             [attr.data-ph-capture-attribute-server-listing-row-vendor]="
@@ -781,7 +773,7 @@
                             "
                             (tooltipClose)="hideTooltip()"
                             [attr.aria-label]="
-                              'Open details of ' + item.display_name
+                              'Open details of ' + item.api_reference
                             "
                             data-ph-capture-attribute-sc-event="server listing route to server details"
                             [attr.data-ph-capture-attribute-server-listing-row-vendor]="

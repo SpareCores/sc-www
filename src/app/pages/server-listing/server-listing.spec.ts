@@ -157,6 +157,29 @@ describe("ServerListing", () => {
     expect(columnNavArgs.queryParams?.["vcpus_min"]).toBeUndefined();
   });
 
+  it("shows the API reference of a server, not its display name", () => {
+    component.tableColumns = component.possibleColumns.filter(
+      (column) => column.type === "name",
+    );
+    component.servers = [
+      {
+        vendor_id: "upcloud",
+        vendor: { vendor_id: "upcloud" },
+        display_name: "Developer plan",
+        api_reference: "DEV-1xCPU-1GB",
+      },
+    ] as never;
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const link = host.querySelector(
+      'tbody a[href="/server/upcloud/DEV-1xCPU-1GB"]',
+    );
+
+    expect(link?.textContent).toContain("DEV-1xCPU-1GB");
+    expect(link?.textContent).not.toContain("Developer plan");
+  });
+
   it("opens the filter modal from the floating Filters button once the table has loaded", () => {
     const host = fixture.nativeElement as HTMLElement;
     const openSpy = spyOn(component, "openFilterModal");
