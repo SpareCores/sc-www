@@ -146,6 +146,8 @@ Fixes:
 - Numbered clauses of the legal documents show their numbers instead of bullets, and wide
   tables and long inline code no longer make the legal documents and articles scroll
   sideways on phones (#381)
+- The spec cards of the Server, Database and Vendor details pages show full values and
+  links on tablets, instead of cutting off the end (#381)
 - The maps of the Regions and Vendor details pages follow the width of the window when it
   is resized or the device is rotated (#381)
 - Pages left open during a site update no longer receive the homepage in place of
