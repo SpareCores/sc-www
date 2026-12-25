@@ -188,6 +188,7 @@ describe("Regions", () => {
 describe("Regions map", () => {
   const drawnElements: HTMLElement[] = [];
   const globalScope = window as unknown as { Datamap?: unknown };
+  let originalDatamap: unknown;
 
   class DatamapStub {
     constructor(options: { element: HTMLElement }) {
@@ -205,6 +206,7 @@ describe("Regions map", () => {
 
   beforeEach(async () => {
     drawnElements.length = 0;
+    originalDatamap = globalScope.Datamap;
     globalScope.Datamap = DatamapStub;
 
     await TestBed.configureTestingModule({
@@ -223,7 +225,7 @@ describe("Regions map", () => {
   });
 
   afterEach(() => {
-    delete globalScope.Datamap;
+    globalScope.Datamap = originalDatamap;
   });
 
   it("should redraw the map when its width changes", async () => {
