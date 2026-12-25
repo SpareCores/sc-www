@@ -61,6 +61,10 @@ Improvements:
   $ Efficiency and Best Price columns are in view: the Engine column (every listed
   database is PostgreSQL) and the SLA column are hidden until added with Columns, and very
   long names end in an ellipsis (#381)
+- The default columns of the Servers listing fit on a full HD screen, so its links are in
+  view: burstable and shared servers show their cores as `1 × 2.5 GHz (Burstable)` and the
+  memory type and speed read `DDR4-2667`, both also in the Advisor's results, and the
+  listing tables have slightly less space between columns (#381)
 - The Databases listing names UpCloud and OVHcloud databases by their API reference alone
   (e.g. `postgresql-enterprise-db1-15`), without repeating the display name, which shows on
   hover (#381)

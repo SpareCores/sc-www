@@ -358,22 +358,17 @@
                                 item.cpu_architecture
                               }})
                             </div>
-                            <div class="flex gap-1">
+                            @let isSharedCpu =
+                              item.cpu_allocation &&
+                              item.cpu_allocation !== "Dedicated";
+                            <div class="whitespace-nowrap text-xs text-white">
                               @if (item.cpu_cores && item.cpu_speed) {
-                                <div class="text-xs text-white flex gap-1">
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.cpu_cores }} cores &#64;
-                                    {{ item.cpu_speed }} GHz</span
-                                  >
-                                </div>
+                                {{ item.cpu_cores }}
+                                {{ isSharedCpu ? "×" : "cores @" }}
+                                {{ item.cpu_speed }} GHz
                               }
-                              @if (
-                                item.cpu_allocation &&
-                                item.cpu_allocation !== "Dedicated"
-                              ) {
-                                <div class="text-xs text-white flex gap-1">
-                                  <span>({{ item.cpu_allocation }})</span>
-                                </div>
+                              @if (isSharedCpu) {
+                                ({{ item.cpu_allocation }})
                               }
                             </div>
                           </td>
@@ -469,19 +464,18 @@
                             <div class="text-xs sm:text-sm text-white">
                               {{ getMemory(item) }}
                             </div>
-                            @if (item.memory_speed) {
-                              <div class="text-xs text-white flex gap-1">
-                                @if (!item.memory_generation) {
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.memory_speed }} MHz</span
-                                  >
-                                }
-                                @if (item.memory_generation) {
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.memory_speed }} MHz ({{
-                                      item.memory_generation
-                                    }})</span
-                                  >
+                            @if (item.memory_speed || item.memory_generation) {
+                              <div class="whitespace-nowrap text-xs text-white">
+                                @if (
+                                  item.memory_speed && item.memory_generation
+                                ) {
+                                  {{ item.memory_generation }}-{{
+                                    item.memory_speed
+                                  }}
+                                } @else if (item.memory_speed) {
+                                  {{ item.memory_speed }} MHz
+                                } @else {
+                                  {{ item.memory_generation }}
                                 }
                               </div>
                             }
@@ -699,7 +693,7 @@
                       }
                       <td class="pr-0">
                         <div
-                          class="flex items-center justify-end gap-3"
+                          class="flex items-center justify-end gap-3 lg:gap-2"
                           (click)="$event.stopPropagation()"
                         >
                           @if (item.selected_benchmark_score) {
@@ -733,7 +727,7 @@
                             >
                               <svg
                                 lucideBot
-                                class="h-6 w-6 text-emerald-400"
+                                class="size-6 text-emerald-400 lg:size-5"
                               ></svg>
                             </a>
                           }
@@ -761,10 +755,11 @@
                           >
                             <svg
                               lucidePcCase
-                              class="h-6 w-6 text-emerald-400"
+                              class="size-6 text-emerald-400 lg:size-5"
                             ></svg>
                           </a>
                           <a
+                            class="-ml-1.5"
                             routerLink="/server/{{ item.vendor.vendor_id }}/{{
                               item.api_reference
                             }}"
@@ -788,7 +783,7 @@
                           >
                             <svg
                               lucideChevronRight
-                              class="h-6 w-6 text-emerald-400"
+                              class="size-6 text-emerald-400 lg:size-5"
                             ></svg>
                           </a>
                         </div>

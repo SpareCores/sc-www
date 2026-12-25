@@ -181,6 +181,51 @@ describe("ServerListing", () => {
     expect(link?.textContent).not.toContain("Azure plan");
   });
 
+  it("shortens the processor and memory details of a row", () => {
+    component.tableColumns = component.possibleColumns.filter((column) =>
+      ["processor", "memory"].includes(column.type),
+    );
+    const server = {
+      vendor_id: "aws",
+      vendor: { vendor_id: "aws" },
+      api_reference: "t3.nano",
+      vcpus: 2,
+      cpu_architecture: "x86_64",
+      cpu_cores: 1,
+      cpu_speed: 2.5,
+      memory_amount: 512,
+    };
+    component.servers = [
+      {
+        ...server,
+        server_id: "burstable",
+        cpu_allocation: "Burstable",
+        memory_speed: 2667,
+        memory_generation: "DDR4",
+      },
+      {
+        ...server,
+        server_id: "dedicated",
+        cpu_allocation: "Dedicated",
+        memory_speed: 2667,
+      },
+      { ...server, server_id: "generation", memory_generation: "DDR5" },
+    ] as never;
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const rows = Array.from(
+      host.querySelectorAll("#servers_table tbody tr"),
+      (row) => row.textContent?.replace(/\s+/g, " "),
+    );
+
+    expect(rows[0]).toContain("1 × 2.5 GHz (Burstable)");
+    expect(rows[0]).toContain("DDR4-2667");
+    expect(rows[1]).toContain("1 cores @ 2.5 GHz");
+    expect(rows[1]).toContain("2667 MHz");
+    expect(rows[2]).toContain("DDR5");
+  });
+
   it("opens the filter modal from the floating Filters button once the table has loaded", () => {
     const host = fixture.nativeElement as HTMLElement;
     const openSpy = spyOn(component, "openFilterModal");

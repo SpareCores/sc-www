@@ -1760,9 +1760,7 @@ describe("Advisor", () => {
     expect(normalizeText(memoryPrimaryLine.textContent)).toBe(
       "8.0 GiB (+100%)",
     );
-    expect(normalizeText(memorySecondaryLine.textContent)).toBe(
-      "4800 MHz (DDR5)",
-    );
+    expect(normalizeText(memorySecondaryLine.textContent)).toBe("DDR5-4800");
     expect(memoryDelta.textContent?.trim()).toBe("(+100%)");
     expect(acceleratorDelta.textContent?.trim()).toBe("(+100%)");
     expect(storageDelta.textContent?.trim()).toBe("(+100%)");
