@@ -151,6 +151,8 @@ Fixes:
 - Every vendor has a clearly different color on the map of the Regions page, where Vultr
   shared the color of Alibaba Cloud and UpCloud looked like Amazon Web Services, and charts
   with nine or ten series no longer repeat a color (#381)
+- The vendor names above the map of the Regions page sit closer together and fit in one row
+  on wide screens (#381)
 - Articles show their reading time right away, instead of "0 mins" until the page has
   loaded (#381)
 - The maps of the Regions and Vendor details pages follow the width of the window when it
