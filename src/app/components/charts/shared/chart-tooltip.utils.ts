@@ -74,6 +74,12 @@ export function formatStaticWebFileSizeTooltipContext(
   return formattedSize ? `${formattedSize} file size` : "file size";
 }
 
+export function formatStaticWebConnectionsTooltipContext(
+  connections: string,
+): string {
+  return `${connections} ${connections === "1" ? "connection" : "connections"} per vCPU`;
+}
+
 export function formatServerCompareKey(
   server: BenchmarkChartServerIdentity & { display_name?: string },
 ): string {

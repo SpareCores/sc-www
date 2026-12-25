@@ -124,14 +124,16 @@ describe("DatabaseListing", () => {
     );
   });
 
-  it("shows benchmark columns by default and hides engine versions and ha", () => {
+  it("shows benchmark columns by default and hides engine, sla and ha", () => {
     const shown = component.possibleColumns
       .filter((column) => column.show)
       .map((column) => column.name);
 
     expect(shown).toContain("BENCHMARK");
     expect(shown).toContain("$ EFFICIENCY");
+    expect(shown).not.toContain("ENGINE");
     expect(shown).not.toContain("ENGINE VERSIONS");
+    expect(shown).not.toContain("SLA");
     expect(shown).not.toContain("HA");
     expect(shown).not.toContain("HA STRATEGY");
   });
@@ -227,6 +229,33 @@ describe("DatabaseListing", () => {
       limit: 50,
       columns: jasmine.any(Number),
     });
+  });
+
+  it("shows the API reference of a database without the Azure prefix, and its display name on hover", () => {
+    component.tableColumns = component.possibleColumns.filter(
+      (column) => column.type === "name",
+    );
+    component.databases = [
+      {
+        vendor_id: "azure",
+        vendor: { vendor_id: "azure" },
+        display_name: "Azure plan",
+        api_reference: "Standard_B1ms",
+      },
+    ] as never;
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const link = host.querySelector(
+      'tbody a[href="/database/azure/Standard_B1ms"]',
+    );
+
+    expect(link?.textContent).toContain("B1ms");
+    expect(link?.textContent).not.toContain("Standard_");
+    expect(link?.textContent).not.toContain("Azure plan");
+    expect(link?.querySelector("[title]")?.getAttribute("title")).toBe(
+      "Azure plan",
+    );
   });
 
   it("opens the filter modal from the floating Filters button once the table has loaded", () => {

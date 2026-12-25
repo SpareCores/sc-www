@@ -27,17 +27,17 @@
           >
             <thead class="bg-secondary">
               <tr>
-                <th class="px-3 md:px-12 py-4 sm:min-w-[16rem]">
+                <th class="px-3 md:px-10 py-4 sm:min-w-[16rem]">
                   <div class="flex gap-1 whitespace-nowrap">VENDOR</div>
                 </th>
-                <th class="px-3 md:px-12 py-4">
+                <th class="px-3 md:px-10 py-4">
                   <div class="flex justify-center whitespace-nowrap">
                     IDENTIFIED SERVERS
                   </div>
                 </th>
                 <th
                   colspan="2"
-                  class="border-l border-gray-600 px-3 md:px-12 py-4"
+                  class="border-l border-gray-600 px-3 md:px-10 py-4"
                 >
                   <div class="flex justify-center whitespace-nowrap">
                     INACTIVE SERVERS
@@ -45,7 +45,7 @@
                 </th>
                 <th
                   colspan="2"
-                  class="border-l border-gray-600 px-3 md:px-12 py-4"
+                  class="border-l border-gray-600 px-3 md:px-10 py-4"
                 >
                   <div class="flex justify-center whitespace-nowrap">
                     ACTIVE SERVERS
@@ -53,7 +53,7 @@
                 </th>
                 <th
                   colspan="2"
-                  class="border-l border-gray-600 px-3 md:px-12 py-4"
+                  class="border-l border-gray-600 px-3 md:px-10 py-4"
                 >
                   <div class="flex justify-center whitespace-nowrap">
                     EVALUATED ACTIVE SERVERS
@@ -61,7 +61,7 @@
                 </th>
                 <th
                   colspan="2"
-                  class="border-l border-gray-600 px-3 md:px-12 py-4"
+                  class="border-l border-gray-600 px-3 md:px-10 py-4"
                 >
                   <div class="flex justify-center whitespace-nowrap">
                     MISSING ACTIVE SERVERS
@@ -301,7 +301,10 @@
                   @for (row of paginatedTableRows(); track row.serverKey) {
                     <tr>
                       <td class="text-xs sm:text-sm">{{ row.vendor_id }}</td>
-                      <td class="text-xs sm:text-sm">
+                      <td
+                        class="text-xs sm:text-sm"
+                        [title]="row.api_reference"
+                      >
                         {{ row.api_reference }}
                       </td>
                       <td

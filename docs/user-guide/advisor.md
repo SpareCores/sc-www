@@ -59,7 +59,7 @@ workload, and 50% average utilization, the Advisor sets required memory to
 1. Select **Compare baseline** above the recommendations to add the baseline
    to your comparison. The button changes to **Remove baseline**.
 2. Select the checkboxes of one or more recommendations.
-3. Select **Compare (N)** in the bar at the bottom of the page.
+3. Select the compare icon in the site header, then **Compare Servers**.
 
 The comparison shows the baseline and the selected servers side by side. For
 more detail on the comparison view, see

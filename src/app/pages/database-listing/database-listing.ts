@@ -882,13 +882,6 @@ export class DatabaseListing implements OnInit, OnDestroy {
     return `${value}%`;
   }
 
-  showAPIReference(item: DatabasePKs) {
-    return (
-      item.display_name !== item.api_reference &&
-      item.display_name !== item.api_reference.replace("Standard_", "")
-    );
-  }
-
   showTooltip(el: Element | Event, content: string) {
     this.tooltipContent = content;
     const tooltip = this.tooltip.nativeElement;

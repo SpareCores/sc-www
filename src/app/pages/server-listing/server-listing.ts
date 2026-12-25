@@ -1462,13 +1462,6 @@ export class ServerListing implements OnInit, OnDestroy {
     this.uiTooltip.hide(this.tooltip.nativeElement);
   }
 
-  showAPIReference(item: ServerPKs) {
-    return (
-      item.display_name !== item.api_reference &&
-      item.display_name !== item.api_reference.replace("Standard_", "")
-    );
-  }
-
   openModal() {
     this.modalText = "Select Benchmark Category";
     if (this.benchmarkDialogRef) {

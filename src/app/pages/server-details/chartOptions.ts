@@ -5,7 +5,6 @@ import {
   TooltipModel,
 } from "chart.js";
 import { chartLegendLabels } from "../../components/charts/shared/chart-legend.utils";
-import { formatStaticWebFileSizeTooltipContext } from "../../components/charts/shared/chart-tooltip.utils";
 
 import { chartColors } from "../../components/charts/shared/chart-colors.constants";
 
@@ -103,22 +102,6 @@ export const barChartOptionsStaticWeb: ChartConfiguration<"bar">["options"] = {
       display: true,
       text: "File size (KiB)",
       color: chartColors.white,
-    },
-    tooltip: {
-      callbacks: {
-        label: function (
-          this: TooltipModel<"bar">,
-          tooltipItem: TooltipItem<"bar">,
-        ) {
-          return `${tooltipItem.formattedValue} ${(tooltipItem as any).raw.unit}; Note: ${(tooltipItem as any).raw.note}`;
-        },
-        title: function (
-          this: TooltipModel<"bar">,
-          tooltipItems: TooltipItem<"bar">[],
-        ) {
-          return formatStaticWebFileSizeTooltipContext(tooltipItems[0].label);
-        },
-      },
     },
   },
   parsing: {

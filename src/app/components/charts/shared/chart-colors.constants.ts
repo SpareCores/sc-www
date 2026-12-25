@@ -1,8 +1,10 @@
 import { ChartColorPair } from "./benchmark-chart.types";
 
 export const chartColors = {
+  "amber-700": "#b45309",
   black: "#000000",
   "emerald-400": "#34d399",
+  "fuchsia-600": "#c026d3",
   "gray-200": "#e5e7eb",
   "gray-600": "#4b5563",
   "indigo-400": "#818cf8",
@@ -34,6 +36,8 @@ export const chartSeriesTokens: ChartColorToken[] = [
   "red-400",
   "lime-400",
   "indigo-400",
+  "fuchsia-600",
+  "amber-700",
   "slate-400",
 ];
 

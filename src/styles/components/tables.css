@@ -38,7 +38,7 @@
 .sc-table--compact tbody td:first-child,
 .sc-table--compact thead th:last-child,
 .sc-table--compact tbody td:last-child {
-  @apply sm:pr-2 sm:pl-3;
+  @apply sm:pr-1.5 sm:pl-2.5;
 }
 
 .sc-table--hoverable tbody tr,
@@ -66,8 +66,8 @@
 .sc-table thead th.sc-table__checkbox,
 .sc-table tbody td.sc-table__checkbox {
   width: 2rem;
-  padding-right: 0.5rem;
-  padding-left: 0.75rem;
+  padding-right: 0.375rem;
+  padding-left: 0.625rem;
 }
 
 .sc-table-loading-overlay {

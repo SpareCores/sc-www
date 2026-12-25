@@ -2,6 +2,7 @@ import { TooltipItem, TooltipModel } from "chart.js";
 import {
   getDatasetTooltipIdentity,
   buildCompareTooltipTitle,
+  formatStaticWebConnectionsTooltipContext,
   formatStaticWebFileSizeTooltipContext,
 } from "../../components/charts/shared/chart-tooltip.utils";
 import {
@@ -182,7 +183,7 @@ export const staticWebChartCompareTemplate: ChartFromBenchmarkTemplate = {
   chartType: "bar",
 };
 
-export const staticWebChartTemplateCallbacks = {
+export const staticWebChartCompareTemplateCallbacks = {
   label: function (this: TooltipModel<"bar">, tooltipItem: TooltipItem<"bar">) {
     return `${tooltipItem.formattedValue} ${(tooltipItem as any).raw.unit}; Note: ${(tooltipItem as any).raw.note}`;
   },
@@ -196,5 +197,18 @@ export const staticWebChartTemplateCallbacks = {
     );
 
     return buildCompareTooltipTitle(identity, context);
+  },
+};
+
+export const staticWebChartTemplateCallbacks = {
+  ...staticWebChartCompareTemplateCallbacks,
+  title: function (
+    this: TooltipModel<"bar">,
+    tooltipItems: TooltipItem<"bar">[],
+  ) {
+    return [
+      formatStaticWebFileSizeTooltipContext(tooltipItems[0].dataset.label),
+      formatStaticWebConnectionsTooltipContext(tooltipItems[0].label),
+    ];
   },
 };

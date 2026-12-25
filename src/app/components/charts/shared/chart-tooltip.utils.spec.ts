@@ -7,6 +7,7 @@ import {
   formatBenchmarkNoteTooltip,
   formatServerTooltipIdentity,
   formatStaticWebFileSizeLabel,
+  formatStaticWebConnectionsTooltipContext,
   formatStaticWebFileSizeTooltipContext,
   getBenchmarkMetaNote,
   getBenchmarkMetaNotes,
@@ -179,6 +180,17 @@ describe("formatStaticWebFileSizeLabel", () => {
   it("returns an empty label for blank values", () => {
     expect(formatStaticWebFileSizeLabel("")).toBe("");
     expect(formatStaticWebFileSizeLabel("   ")).toBe("");
+  });
+});
+
+describe("formatStaticWebConnectionsTooltipContext", () => {
+  it("labels the number of connections per vCPU", () => {
+    expect(formatStaticWebConnectionsTooltipContext("1")).toBe(
+      "1 connection per vCPU",
+    );
+    expect(formatStaticWebConnectionsTooltipContext("4")).toBe(
+      "4 connections per vCPU",
+    );
   });
 });
 

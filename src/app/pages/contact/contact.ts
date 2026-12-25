@@ -13,6 +13,7 @@ import { PageHeader } from "../../components/page-header/page-header";
 import * as crypto from "crypto-js";
 import { Button } from "../../components/button/button";
 import { Toast } from "../../services/toast";
+import { SeoHandler } from "../../services/seo-handler";
 
 @Component({
   selector: "sc-contact",
@@ -22,6 +23,7 @@ import { Toast } from "../../services/toast";
 export class Contact {
   private fb = inject(FormBuilder);
   private toastService = inject(Toast);
+  private SEOHandler = inject(SeoHandler);
 
   contactForm: FormGroup;
   powSolution!: number;
@@ -39,6 +41,12 @@ export class Contact {
   isSubmitted = false;
 
   constructor() {
+    this.SEOHandler.updateTitleAndMetaTags(
+      "Contact Us - Spare Cores",
+      "Contact the Spare Cores team about our open-source tools, sponsorship, partnerships, investor relations or anything else.",
+      "contact, support, partnership, sponsorship",
+    );
+
     this.contactForm = this.fb.group({
       name: ["", Validators.required],
       affiliation: [""],

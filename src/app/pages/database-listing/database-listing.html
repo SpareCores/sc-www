@@ -264,17 +264,12 @@
                                 }}/{{ item.api_reference }}"
                               >
                                 <div
-                                  class="text-xs sm:text-sm text-white flex gap-1"
+                                  class="max-w-72 truncate text-xs sm:text-sm text-white"
+                                  [title]="item.display_name"
                                 >
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.display_name }}
-                                  </span>
-                                  @if (showAPIReference(item)) {
-                                    <span class="text-emerald-400">|</span>
-                                    <span class="whitespace-nowrap"
-                                      >{{ item.api_reference }}
-                                    </span>
-                                  }
+                                  {{
+                                    item.api_reference.replace("Standard_", "")
+                                  }}
                                 </div>
                                 <div class="text-xs text-white flex gap-1">
                                   <span>{{ item.vendor_id }}</span>

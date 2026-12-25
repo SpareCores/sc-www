@@ -57,6 +57,19 @@ Improvements:
 - The Server Prices page is retired: `/server_prices` redirects to the Servers listing,
   which shows a notice about it, and the About Navigator page (`/about/navigator`,
   `/navigator`) redirects to the Navigator overview in the docs (#379)
+- The default columns of the Databases listing fit on screens from 1440 px wide, so the
+  $ Efficiency and Best Price columns are in view: the Engine column (every listed
+  database is PostgreSQL) and the SLA column are hidden until added with Columns, and very
+  long names end in an ellipsis (#381)
+- The default columns of the Servers listing fit on a full HD screen, so its links are in
+  view: burstable and shared servers show their cores as `1 × 2.5 GHz (Burstable)` and the
+  memory type and speed read `DDR4-2667`, both also in the Advisor's results, and the
+  listing tables have slightly less space between columns (#381)
+- The Databases listing names UpCloud and OVHcloud databases by their API reference alone
+  (e.g. `postgresql-enterprise-db1-15`), without repeating the display name, which shows on
+  hover (#381)
+- Long API references in the server table of the Benchmark Coverage page are shortened with
+  an ellipsis, with the full one shown on hover (#381)
 - The floating Filters button of the Servers and Databases listings shows only while the
   table is in view, not over the "More ways to navigate" panel (#379)
 - GPU model lists of the Servers listing cover the GPUs offered in at least five servers:
@@ -121,6 +134,29 @@ Fixes:
   page with an error notification, and return a 404 status (#379)
 - Links with more slashes after the domain (e.g. `https://sparecores.com//servers`) open
   the page instead of a server error (#380)
+- Pages keep a margin on both sides on laptop screens (1280 to 1440 px wide), in line with
+  the header, instead of touching the edges of the window (#381)
+- The tooltip of the Static Web Server chart on the Server details page names the file size
+  and the number of connections of the hovered bar, instead of showing the number of
+  connections as the file size (#381)
+- Dates of articles, talks and legal documents are the same in every time zone, instead of
+  one day early in the Americas (#381)
+- The Contact page and the legal documents have their own page title in the browser tab and
+  in search results (#381)
+- Numbered clauses of the legal documents show their numbers instead of bullets, and wide
+  tables and long inline code no longer make the legal documents and articles scroll
+  sideways on phones (#381)
+- The spec cards of the Server, Database and Vendor details pages show full values and
+  links on tablets, instead of cutting off the end (#381)
+- Every vendor has a clearly different color on the map of the Regions page, where Vultr
+  shared the color of Alibaba Cloud and UpCloud looked like Amazon Web Services, and charts
+  with nine or ten series no longer repeat a color (#381)
+- The vendor names above the map of the Regions page sit closer together and fit in one row
+  on wide screens (#381)
+- Articles show their reading time right away, instead of "0 mins" until the page has
+  loaded (#381)
+- The maps of the Regions and Vendor details pages follow the width of the window when it
+  is resized or the device is rotated (#381)
 - Pages left open during a site update no longer receive the homepage in place of
   script and style files that the update removed; missing files return a 404 (#379)
 - The Contact page title is spaced from its intro like on other pages (#379)

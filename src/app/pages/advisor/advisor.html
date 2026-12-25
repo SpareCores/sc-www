@@ -515,27 +515,20 @@
                                 >
                               }
                             </div>
-                            <div class="flex gap-1">
+                            @let isSharedCpu =
+                              recommendation.cpu_allocation &&
+                              recommendation.cpu_allocation !== "Dedicated";
+                            <div class="whitespace-nowrap text-xs text-white">
                               @if (
                                 recommendation.cpu_cores &&
                                 recommendation.cpu_speed
                               ) {
-                                <div class="text-xs text-white flex gap-1">
-                                  <span class="whitespace-nowrap">
-                                    {{ recommendation.cpu_cores }} cores &#64;
-                                    {{ recommendation.cpu_speed }} GHz
-                                  </span>
-                                </div>
+                                {{ recommendation.cpu_cores }}
+                                {{ isSharedCpu ? "×" : "cores @" }}
+                                {{ recommendation.cpu_speed }} GHz
                               }
-                              @if (
-                                recommendation.cpu_allocation &&
-                                recommendation.cpu_allocation !== "Dedicated"
-                              ) {
-                                <div class="text-xs text-white flex gap-1">
-                                  <span
-                                    >({{ recommendation.cpu_allocation }})</span
-                                  >
-                                </div>
+                              @if (isSharedCpu) {
+                                ({{ recommendation.cpu_allocation }})
                               }
                             </div>
                           </td>
@@ -841,18 +834,23 @@
                                 }
                               }
                             </div>
-                            @if (recommendation.memory_speed) {
-                              <div class="text-xs text-white flex gap-1">
-                                <span class="whitespace-nowrap">
+                            @if (
+                              recommendation.memory_speed ||
+                              recommendation.memory_generation
+                            ) {
+                              <div class="whitespace-nowrap text-xs text-white">
+                                @if (
+                                  recommendation.memory_speed &&
+                                  recommendation.memory_generation
+                                ) {
+                                  {{ recommendation.memory_generation }}-{{
+                                    recommendation.memory_speed
+                                  }}
+                                } @else if (recommendation.memory_speed) {
                                   {{ recommendation.memory_speed }} MHz
-                                  @if (recommendation.memory_generation) {
-                                    <span
-                                      >({{
-                                        recommendation.memory_generation
-                                      }})</span
-                                    >
-                                  }
-                                </span>
+                                } @else {
+                                  {{ recommendation.memory_generation }}
+                                }
                               </div>
                             }
                           </td>
