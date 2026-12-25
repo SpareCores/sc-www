@@ -57,6 +57,10 @@ Improvements:
 - The Server Prices page is retired: `/server_prices` redirects to the Servers listing,
   which shows a notice about it, and the About Navigator page (`/about/navigator`,
   `/navigator`) redirects to the Navigator overview in the docs (#379)
+- The default columns of the Databases listing fit on screens from 1440 px wide, so the
+  $ Efficiency and Best Price columns are in view: the Engine column (every listed
+  database is PostgreSQL) and the SLA column are hidden until added with Columns, and long
+  names are shortened with an ellipsis, with the full name shown on hover (#381)
 - Long API references in the server table of the Benchmark Coverage page are shortened with
   an ellipsis, with the full one shown on hover (#381)
 - The floating Filters button of the Servers and Databases listings shows only while the

@@ -889,6 +889,12 @@ export class DatabaseListing implements OnInit, OnDestroy {
     );
   }
 
+  getFullName(item: DatabasePKs): string {
+    return this.showAPIReference(item)
+      ? `${item.display_name} | ${item.api_reference}`
+      : item.display_name;
+  }
+
   showTooltip(el: Element | Event, content: string) {
     this.tooltipContent = content;
     const tooltip = this.tooltip.nativeElement;

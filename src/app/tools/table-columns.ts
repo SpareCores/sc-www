@@ -433,7 +433,7 @@ export function buildDatabaseListingColumns(): TableColumn[] {
   return [
     { ...COLUMNS.name, show: true },
     { ...COLUMNS.vendor, show: false },
-    { ...COLUMNS.engine, show: true },
+    { ...COLUMNS.engine, show: false },
     { ...COLUMNS.engineVersions, show: false },
     { ...COLUMNS.wireProtocol, show: false },
     { ...COLUMNS.family, show: false },
@@ -445,7 +445,7 @@ export function buildDatabaseListingColumns(): TableColumn[] {
     { ...COLUMNS.ha, show: false },
     { ...COLUMNS.haStrategy, show: false },
     { ...COLUMNS.maxReadReplicas, show: false },
-    { ...COLUMNS.sla, show: true },
+    { ...COLUMNS.sla, show: false },
     { ...COLUMNS.diskEncryption, show: false },
     { ...COLUMNS.scheduledBackups, show: false },
     { ...COLUMNS.continuousBackups, show: false },

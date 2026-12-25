@@ -124,16 +124,33 @@ describe("DatabaseListing", () => {
     );
   });
 
-  it("shows benchmark columns by default and hides engine versions and ha", () => {
+  it("shows benchmark columns by default and hides engine, sla and ha", () => {
     const shown = component.possibleColumns
       .filter((column) => column.show)
       .map((column) => column.name);
 
     expect(shown).toContain("BENCHMARK");
     expect(shown).toContain("$ EFFICIENCY");
+    expect(shown).not.toContain("ENGINE");
     expect(shown).not.toContain("ENGINE VERSIONS");
+    expect(shown).not.toContain("SLA");
     expect(shown).not.toContain("HA");
     expect(shown).not.toContain("HA STRATEGY");
+  });
+
+  it("adds the API reference to the full name only when it differs", () => {
+    expect(
+      component.getFullName({
+        display_name: "Enterprise db1-15",
+        api_reference: "postgresql-enterprise-db1-15",
+      } as never),
+    ).toBe("Enterprise db1-15 | postgresql-enterprise-db1-15");
+    expect(
+      component.getFullName({
+        display_name: "db.t4g.micro",
+        api_reference: "db.t4g.micro",
+      } as never),
+    ).toBe("db.t4g.micro");
   });
 
   it("formats benchmark scores", () => {
