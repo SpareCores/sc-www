@@ -132,6 +132,8 @@ Fixes:
 - The tooltip of the Static Web Server chart on the Server details page names the file size
   and the number of connections of the hovered bar, instead of showing the number of
   connections as the file size (#381)
+- The maps of the Regions and Vendor details pages follow the width of the window when it
+  is resized or the device is rotated (#381)
 - Pages left open during a site update no longer receive the homepage in place of
   script and style files that the update removed; missing files return a 404 (#379)
 - The Contact page title is spaced from its intro like on other pages (#379)

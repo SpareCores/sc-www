@@ -184,3 +184,62 @@ describe("Regions", () => {
     });
   });
 });
+
+describe("Regions map", () => {
+  const drawnElements: HTMLElement[] = [];
+  const globalScope = window as unknown as { Datamap?: unknown };
+
+  class DatamapStub {
+    constructor(options: { element: HTMLElement }) {
+      drawnElements.push(options.element);
+      options.element.appendChild(document.createElement("svg"));
+    }
+
+    bubbles(): void {}
+  }
+
+  const nextFrames = () =>
+    new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+
+  beforeEach(async () => {
+    drawnElements.length = 0;
+    globalScope.Datamap = DatamapStub;
+
+    await TestBed.configureTestingModule({
+      imports: [Regions],
+      providers: [
+        ...sharedTestingProviders,
+        {
+          provide: KeeperAPI,
+          useValue: {
+            getRegions: () => Promise.resolve({ body: [] }),
+            getVendors: () => Promise.resolve({ body: [] }),
+          },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    delete globalScope.Datamap;
+  });
+
+  it("should redraw the map when its width changes", async () => {
+    const fixture = TestBed.createComponent(Regions);
+    spyOn(fixture.componentInstance, "loadJsScript").and.resolveTo();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await nextFrames();
+
+    expect(drawnElements.length).toBe(1);
+
+    const element = drawnElements[0];
+    element.style.width = "300px";
+    await nextFrames();
+
+    expect(drawnElements.length).toBe(2);
+    expect(element.childElementCount).toBe(1);
+  });
+});
