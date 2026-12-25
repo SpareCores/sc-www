@@ -148,7 +148,8 @@ Fixes:
   sideways on phones (#381)
 - The spec cards of the Server, Database and Vendor details pages show full values and
   links on tablets, instead of cutting off the end (#381)
-- Alibaba Cloud and Vultr have different colors on the map of the Regions page, and charts
+- Every vendor has a clearly different color on the map of the Regions page, where Vultr
+  shared the color of Alibaba Cloud and UpCloud looked like Amazon Web Services, and charts
   with nine or ten series no longer repeat a color (#381)
 - Articles show their reading time right away, instead of "0 mins" until the page has
   loaded (#381)
