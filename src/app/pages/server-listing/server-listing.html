@@ -274,6 +274,8 @@
                     track item.vendor_id + "_" + item.server_id;
                     let i = $index
                   ) {
+                    @let serverName =
+                      item.api_reference.replace("Standard_", "");
                     <tr
                       (click)="openServerDetails(item)"
                       data-ph-capture-attribute-sc-event="server listing route to server details"
@@ -338,7 +340,7 @@
                                 <div
                                   class="text-xs sm:text-sm text-white whitespace-nowrap"
                                 >
-                                  {{ item.api_reference }}
+                                  {{ serverName }}
                                 </div>
                                 <div class="text-xs text-white flex gap-1">
                                   <span>{{ item.vendor_id }}</span>
@@ -718,7 +720,7 @@
                               (tooltipClose)="hideTooltip()"
                               [attr.aria-label]="
                                 'Find alternatives to ' +
-                                item.api_reference +
+                                serverName +
                                 ' in the Advisor'
                               "
                               data-ph-capture-attribute-sc-event="server listing route to advisor"
@@ -747,7 +749,7 @@
                             "
                             (tooltipClose)="hideTooltip()"
                             [attr.aria-label]="
-                              'Show servers similar to ' + item.api_reference
+                              'Show servers similar to ' + serverName
                             "
                             data-ph-capture-attribute-sc-event="server listing route to similar servers"
                             [attr.data-ph-capture-attribute-server-listing-row-vendor]="
@@ -772,9 +774,7 @@
                               showTooltip($event, 'Open server details')
                             "
                             (tooltipClose)="hideTooltip()"
-                            [attr.aria-label]="
-                              'Open details of ' + item.api_reference
-                            "
+                            [attr.aria-label]="'Open details of ' + serverName"
                             data-ph-capture-attribute-sc-event="server listing route to server details"
                             [attr.data-ph-capture-attribute-server-listing-row-vendor]="
                               item.vendor_id

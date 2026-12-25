@@ -157,27 +157,28 @@ describe("ServerListing", () => {
     expect(columnNavArgs.queryParams?.["vcpus_min"]).toBeUndefined();
   });
 
-  it("shows the API reference of a server, not its display name", () => {
+  it("shows the API reference of a server without the Azure prefix, not its display name", () => {
     component.tableColumns = component.possibleColumns.filter(
       (column) => column.type === "name",
     );
     component.servers = [
       {
-        vendor_id: "upcloud",
-        vendor: { vendor_id: "upcloud" },
-        display_name: "Developer plan",
-        api_reference: "DEV-1xCPU-1GB",
+        vendor_id: "azure",
+        vendor: { vendor_id: "azure" },
+        display_name: "Azure plan",
+        api_reference: "Standard_B2ats_v2",
       },
     ] as never;
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
     const link = host.querySelector(
-      'tbody a[href="/server/upcloud/DEV-1xCPU-1GB"]',
+      'tbody a[href="/server/azure/Standard_B2ats_v2"]',
     );
 
-    expect(link?.textContent).toContain("DEV-1xCPU-1GB");
-    expect(link?.textContent).not.toContain("Developer plan");
+    expect(link?.textContent).toContain("B2ats_v2");
+    expect(link?.textContent).not.toContain("Standard_");
+    expect(link?.textContent).not.toContain("Azure plan");
   });
 
   it("opens the filter modal from the floating Filters button once the table has loaded", () => {
