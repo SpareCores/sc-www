@@ -3,6 +3,7 @@ import {
   ChartFromBenchmarkTemplate,
   ChartFromBenchmarkTemplateOptions,
   redisChartTemplateCallbacks,
+  staticWebChartCompareTemplateCallbacks,
   staticWebChartTemplateCallbacks,
 } from "../../../pages/server-details/chartFromBenchmarks";
 import { radarDatasetColors } from "../shared/chart-colors.constants";
@@ -286,9 +287,9 @@ export class BenchmarkMultiBarChartBuilder {
     chartData: MultiBarChartData | undefined,
   ): void {
     chartTemplate.chartData = chartData;
-    this.applyTooltipCallbacks(chartTemplate);
 
     const selectedOption = chartTemplate.options[chartTemplate.selectedOption];
+    this.applyTooltipCallbacks(chartTemplate, selectedOption);
     chartTemplate.chartOptions.scales.y.title.text = selectedOption.YLabel;
     chartTemplate.chartOptions.scales.x.title.text = selectedOption.XLabel;
     chartTemplate.chartOptions.plugins.title.text = selectedOption.title;
@@ -297,10 +298,15 @@ export class BenchmarkMultiBarChartBuilder {
 
   private applyTooltipCallbacks(
     chartTemplate: ChartFromBenchmarkTemplate,
+    selectedOption: ChartFromBenchmarkTemplateOptions,
   ): void {
+    const staticWebCallbacks =
+      selectedOption.scaleField === "size"
+        ? staticWebChartCompareTemplateCallbacks
+        : staticWebChartTemplateCallbacks;
     const callbacks =
       chartTemplate.id === "static_web"
-        ? staticWebChartTemplateCallbacks
+        ? staticWebCallbacks
         : chartTemplate.id === "redis"
           ? redisChartTemplateCallbacks
           : undefined;

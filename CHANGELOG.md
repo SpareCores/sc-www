@@ -129,6 +129,9 @@ Fixes:
   the page instead of a server error (#380)
 - Pages keep a margin on both sides on laptop screens (1280 to 1440 px wide), in line with
   the header, instead of touching the edges of the window (#381)
+- The tooltip of the Static Web Server chart on the Server details page names the file size
+  and the number of connections of the hovered bar, instead of showing the number of
+  connections as the file size (#381)
 - Pages left open during a site update no longer receive the homepage in place of
   script and style files that the update removed; missing files return a 404 (#379)
 - The Contact page title is spaced from its intro like on other pages (#379)
