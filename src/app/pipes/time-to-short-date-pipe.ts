@@ -12,6 +12,7 @@ export class TimeToShortDatePipe implements PipeTransform {
     const date = new Date(value);
     const formattedDate = date.toLocaleDateString("en-US", {
       dateStyle: "medium",
+      timeZone: "UTC",
     });
     return formattedDate;
   }
