@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute } from "@angular/router";
+import { PLATFORM_ID } from "@angular/core";
 import { of } from "rxjs";
 
 import { Article } from "./article";
@@ -71,5 +72,38 @@ describe("Article load failures", () => {
 
     expect(message).toBeNull();
     expect(setNotFound).not.toHaveBeenCalled();
+  });
+});
+
+describe("Article reading time", () => {
+  it("is part of the page rendered on the server", async () => {
+    const words = Array(300).fill("word").join(" ");
+    await TestBed.configureTestingModule({
+      imports: [Article],
+      providers: [
+        ...sharedTestingProviders,
+        { provide: PLATFORM_ID, useValue: "server" },
+        {
+          provide: ActivatedRoute,
+          useValue: { params: of({ id: "test" }) },
+        },
+        {
+          provide: ArticlesApi,
+          useValue: {
+            getArticle: () =>
+              Promise.resolve(
+                `---\ntitle: Test\nteaser: Test\nauthor: Jane Doe\ndate: 2026-12-12\nimage: /test.png\ntags: [test]\n---\n\n${words}`,
+              ),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Article);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain("Read time: 2 mins.");
   });
 });

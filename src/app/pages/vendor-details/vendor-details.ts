@@ -129,6 +129,7 @@ export class VendorDetails implements OnInit, OnDestroy {
   databaseCount = 0;
 
   private bubbleMap: any;
+  private mapResizeObserver?: ResizeObserver;
   private subscription = new Subscription();
 
   ngOnInit() {
@@ -142,6 +143,7 @@ export class VendorDetails implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscription.unsubscribe();
+    this.mapResizeObserver?.disconnect();
     this.SEOHandler.cleanupStructuredData(this.document);
     this.toastService.removeToast(VENDOR_DETAILS_ERROR_TOAST_ID);
   }
@@ -422,35 +424,47 @@ export class VendorDetails implements OnInit, OnDestroy {
       .then(() => this.loadJsScript(SCRIPT_PATH3))
       .then(() => {
         const element = this.document.getElementById("vendor_datamapdiv");
-        if (!element || !this.vendor) {
+        if (!element || !this.vendor || this.destroyRef.destroyed) {
           return;
         }
 
-        element.innerHTML = "";
-
-        this.bubbleMap = new Datamap({
-          element,
-          geographyConfig: {
-            popupOnHover: false,
-            highlightOnHover: false,
-          },
-          bubblesConfig: {
-            fillOpacity: 1,
-            borderOpacity: 0,
-            highlightFillColor: VENDOR_MAP_COLOR,
-            highlightBorderOpacity: 0,
-          },
-          fills: {
-            defaultFill: chartColors["sky-975"],
-            [this.vendor.vendor_id]: VENDOR_MAP_COLOR,
-          },
-        });
-
-        this.generateBubbles();
+        this.mapResizeObserver?.disconnect();
+        this.mapResizeObserver = new ResizeObserver(() =>
+          this.drawMap(element),
+        );
+        this.mapResizeObserver.observe(element);
       })
       .catch((error) => {
         console.error(error);
       });
+  }
+
+  private drawMap(element: HTMLElement) {
+    if (!this.vendor) {
+      return;
+    }
+
+    element.innerHTML = "";
+
+    this.bubbleMap = new Datamap({
+      element,
+      geographyConfig: {
+        popupOnHover: false,
+        highlightOnHover: false,
+      },
+      bubblesConfig: {
+        fillOpacity: 1,
+        borderOpacity: 0,
+        highlightFillColor: VENDOR_MAP_COLOR,
+        highlightBorderOpacity: 0,
+      },
+      fills: {
+        defaultFill: chartColors["sky-975"],
+        [this.vendor.vendor_id]: VENDOR_MAP_COLOR,
+      },
+    });
+
+    this.generateBubbles();
   }
 
   private generateBubbles() {

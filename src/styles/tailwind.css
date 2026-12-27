@@ -90,13 +90,14 @@
   padding-right: max(--spacing(2), env(safe-area-inset-right));
 
   @media (width >= theme(--breakpoint-lg)) {
-    padding-left: max(--spacing(6), env(safe-area-inset-left));
-    padding-right: max(--spacing(6), env(safe-area-inset-right));
-  }
-
-  @media (width >= theme(--breakpoint-xl)) {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    padding-left: max(
+      --spacing(6) - max(0px, (100vw - 1400px) / 2),
+      env(safe-area-inset-left)
+    );
+    padding-right: max(
+      --spacing(6) - max(0px, (100vw - 1400px) / 2),
+      env(safe-area-inset-right)
+    );
   }
 }
 

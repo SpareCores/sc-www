@@ -53,8 +53,24 @@
   @apply mb-2;
 }
 
+:host ::ng-deep .sc-prose ul > li {
+  @apply list-disc;
+}
+
+:host ::ng-deep .sc-prose ol > li {
+  @apply list-decimal;
+}
+
+:host ::ng-deep .sc-prose :not(pre) > code {
+  overflow-wrap: break-word;
+}
+
 :host ::ng-deep .sc-prose img.zoomin {
   cursor: zoom-in;
+}
+
+:host ::ng-deep .sc-prose table {
+  @apply mx-auto mb-2 block w-fit max-w-full overflow-auto;
 }
 
 :host ::ng-deep .sc-prose table thead {

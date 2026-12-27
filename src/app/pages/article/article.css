@@ -11,14 +11,6 @@ div.giscus {
   margin-top: 35px;
 }
 
-:host ::ng-deep .sc-prose ul li {
-  @apply list-disc;
-}
-
-:host ::ng-deep .sc-prose ol li {
-  @apply list-decimal;
-}
-
 :host ::ng-deep .sc-prose li {
   @apply text-sm sm:text-lg;
   @apply my-1;
@@ -44,15 +36,6 @@ div.giscus {
 :host ::ng-deep .sc-prose div.code-toolbar {
   width: calc(100% - 20px);
   margin: 0px 10px;
-}
-
-:host ::ng-deep .sc-prose table {
-  @apply mx-auto;
-  @apply mb-2;
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  overflow: auto;
 }
 
 :host ::ng-deep .sc-prose table tbody tr td {

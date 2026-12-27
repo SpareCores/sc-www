@@ -11,8 +11,9 @@ detail page. For servers, you can also start from the
 
 1. Open the Servers or Databases listing.
 2. Select the checkboxes for at least two servers or databases.
-3. Select **Compare (N)**, for example **Compare (3)**, in the bar that
-   appears at the bottom of the page, next to **Clear**.
+3. Select the compare icon in the site header, which appears once two servers
+   or two databases are selected, then select **Compare Servers** or
+   **Compare Databases**.
 
 Guests can compare up to four servers, and separately up to four databases,
 at a time. The listing disables further selection when the guest limit is
@@ -30,8 +31,9 @@ select **Compare Servers** or **Compare Databases**.
 ### From the Advisor
 
 In the Advisor, select **Compare baseline**, select the checkboxes of one or
-more recommendations, and select **Compare (N)**. The comparison shows the
-baseline next to the selected servers. See
+more recommendations, and select **Compare Servers** from the compare icon in
+the site header. The comparison shows the baseline next to the selected
+servers. See
 [Compare a recommendation with the baseline](./advisor.md#compare-a-recommendation-with-the-baseline).
 
 ## Read a comparison

@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   OnInit,
   PLATFORM_ID,
   Renderer2,
@@ -64,6 +65,7 @@ export class Regions implements OnInit {
   private renderer = inject(Renderer2);
   private API = inject(KeeperAPI);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
   breadcrumbs: BreadcrumbSegment[] = [
     {
@@ -123,34 +125,47 @@ export class Regions implements OnInit {
         .then(() => this.loadJsScript(SCRIPT_PATH3))
         .then(() => Promise.all([regionsLoaded, vendorsLoaded]))
         .then(() => {
-          let element = this.document.getElementById("datamapdiv");
+          const element = this.document.getElementById("datamapdiv");
+          if (!element || this.destroyRef.destroyed) {
+            return;
+          }
 
-          let fills: any = {
-            defaultFill: chartColors["sky-975"],
-          };
-
-          this.vendors.forEach((vendor) => {
-            fills[vendor.vendor_id] = vendor.color;
-          });
-
-          this.bubble_map = new Datamap({
-            element: element,
-            geographyConfig: {
-              popupOnHover: false,
-              highlightOnHover: false,
-            },
-            bubblesConfig: {
-              fillOpacity: 1,
-              borderOpacity: 0,
-              highlightFillColor: chartColors["emerald-400"],
-              highlightBorderOpacity: 0,
-            },
-            fills: fills,
-          });
-
-          this.generateBubbles();
+          const resizeObserver = new ResizeObserver(() =>
+            this.drawMap(element),
+          );
+          resizeObserver.observe(element);
+          this.destroyRef.onDestroy(() => resizeObserver.disconnect());
         });
     }
+  }
+
+  private drawMap(element: HTMLElement) {
+    element.innerHTML = "";
+
+    let fills: any = {
+      defaultFill: chartColors["sky-975"],
+    };
+
+    this.vendors.forEach((vendor) => {
+      fills[vendor.vendor_id] = vendor.color;
+    });
+
+    this.bubble_map = new Datamap({
+      element: element,
+      geographyConfig: {
+        popupOnHover: false,
+        highlightOnHover: false,
+      },
+      bubblesConfig: {
+        fillOpacity: 1,
+        borderOpacity: 0,
+        highlightFillColor: chartColors["emerald-400"],
+        highlightBorderOpacity: 0,
+      },
+      fills: fills,
+    });
+
+    this.generateBubbles();
   }
 
   public loadJsScript(src: string): Promise<void> {

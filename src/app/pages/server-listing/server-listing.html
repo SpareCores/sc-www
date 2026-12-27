@@ -274,6 +274,8 @@
                     track item.vendor_id + "_" + item.server_id;
                     let i = $index
                   ) {
+                    @let serverName =
+                      item.api_reference.replace("Standard_", "");
                     <tr
                       (click)="openServerDetails(item)"
                       data-ph-capture-attribute-sc-event="server listing route to server details"
@@ -336,17 +338,9 @@
                                 "
                               >
                                 <div
-                                  class="text-xs sm:text-sm text-white flex gap-1"
+                                  class="text-xs sm:text-sm text-white whitespace-nowrap"
                                 >
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.display_name }}
-                                  </span>
-                                  @if (showAPIReference(item)) {
-                                    <span class="text-emerald-400">|</span>
-                                    <span class="whitespace-nowrap"
-                                      >{{ item.api_reference }}
-                                    </span>
-                                  }
+                                  {{ serverName }}
                                 </div>
                                 <div class="text-xs text-white flex gap-1">
                                   <span>{{ item.vendor_id }}</span>
@@ -364,22 +358,17 @@
                                 item.cpu_architecture
                               }})
                             </div>
-                            <div class="flex gap-1">
+                            @let isSharedCpu =
+                              item.cpu_allocation &&
+                              item.cpu_allocation !== "Dedicated";
+                            <div class="whitespace-nowrap text-xs text-white">
                               @if (item.cpu_cores && item.cpu_speed) {
-                                <div class="text-xs text-white flex gap-1">
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.cpu_cores }} cores &#64;
-                                    {{ item.cpu_speed }} GHz</span
-                                  >
-                                </div>
+                                {{ item.cpu_cores }}
+                                {{ isSharedCpu ? "×" : "cores @" }}
+                                {{ item.cpu_speed }} GHz
                               }
-                              @if (
-                                item.cpu_allocation &&
-                                item.cpu_allocation !== "Dedicated"
-                              ) {
-                                <div class="text-xs text-white flex gap-1">
-                                  <span>({{ item.cpu_allocation }})</span>
-                                </div>
+                              @if (isSharedCpu) {
+                                ({{ item.cpu_allocation }})
                               }
                             </div>
                           </td>
@@ -475,19 +464,18 @@
                             <div class="text-xs sm:text-sm text-white">
                               {{ getMemory(item) }}
                             </div>
-                            @if (item.memory_speed) {
-                              <div class="text-xs text-white flex gap-1">
-                                @if (!item.memory_generation) {
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.memory_speed }} MHz</span
-                                  >
-                                }
-                                @if (item.memory_generation) {
-                                  <span class="whitespace-nowrap"
-                                    >{{ item.memory_speed }} MHz ({{
-                                      item.memory_generation
-                                    }})</span
-                                  >
+                            @if (item.memory_speed || item.memory_generation) {
+                              <div class="whitespace-nowrap text-xs text-white">
+                                @if (
+                                  item.memory_speed && item.memory_generation
+                                ) {
+                                  {{ item.memory_generation }}-{{
+                                    item.memory_speed
+                                  }}
+                                } @else if (item.memory_speed) {
+                                  {{ item.memory_speed }} MHz
+                                } @else {
+                                  {{ item.memory_generation }}
                                 }
                               </div>
                             }
@@ -705,7 +693,7 @@
                       }
                       <td class="pr-0">
                         <div
-                          class="flex items-center justify-end gap-3"
+                          class="flex items-center justify-end gap-3 lg:gap-2"
                           (click)="$event.stopPropagation()"
                         >
                           @if (item.selected_benchmark_score) {
@@ -726,7 +714,7 @@
                               (tooltipClose)="hideTooltip()"
                               [attr.aria-label]="
                                 'Find alternatives to ' +
-                                item.display_name +
+                                serverName +
                                 ' in the Advisor'
                               "
                               data-ph-capture-attribute-sc-event="server listing route to advisor"
@@ -739,7 +727,7 @@
                             >
                               <svg
                                 lucideBot
-                                class="h-6 w-6 text-emerald-400"
+                                class="size-6 text-emerald-400 lg:size-5"
                               ></svg>
                             </a>
                           }
@@ -755,7 +743,7 @@
                             "
                             (tooltipClose)="hideTooltip()"
                             [attr.aria-label]="
-                              'Show servers similar to ' + item.display_name
+                              'Show servers similar to ' + serverName
                             "
                             data-ph-capture-attribute-sc-event="server listing route to similar servers"
                             [attr.data-ph-capture-attribute-server-listing-row-vendor]="
@@ -767,10 +755,11 @@
                           >
                             <svg
                               lucidePcCase
-                              class="h-6 w-6 text-emerald-400"
+                              class="size-6 text-emerald-400 lg:size-5"
                             ></svg>
                           </a>
                           <a
+                            class="-ml-1.5"
                             routerLink="/server/{{ item.vendor.vendor_id }}/{{
                               item.api_reference
                             }}"
@@ -780,9 +769,7 @@
                               showTooltip($event, 'Open server details')
                             "
                             (tooltipClose)="hideTooltip()"
-                            [attr.aria-label]="
-                              'Open details of ' + item.display_name
-                            "
+                            [attr.aria-label]="'Open details of ' + serverName"
                             data-ph-capture-attribute-sc-event="server listing route to server details"
                             [attr.data-ph-capture-attribute-server-listing-row-vendor]="
                               item.vendor_id
@@ -796,7 +783,7 @@
                           >
                             <svg
                               lucideChevronRight
-                              class="h-6 w-6 text-emerald-400"
+                              class="size-6 text-emerald-400 lg:size-5"
                             ></svg>
                           </a>
                         </div>

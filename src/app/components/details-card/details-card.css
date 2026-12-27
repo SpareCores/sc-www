@@ -65,6 +65,10 @@
   margin-bottom: 0.25rem;
 }
 
+.property_value ::ng-deep a {
+  @apply wrap-anywhere;
+}
+
 .sc-kv-table thead th,
 .sc-kv-table tbody td {
   @apply px-0 md:px-5;
@@ -85,5 +89,5 @@
 }
 
 .sc-kv-table tbody td.sc-kv-table__label {
-  @apply w-px pr-4 whitespace-nowrap md:w-62.5 md:pr-5 md:whitespace-normal;
+  @apply w-px pr-4 whitespace-nowrap md:w-9/20 lg:w-62.5 md:pr-5 md:whitespace-normal;
 }

@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import {
   redisChartTemplate,
   staticWebChartCompareTemplate,
+  staticWebChartTemplate,
 } from "../../../pages/server-details/chartFromBenchmarks";
 import { barChartOptionsTemplate } from "../../../pages/server-details/chartOptions";
 import {
@@ -160,6 +161,46 @@ describe("BenchmarkMultiBarChartBuilder", () => {
         "1 concurrent pipelined requests",
       ),
     );
+  });
+
+  it("names the file size and the connections in static web details tooltips", () => {
+    const chartTemplate = JSON.parse(JSON.stringify(staticWebChartTemplate));
+
+    service.syncDetailsChart(chartTemplate, [
+      {
+        benchmark_id: "static_web:rps",
+        benchmarks: [
+          {
+            benchmark_id: "static_web:rps",
+            config: { size: "1k", connections_per_vcpus: 4 },
+            score: 100,
+          },
+        ],
+      },
+    ]);
+
+    const title = chartTemplate.chartOptions.plugins.tooltip.callbacks.title([
+      { label: "4", dataset: chartTemplate.chartData.datasets[0] },
+    ]);
+
+    expect(title).toEqual(["1 KiB file size", "4 connections per vCPU"]);
+  });
+
+  it("names the server and the file size in static web compare tooltips", () => {
+    const chartTemplate = JSON.parse(
+      JSON.stringify(staticWebChartCompareTemplate),
+    );
+
+    service.syncCompareChart(chartTemplate, [], []);
+
+    const title = chartTemplate.chartOptions.plugins.tooltip.callbacks.title([
+      {
+        label: "16k",
+        dataset: { serverTooltipIdentity: "m7g.large by aws" },
+      },
+    ]);
+
+    expect(title).toEqual(["m7g.large by aws", "16 KiB file size"]);
   });
 
   it("uses template chart options for static web compare charts", () => {

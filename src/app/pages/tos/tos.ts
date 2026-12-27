@@ -22,6 +22,7 @@ import {
 } from "rxjs";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { NotFoundMessage } from "../../components/not-found-message/not-found-message";
+import { SeoHandler } from "../../services/seo-handler";
 
 interface LegalArticleMeta {
   title: string;
@@ -59,6 +60,7 @@ export class TOS implements OnInit {
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
   private markdownService = inject(MarkdownService);
+  private SEOHandler = inject(SeoHandler);
 
   readonly defaultBreadcrumbs: BreadcrumbSegment[] = [
     { name: "Home", url: "/" },
@@ -131,6 +133,12 @@ export class TOS implements OnInit {
 
         if (result.type === "success") {
           this.article = result.article;
+          const title = result.article.meta.title;
+          this.SEOHandler.updateTitleAndMetaTags(
+            `${title} - Spare Cores`,
+            `Legal documents of Spare Cores: ${title}.`,
+            `legal, ${title}`,
+          );
           return;
         }
 

@@ -1,7 +1,6 @@
 @reference "../../../styles/tailwind.css";
 
 :host ::ng-deep .sc-prose li {
-  @apply list-disc;
   @apply text-lg;
   @apply my-1;
   @apply ml-8;
@@ -22,11 +21,6 @@
 :host ::ng-deep .sc-prose code {
   @apply bg-secondary;
   padding: 2px 5px;
-}
-
-:host ::ng-deep .sc-prose table {
-  @apply mx-auto;
-  @apply mb-2;
 }
 
 :host ::ng-deep .sc-prose table tbody tr td {
