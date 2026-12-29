@@ -5,6 +5,7 @@ date: "2026-09-15"
 conference: "posit::conf(2026)"
 conference_url: "https://conf.posit.co/2026"
 conference_talk_slides: "/assets/slides/posit-conf-2026.html#/coverslide"
+conference_talk_video: "https://www.youtube.com/watch?v=chZDW1L87Ww"
 location: "Houston, TX, USA"
 revealjs-plugins:
   - boxoverlay
