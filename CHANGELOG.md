@@ -21,6 +21,7 @@ Improvements:
 - The Articles page says when no article matches the tag or author in its URL, instead of
   staying empty (#382)
 - The icons in the footer show their names on hover (#382)
+- The Workloads item of the Docs menu has a gauge icon, as in the documentation (#382)
 
 ## December 2026
 
