@@ -16,11 +16,13 @@ import {
   KeeperText,
   keeperText,
 } from "./src/server/keeper-text";
+import { llmsFullTxt, llmsTxt } from "./src/server/llms-txt";
 import {
   frontMatter,
   pageMarkdown,
   SITE_URL,
 } from "./src/server/page-markdown";
+import type { ArticleMeta } from "./src/app/services/articles-api";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import handlebars from "handlebars";
@@ -605,7 +607,7 @@ export function app(): express.Express {
     markdown: string,
     canonicalLink: string,
   ) => {
-    res.setHeader("Link", canonicalLink);
+    res.setHeader("Link", `${canonicalLink}, </llms.txt>; rel="describedby"`);
     res.type("text/markdown").send(markdown);
   };
 
@@ -684,6 +686,35 @@ export function app(): express.Express {
         sendMarkdown(res, markdown, canonicalLink(page));
       },
     );
+  });
+
+  const readArticles = (): ArticleMeta[] =>
+    JSON.parse(
+      readFileSync(
+        join(browserDistFolder, "assets/articles/all.json"),
+        "utf-8",
+      ),
+    );
+
+  server.get("/llms.txt", (req, res) => {
+    res.type("text/plain").send(llmsTxt(readArticles()));
+  });
+
+  let llmsFull: Promise<string> | null = null;
+
+  server.get("/llms-full.txt", (req, res, next) => {
+    llmsFull ??= llmsFullTxt(readArticles(), (url) =>
+      renderMarkdown(req, null, url),
+    ).catch((err) => {
+      llmsFull = null;
+      throw err;
+    });
+    llmsFull
+      .then((content) => res.type("text/plain").send(content))
+      .catch((err) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        next(err);
+      });
   });
 
   // All regular routes use the Angular engine

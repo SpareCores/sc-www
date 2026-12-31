@@ -2,6 +2,9 @@
 
 New features:
 
+- [`/llms.txt`](https://sparecores.com/llms.txt) for AI agents: an index of the site with
+  links to its pages in Markdown, and `/llms-full.txt` with the text of the homepage, the
+  about pages and all articles in one file (#382)
 - Markdown versions of the pages at their URL plus `.md`, e.g.
   `/server/aws/m7g.2xlarge.md`: servers, databases, vendors, regions, storage and traffic
   prices, the listings with their filters, the featured views, curated and custom

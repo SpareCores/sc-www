@@ -5,6 +5,7 @@
 #   API: https://keeper.sparecores.net (OpenAPI: /openapi.json)
 #   Full dataset as SQLite: https://docs.sparecores.com/sqlite
 #     (Markdown: https://docs.sparecores.com/sqlite.md)
+#   Site index for LLMs: https://sparecores.com/llms.txt
 #   Docs index for LLMs: https://docs.sparecores.com/llms.txt
 
 User-agent: *
