@@ -4,7 +4,7 @@ import { CommonEngine } from "@angular/ssr/node";
 import express from "express";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import { setTimeout as setTimeoutPromise } from "node:timers/promises";
+import { once } from "node:events";
 import bootstrap from "./src/main.server";
 import {
   RENDERED_DOCUMENT_HANDLER,
@@ -705,17 +705,23 @@ export function app(): express.Express {
     res.type("text/plain").send(llmsTxt(readArticles()));
   });
 
+  const buildLlmsFull = (req: express.Request): Promise<string> => {
+    const deadline = AbortSignal.timeout(LLMS_FULL_TIMEOUT_MS);
+    return Promise.race([
+      llmsFullTxt(readArticles(), async (url) => {
+        deadline.throwIfAborted();
+        return renderMarkdown(req, null, url, fullTextEntry);
+      }),
+      once(deadline, "abort").then(() => {
+        throw deadline.reason;
+      }),
+    ]);
+  };
+
   let llmsFull: Promise<string> | null = null;
 
   server.get("/llms-full.txt", (req, res, next) => {
-    llmsFull ??= Promise.race([
-      llmsFullTxt(readArticles(), (url) =>
-        renderMarkdown(req, null, url, fullTextEntry),
-      ),
-      setTimeoutPromise(LLMS_FULL_TIMEOUT_MS, null, { ref: false }).then(() => {
-        throw new Error("Building llms-full.txt timed out");
-      }),
-    ]).catch((err) => {
+    llmsFull ??= buildLlmsFull(req).catch((err) => {
       llmsFull = null;
       throw err;
     });
