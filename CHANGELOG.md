@@ -27,6 +27,8 @@ Improvements:
 
 Fixes:
 
+- The processor and GPU filters of the Servers listing no longer offer options that always
+  end in an error, such as the `ARM` processor family (#382)
 - The SQL queries on the Server Compare Guide work with the current database schema (#382)
 
 ## December 2026
