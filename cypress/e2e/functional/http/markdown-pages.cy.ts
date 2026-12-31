@@ -37,6 +37,7 @@ describe("llms.txt", () => {
       expect(response.body).to.contain(
         `\n\nSource: ${SITE_URL}/article/pre-seed\n`,
       );
+      expect(response.body).to.match(/^- \d+ providers$/m);
       expect(response.body).not.to.contain("About the author");
     });
   });
