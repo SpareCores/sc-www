@@ -39,7 +39,7 @@ This was probably the most significant release of the year. We shipped the [`res
 
 The initial `procfs` implementation was quick to put together, but only worked on Linux. Thanks to inbound requests, we added a `psutil` fallback that made it work on macOS and Windows as well, which matters because data scientists often develop locally and deploy to cloud.
 
-<img src="/assets/images/resource_tracker/resource-usage-cpu.webp" alt="CPU Usage section of the Resource Tracker card: line chart of the CPU usage of the task and the server over 8 seconds, both peaking at around 6 vCPUs." style="padding: 30px 0px 30px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-cpu.webp" alt="CPU Usage section of the Resource Tracker card: line chart of the CPU usage of the task and the server over 8 seconds, both with a single peak in the middle." style="padding: 30px 0px 30px 30px;">
 
 The Metaflow integration came in the same release: add a single `@track_resources` decorator to any step and you get a full resource usage card with cloud recommendations in your Metaflow run report. Thanks to Ville Tuulos from <a href="https://outerbounds.com" target="_blank" rel="noopener">Outerbounds</a> for the early conversation that pushed us to prioritize this.
 

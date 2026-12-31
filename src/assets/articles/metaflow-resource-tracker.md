@@ -175,7 +175,7 @@ automated cloud resource recommendations, allowing you to focus on your core
 business.
 
 The `resource-tracker` package already provides this Metaflow extension, so
-making use of it is as simple as adding the `@resource_tracker` decorator to
+making use of it is as simple as adding the `@track_resources` decorator to
 your steps:
 
 <pre class="line-numbers" data-line="3,12"><code class="language-python">
@@ -246,7 +246,7 @@ screenshots):
 
 - Line charts showing the CPU, memory, GPU, disk, and traffic usage over time.
 
-<img src="/assets/images/resource_tracker/resource-usage-cpu.webp" alt="CPU Usage section of the Resource Tracker card: line chart of the CPU usage of the task and the server over 8 seconds, both peaking at around 6 vCPUs." style="padding: 30px 0px 30px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-cpu.webp" alt="CPU Usage section of the Resource Tracker card: line chart of the CPU usage of the task and the server over 8 seconds, both with a single peak in the middle." style="padding: 30px 0px 30px 30px;">
 
 - Aggregated resource usage analysis of the most recent run, enhanced with
   historical data from the last five successful runs.

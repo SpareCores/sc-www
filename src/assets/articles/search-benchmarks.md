@@ -47,7 +47,7 @@ Clicking on the "BENCHMARK" column header will toggle sorting the table by the s
     alt="Screenshot of the Server search page on the Spare Cores website showing the 'BENCHMARK' column with the selected benchmark score for each server."
     src="/assets/images/blog/select-benchmark-sort.webp"/>
 </div>
-<p style="margin: 0px 50px 20px 50px; text-align: center; color: #999;"><a href="/servers?vcpus_max=4&order_by=selected_benchmark_score_per_price&order_dir=desc&columns=1203208&benchmark=eyJpZCI6InN0YXRpY193ZWI6cnBzLWV4dHJhcG9sYXRlZCIsImNvbmZpZyI6IntcImNvbm5lY3Rpb25zX3Blcl92Y3B1c1wiOiAxNi4wLCBcImZyYW1ld29ya192ZXJzaW9uXCI6IFwiYmluc2VydmUgMC4yLjEsIHdyayA0LjIuMFwiLCBcInNpemVcIjogXCI1MTJrXCJ9In0%3D" target="_new">Search for max 4vCPUs servers, sorted by the highest static web serving (extrapolated) speed you can get for a dollar</a></p>
+<p style="margin: 0px 50px 20px 50px; text-align: center; color: #999;"><a href="/servers?vcpus_max=4&order_by=selected_benchmark_score_per_price&order_dir=desc&columns=1203208&benchmark=eyJpZCI6InN0YXRpY193ZWI6cnBzLWV4dHJhcG9sYXRlZCIsImNvbmZpZyI6IntcImNvbm5lY3Rpb25zX3Blcl92Y3B1c1wiOiAxNi4wLCBcInNpemVcIjogXCI1MTJrXCJ9In0%3D" target="_new">Search for max 4vCPUs servers, sorted by the highest static web serving (extrapolated) speed you can get for a dollar</a></p>
 
 And of course, you can compare any number of selected servers with much more details by marking the related checkboxes in the table and then clicking on the "Compare" button. An example chart embedded from that page for static web serving on three hyperscaler servers:
 
