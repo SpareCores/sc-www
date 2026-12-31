@@ -496,9 +496,15 @@ export function app(): express.Express {
     }
     // point canonical and og:url to the listing instead of the homepage
     const path = req.path.toLowerCase().replace(/\/$/, "");
+    const markdown = markdownPath(req.originalUrl);
     const html = csrIndexHtml
       .replace(canonicalTag, `$1${path}$2`)
-      .replace(/(<meta property="og:url" content="[^"]*)(">)/, `$1${path}$2`);
+      .replace(/(<meta property="og:url" content="[^"]*)(">)/, `$1${path}$2`)
+      .replace("</head>", (head) =>
+        markdown
+          ? `<link rel="alternate" type="text/markdown" href="${handlebars.escapeExpression(markdown)}">${head}`
+          : head,
+      );
     res.type("html").send(html);
   });
 

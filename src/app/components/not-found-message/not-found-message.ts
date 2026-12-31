@@ -1,4 +1,11 @@
-import { Component, inject, input, OnDestroy, OnInit } from "@angular/core";
+import {
+  Component,
+  DOCUMENT,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+} from "@angular/core";
 import { Button } from "../button/button";
 import { PageHeader } from "../page-header/page-header";
 import { ResponseStatus } from "../../services/response-status";
@@ -13,6 +20,7 @@ import { SeoHandler } from "../../services/seo-handler";
 export class NotFoundMessage implements OnInit, OnDestroy {
   private responseStatus = inject(ResponseStatus);
   private SEOHandler = inject(SeoHandler);
+  private document = inject(DOCUMENT);
 
   readonly title = input("Page Not Found");
   readonly description = input(
@@ -29,6 +37,7 @@ export class NotFoundMessage implements OnInit, OnDestroy {
       "",
     );
     this.SEOHandler.setNoFollow();
+    this.SEOHandler.removeMarkdownLink(this.document);
   }
 
   ngOnDestroy() {

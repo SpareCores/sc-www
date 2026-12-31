@@ -31,6 +31,7 @@ import { Header } from "./layout/header/header";
 import { Analytics } from "./services/analytics";
 import { AuthState } from "./core/auth";
 import { NeetoCal } from "./services/neeto-cal";
+import { SeoHandler } from "./services/seo-handler";
 
 const PROMO_BANNER_DISMISSAL_STORAGE_PREFIX = "sc-promo-banner-dismissed-v1";
 
@@ -55,6 +56,7 @@ export class App implements OnInit, OnDestroy {
   private analytics = inject(Analytics);
   private metaTagService = inject(Meta);
   private neetoCalService = inject(NeetoCal);
+  private seoHandler = inject(SeoHandler);
   protected readonly auth = inject(AuthState);
 
   title = "sc-www";
@@ -88,6 +90,10 @@ export class App implements OnInit, OnDestroy {
 
         this.analytics.trackEvent("pageView", {});
         this.updateCanonical(canonicalUrl.toLowerCase());
+        this.seoHandler.updateMarkdownLink(
+          this.document,
+          event.urlAfterRedirects,
+        );
       }),
     );
   }

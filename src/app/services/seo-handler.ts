@@ -3,6 +3,7 @@ import { Injectable, PLATFORM_ID, inject } from "@angular/core";
 import { Meta, Title } from "@angular/platform-browser";
 import { Request } from "express";
 import { REQUEST } from "../../express.tokens";
+import { markdownPath } from "../tools/markdown-path";
 
 @Injectable({
   providedIn: "root",
@@ -39,6 +40,25 @@ export class SeoHandler {
       { property: "og:url", content: canonicalUrl },
       "property='og:url'",
     );
+  }
+
+  public updateMarkdownLink(document: Document, pagePath: string) {
+    this.removeMarkdownLink(document);
+    const href = markdownPath(pagePath);
+    if (!href) {
+      return;
+    }
+    const element = document.createElement("link");
+    element.setAttribute("rel", "alternate");
+    element.setAttribute("type", "text/markdown");
+    element.setAttribute("href", href);
+    document.head.appendChild(element);
+  }
+
+  public removeMarkdownLink(document: Document) {
+    document
+      .querySelector("link[rel='alternate'][type='text/markdown']")
+      ?.remove();
   }
 
   public updateTitleAndMetaTags(

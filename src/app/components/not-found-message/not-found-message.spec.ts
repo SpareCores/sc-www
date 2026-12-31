@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { sharedTestingProviders } from "../../../testing/testbed.providers";
 import { ResponseStatus } from "../../services/response-status";
+import { SeoHandler } from "../../services/seo-handler";
 import { NotFoundMessage } from "./not-found-message";
 
 describe("NotFoundMessage", () => {
@@ -46,5 +47,17 @@ describe("NotFoundMessage", () => {
     fixture.destroy();
 
     expect(robots()).toContain("index, follow");
+  });
+
+  it("removes the link to the Markdown version of the page", () => {
+    TestBed.inject(SeoHandler).updateMarkdownLink(document, "/article/missing");
+
+    TestBed.createComponent(NotFoundMessage).detectChanges();
+
+    expect(
+      document.head.querySelector(
+        "link[rel='alternate'][type='text/markdown']",
+      ),
+    ).toBeNull();
   });
 });
