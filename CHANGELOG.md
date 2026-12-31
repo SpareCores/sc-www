@@ -5,6 +5,12 @@ New features:
 - Family and Series filters in the Servers and Databases listings, e.g. `m7g` or
   `General Purpose` (#382)
 
+Improvements:
+
+- FAQs of the Server details page: separate on-demand and spot prices, the number of
+  regions and zones instead of the number of prices, and all other sizes of the series
+  (#382)
+
 ## December 2026
 
 New features:

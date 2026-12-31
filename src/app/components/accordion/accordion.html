@@ -67,6 +67,7 @@
           }
           @if (item.html) {
             <span
+              class="[&_a]:underline [&_a]:decoration-dotted [&_a:hover]:text-gray-500"
               [attr.itemprop]="useFaqSchema() ? 'text' : null"
               [innerHTML]="item.html"
             ></span>

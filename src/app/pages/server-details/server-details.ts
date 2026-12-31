@@ -27,6 +27,7 @@ import {
   ServerPKs,
   Status,
   Storage,
+  ServerFaq,
 } from "../../../../sdk/data-contracts";
 import { Accordion, AccordionItem } from "../../components/accordion/accordion";
 import {
@@ -47,7 +48,6 @@ import { DetailsHeader } from "../../components/details-header/details-header";
 import { DetailsHeaderScore } from "../../components/details-header/details-header.types";
 import { DetailsCardSection } from "../../components/details-card/details-card.types";
 import { Dropdown } from "../../directives/dropdown";
-import { CountryIdtoNamePipe } from "../../pipes/country-idto-name-pipe";
 import { AcceleratorCountPipe } from "../../pipes/accelerator-count-pipe";
 import { formatStorageSize } from "../../pipes/pipe-utils";
 import { Analytics } from "../../services/analytics";
@@ -75,7 +75,6 @@ import {
   staticWebChartTemplate,
 } from "./chartFromBenchmarks";
 import { barChartDataEmpty, barChartOptions } from "./chartOptions";
-import { buildServerFaqs } from "./server-details-faqs";
 import {
   BURSTABLE_INSTANCE_WARNING_BODY,
   BURSTABLE_INSTANCE_WARNING_TITLE,
@@ -95,6 +94,19 @@ import {
 
 function createEmptyBarChartData(): ChartData<"bar"> {
   return JSON.parse(JSON.stringify(barChartDataEmpty));
+}
+
+function toAccordionItem(faq: ServerFaq): AccordionItem {
+  return {
+    title: faq.question,
+    content: faq.answer,
+    html: faq.answer_html
+      .replaceAll('href="https://sparecores.com/', 'href="/')
+      .replaceAll(
+        'href="https://',
+        'target="_blank" rel="noopener" href="https://',
+      ),
+  };
 }
 
 @Component({
@@ -158,8 +170,6 @@ export class ServerDetails implements OnInit, OnDestroy {
   lstopoSvgWidth: number = 0;
   private lstopoLoaded: Promise<void> = Promise.resolve();
   private resolveLstopoLoaded: () => void = () => {};
-  serverZones: string[] = [];
-  serverRegions: string[] = [];
 
   breadcrumbs: BreadcrumbSegment[] = [
     { name: "Home", url: "/" },
@@ -250,7 +260,6 @@ export class ServerDetails implements OnInit, OnDestroy {
   private visibilityChangeHandler: (() => void) | null = null;
 
   ngOnInit() {
-    const countryIdtoNamePipe = new CountryIdtoNamePipe();
     this.subscription.add(
       this.route.params.subscribe((params) => {
         this.loadAbortController?.abort();
@@ -271,6 +280,15 @@ export class ServerDetails implements OnInit, OnDestroy {
           this.viewportScroller.scrollToPosition([0, 0]);
         }
         this.toastService.removeToast(SERVER_DETAILS_ERROR_TOAST_ID);
+
+        this.keeperAPI
+          .getServerFaq(vendor, id, { signal: loadAbortController.signal })
+          .then((response) => {
+            if (loadId === this.serverLoadId) {
+              this.faqs = (response?.body ?? []).map(toAccordionItem);
+            }
+          })
+          .catch(() => {});
 
         const serverRequest = this.keeperAPI.getServerV2(vendor, id, {
           signal: loadAbortController.signal,
@@ -378,20 +396,6 @@ export class ServerDetails implements OnInit, OnDestroy {
                 this.serverDetails.min_price && this.serverDetails.score
                   ? this.serverDetails.score / this.serverDetails.min_price
                   : this.serverDetails.score || 0;
-
-              // list all regions where the server is available
-              this.serverDetails.prices?.forEach(
-                (price: ExtendedServerPrice) => {
-                  if (!price.zone || !price.region) {
-                    return;
-                  }
-
-                  this.serverZones.push(price.zone.display_name);
-                  if (!this.serverRegions.includes(price.region.display_name)) {
-                    this.serverRegions.push(price.region.display_name);
-                  }
-                },
-              );
 
               this.breadcrumbs = [
                 { name: "Home", url: "/" },
@@ -537,18 +541,6 @@ export class ServerDetails implements OnInit, OnDestroy {
               const fullDescription =
                 this.description + this.cardPriceDescription;
 
-              this.faqs = buildServerFaqs({
-                serverDetails: this.serverDetails,
-                description: fullDescription,
-                formattedMemory: this.getMemory(),
-                countryName: countryIdtoNamePipe.transform(
-                  this.serverDetails.vendor.country_id,
-                ) as string,
-                serverRegions: this.serverRegions,
-                serverZoneCount: this.serverZones.length,
-                similarByFamily: this.similarByFamily,
-                similarBySpecs: this.similarBySpecs,
-              });
               const keywords =
                 this.title +
                 ", " +
@@ -880,8 +872,6 @@ export class ServerDetails implements OnInit, OnDestroy {
     this.lstopoLoaded = new Promise((resolve) => {
       this.resolveLstopoLoaded = resolve;
     });
-    this.serverZones = [];
-    this.serverRegions = [];
     this.breadcrumbs = [
       { name: "Home", url: "/" },
       { name: "Servers", url: "/servers" },

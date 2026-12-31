@@ -612,15 +612,17 @@
           #giscusParent
           class="w-full px-4.25 mt-4 mb-8 sm:mt-2 md:px-6.25 lg:mx-auto lg:w-1/2 lg:px-0"
         >
-          <sc-accordion
-            [useFaqSchema]="true"
-            [showHeading]="true"
-            anchorId="faqs"
-            [heading]="serverDetails.display_name"
-            [items]="faqs"
-            [activeIndex]="activeFAQ"
-            (activeIndexChange)="activeFAQChanged($event)"
-          ></sc-accordion>
+          @if (faqs.length) {
+            <sc-accordion
+              [useFaqSchema]="true"
+              [showHeading]="true"
+              anchorId="faqs"
+              [heading]="serverDetails.display_name"
+              [items]="faqs"
+              [activeIndex]="activeFAQ"
+              (activeIndexChange)="activeFAQChanged($event)"
+            ></sc-accordion>
+          }
           <div class="giscus"></div>
         </div>
       </div>
