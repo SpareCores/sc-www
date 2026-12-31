@@ -52,7 +52,8 @@ export namespace TrafficPrices {
       compliance_framework?: "hipaa" | "iso27001" | "soc2t2";
       /**
        * Region
-       * Identifier of the region. Note that region ids are not vendor-specific, so when you select a region, you might get results from multiple vendors. For more precise filtering, use vendor_regions instead.
+       * Deprecated: use vendor_regions instead. Identifier of the region, which is not unique across vendors, so a region might select the regions of several vendors. Kept for backward compatibility.
+       * @deprecated
        */
       regions?:
         | "1000"

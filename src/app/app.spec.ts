@@ -64,6 +64,21 @@ describe("App", () => {
     expect(compiled.querySelector(".sc-shell")).not.toBeNull();
   });
 
+  it("should link to the Markdown version of the current page", async () => {
+    const router = TestBed.inject(Router);
+    TestBed.createComponent(App);
+    const markdownLink = () =>
+      document.head
+        .querySelector("link[rel='alternate'][type='text/markdown']")
+        ?.getAttribute("href");
+
+    await router.navigateByUrl("/storages");
+    expect(markdownLink()).toBe("/storages.md");
+
+    await router.navigateByUrl("/other");
+    expect(markdownLink()).toBeUndefined();
+  });
+
   it("should not render a promo banner on the homepage", () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

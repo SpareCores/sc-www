@@ -31,7 +31,11 @@ import {
 } from "../../components/fact-carousel/fact-carousel";
 import { QuoteCarousel } from "../../components/quote-carousel/quote-carousel";
 import { ExpandableQuote } from "../../components/expandable-quote/expandable-quote";
-import { ADVISOR_QUOTE, SERVICES_QUOTES } from "./landing-page.constants";
+import {
+  ADVISOR_QUOTE,
+  LANDING_PAGE_DESCRIPTION,
+  SERVICES_QUOTES,
+} from "./landing-page.constants";
 
 @Component({
   selector: "sc-landingpage",
@@ -89,7 +93,7 @@ export class LandingPage implements OnInit {
   ngOnInit() {
     this.SEOHandler.updateTitleAndMetaTags(
       "Spare Cores: Compare Cloud Server Prices and Performance",
-      "Compare 4,500+ cloud servers across 9 providers by price, specs, benchmarks and cost efficiency. Rightsize and modernize with open data and a public API.",
+      LANDING_PAGE_DESCRIPTION,
       "cloud, server, price, comparison, benchmark, performance, rightsizing, FinOps, sparecores",
     );
 
@@ -97,11 +101,9 @@ export class LandingPage implements OnInit {
       "https://sparecores.com/assets/images/og/landing.png",
     );
 
-    if (isPlatformBrowser(this.platformId)) {
-      this.articles.getArticlesByType("featured").then((articles) => {
-        this.featuredArticles = articles;
-      });
-    }
+    this.articles.getArticlesByType("featured").then((articles) => {
+      this.featuredArticles = articles;
+    });
   }
 
   scrollTo(id: string, event?: Event) {

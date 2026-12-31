@@ -18,6 +18,11 @@ Repository-level rules for AI coding agents. Global rules apply to every task; t
 - **Anti-Guessing Guard**: If a task is structurally ambiguous, ask a binary or multiple-choice question before editing. Never guess UI placement or backend contracts.
 - Verify third-party APIs (exports, signatures, options) against the installed types in `node_modules` before using them; never rely on memory.
 
+### Markdown Pages & llms.txt
+
+- Pages have a Markdown version at their URL plus `.md`: data pages come from Keeper's `/text` endpoints (`src/server/keeper-text.ts`), the others are converted from their rendered HTML (`src/server/page-markdown.ts`). Never write the text of a page twice.
+- When adding or moving a public page, update `src/app/tools/markdown-path.ts` and, for main pages, `src/server/llms-txt.ts`. If a page has interactive controls in `<main>`, add their components to `SKIPPED_SELECTOR` and check the `.md` output.
+
 ### Commands & Dependencies
 
 - You may run non-mutating checks: `npm run prettier:check`, `npm run lint`, `npm run build`, `npm run test:ci`, read-only `gh` queries (`gh api` GET requests, `gh pr view`, `gh pr list`), and `npx prettier --write` on files you changed. Run anything else (e.g. `ng serve`, Cypress) only when explicitly requested.

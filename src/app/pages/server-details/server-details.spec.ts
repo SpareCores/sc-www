@@ -54,6 +54,7 @@ describe("ServerDetails route reloads", () => {
       "getZones",
       "getStorages",
       "getServerDescriptions",
+      "getServerFaq",
     ]);
 
     keeperAPI.getServerMeta.and.returnValues(
@@ -129,6 +130,19 @@ describe("ServerDetails route reloads", () => {
     keeperAPI.getServerDescriptions.and.returnValue(
       Promise.resolve({ body: null }),
     );
+    keeperAPI.getServerFaq.and.returnValue(
+      Promise.resolve({
+        body: [
+          {
+            id: "similar",
+            question: "What is similar to Old Server?",
+            answer: "New Server (aws)",
+            answer_html:
+              '<a href="https://sparecores.com/server/aws/new">New Server (aws)</a> at <a href="https://aws.amazon.com">AWS</a>',
+          },
+        ],
+      }),
+    );
 
     await TestBed.configureTestingModule({
       imports: [ServerDetails],
@@ -163,6 +177,35 @@ describe("ServerDetails route reloads", () => {
     expect(banner.textContent).toContain("2027-03-31");
     expect(banner.querySelector("a[href*='#similar_servers']")).not.toBeNull();
     expect(banner.querySelector("a[href*='/advisor']")).toBeNull();
+  }));
+
+  it("shows the FAQs of the API with links within the site", fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    const faqs: HTMLElement =
+      fixture.nativeElement.querySelector("sc-accordion");
+    expect(faqs.querySelector("h4")?.textContent).toContain(
+      "What is similar to Old Server?",
+    );
+    expect(
+      faqs.querySelector("a[href='/server/aws/new']:not([target])"),
+    ).not.toBeNull();
+    expect(
+      faqs.querySelector("a[href='https://aws.amazon.com'][target='_blank']"),
+    ).not.toBeNull();
+  }));
+
+  it("shows no FAQs when their request fails", fakeAsync(() => {
+    keeperAPI.getServerFaq.and.returnValue(Promise.reject({ status: 500 }));
+
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    expect(component.serverDetails.display_name).toBe("Old Server");
+    expect(fixture.nativeElement.querySelector("sc-accordion")).toBeNull();
   }));
 
   it("clears stale server details before showing a failed route load", fakeAsync(() => {

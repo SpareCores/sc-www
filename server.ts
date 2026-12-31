@@ -4,8 +4,28 @@ import { CommonEngine } from "@angular/ssr/node";
 import express from "express";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
+import { once } from "node:events";
 import bootstrap from "./src/main.server";
-import { REQUEST, RESPONSE } from "./src/express.tokens";
+import {
+  RENDERED_DOCUMENT_HANDLER,
+  REQUEST,
+  RESPONSE,
+} from "./src/express.tokens";
+import { markdownPath } from "./src/app/tools/markdown-path";
+import {
+  fetchKeeperText,
+  isUnknownComparison,
+  KeeperText,
+  keeperText,
+} from "./src/server/keeper-text";
+import { llmsFullTxt, llmsTxt } from "./src/server/llms-txt";
+import {
+  frontMatter,
+  fullTextEntry,
+  pageMarkdown,
+  SITE_URL,
+} from "./src/server/page-markdown";
+import type { ArticleMeta } from "./src/app/services/articles-api";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import handlebars from "handlebars";
@@ -29,6 +49,7 @@ const S3_BUCKET_URL = process.env["S3_BUCKET_URL"] || "";
 const RENDER_LIMIT = Number(process.env["MAX_CONCURRENT_RENDERS"]);
 const MAX_CONCURRENT_RENDERS =
   Number.isInteger(RENDER_LIMIT) && RENDER_LIMIT > 0 ? RENDER_LIMIT : 2;
+const LLMS_FULL_TIMEOUT_MS = 60000;
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -358,16 +379,15 @@ export function app(): express.Express {
     return res.redirect(301, "/servers?from=server_prices");
   });
 
-  server.get(
-    ["/servers/k80", "/servers/m60", "/servers/hl-205", "/servers/v520"],
-    (req, res) => {
-      const query = req.originalUrl.indexOf("?");
-      return res.redirect(
-        301,
-        "/servers/gpu" + (query >= 0 ? req.originalUrl.slice(query) : ""),
-      );
-    },
-  );
+  server.get(/^\/servers\/(?:k80|m60|hl-205|v520)(\.md)?\/?$/i, (req, res) => {
+    const query = req.originalUrl.indexOf("?");
+    return res.redirect(
+      301,
+      "/servers/gpu" +
+        (req.params[0] ?? "") +
+        (query >= 0 ? req.originalUrl.slice(query) : ""),
+    );
+  });
 
   // Serve static files
   server.get("*.*", express.static(browserDistFolder));
@@ -481,17 +501,28 @@ export function app(): express.Express {
     }
     // point canonical and og:url to the listing instead of the homepage
     const path = req.path.toLowerCase().replace(/\/$/, "");
+    const markdown = markdownPath(req.originalUrl);
     const html = csrIndexHtml
       .replace(canonicalTag, `$1${path}$2`)
-      .replace(/(<meta property="og:url" content="[^"]*)(">)/, `$1${path}$2`);
+      .replace(/(<meta property="og:url" content="[^"]*)(">)/, `$1${path}$2`)
+      .replace("</head>", (head) =>
+        markdown
+          ? `<link rel="alternate" type="text/markdown" href="${handlebars.escapeExpression(markdown)}">${head}`
+          : head,
+      );
     res.type("html").send(html);
   });
 
   let activeRenders = 0;
 
-  // All regular routes use the Angular engine
-  server.get("*", (req, res, next) => {
-    const { protocol, originalUrl, baseUrl, headers } = req;
+  const renderInSlot = (
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+    render: () => Promise<string>,
+    send: (content: string) => void,
+  ) => {
+    const { originalUrl } = req;
 
     if (activeRenders >= MAX_CONCURRENT_RENDERS) {
       console.error(
@@ -513,22 +544,11 @@ export function app(): express.Express {
       }
     }, 30000);
 
-    commonEngine
-      .render({
-        bootstrap,
-        documentFilePath: indexHtml,
-        url: `${protocol}://${headers.host}${originalUrl}`,
-        publicPath: browserDistFolder,
-        providers: [
-          { provide: APP_BASE_HREF, useValue: baseUrl },
-          { provide: RESPONSE, useValue: res },
-          { provide: REQUEST, useValue: req },
-        ],
-      })
-      .then((html) => {
+    render()
+      .then((content) => {
         clearTimeout(renderTimeout);
         if (!res.headersSent) {
-          res.send(html);
+          send(content);
         }
       })
       .catch((err) => {
@@ -542,6 +562,190 @@ export function app(): express.Express {
       .finally(() => {
         activeRenders--;
       });
+  };
+
+  const renderOptions = (
+    req: express.Request,
+    res: express.Response | null,
+    url: string,
+  ) => ({
+    bootstrap,
+    documentFilePath: indexHtml,
+    url: `${req.protocol}://${req.headers.host}${url}`,
+    providers: [
+      { provide: APP_BASE_HREF, useValue: req.baseUrl },
+      { provide: RESPONSE, useValue: res },
+      { provide: REQUEST, useValue: req },
+    ],
+  });
+
+  const renderMarkdown = async (
+    req: express.Request,
+    res: express.Response | null,
+    url: string,
+    convert = pageMarkdown,
+  ) => {
+    let markdown = "";
+    const options = renderOptions(req, res, url);
+    await commonEngine.render({
+      ...options,
+      inlineCriticalCss: false,
+      providers: [
+        ...options.providers,
+        {
+          provide: RENDERED_DOCUMENT_HANDLER,
+          useValue: (document: Document) => {
+            markdown = convert(document, SITE_URL + url);
+          },
+        },
+      ],
+    });
+    if (!markdown && res?.statusCode !== 404) {
+      throw new Error(`No content rendered for ${url}`);
+    }
+    return markdown;
+  };
+
+  const sendMarkdown = (
+    res: express.Response,
+    markdown: string,
+    canonicalLink: string,
+  ) => {
+    res.setHeader("Link", `${canonicalLink}, </llms.txt>; rel="describedby"`);
+    res.type("text/markdown").send(markdown);
+  };
+
+  const canonicalLink = (path: string) =>
+    `<${SITE_URL}${path}>; rel="canonical"`;
+
+  const sendKeeperText = async (
+    req: express.Request,
+    res: express.Response,
+    url: string,
+    text: KeeperText,
+  ) => {
+    const response = await fetchKeeperText(text, req);
+    const body = await response.text();
+
+    if (!response.ok) {
+      if (response.status === 429 || response.status >= 500) {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.setHeader(
+          "Retry-After",
+          response.headers.get("Retry-After") ?? "30",
+        );
+      }
+      res.status(response.status).type("text/plain").send(body);
+      return;
+    }
+
+    const { heading } = text;
+    sendMarkdown(
+      res,
+      heading
+        ? [
+            frontMatter({ ...heading, url: SITE_URL + url }),
+            `# ${heading.title}`,
+            heading.description,
+            body,
+          ].join("\n\n")
+        : body,
+      response.headers.get("Link") ?? canonicalLink(url.split("?")[0]),
+    );
+  };
+
+  server.get(/\.md$/, (req, res, next) => {
+    const page = req.path.replace(/(?:^\/index)?\.md$/, "") || "/";
+    const query = new URLSearchParams(req.originalUrl.split(/\?(.*)/s)[1]);
+    const url = page + (query.size ? `?${query}` : "");
+
+    if (
+      markdownPath(page) !== req.path ||
+      new URL(page, SITE_URL).pathname !== page ||
+      isUnknownComparison(page, query)
+    ) {
+      res.status(404).type("text/plain").send("Not found");
+      return;
+    }
+
+    const text = keeperText(page, query);
+    if (text) {
+      sendKeeperText(req, res, url, text).catch((err) => {
+        console.error(`Keeper text error for ${req.originalUrl}:`, err);
+        res.setHeader("Cache-Control", "private, no-store");
+        res.status(502).type("text/plain").send("Data API error");
+      });
+      return;
+    }
+
+    renderInSlot(
+      req,
+      res,
+      next,
+      () => renderMarkdown(req, res, url),
+      (markdown) => {
+        if (res.statusCode === 404) {
+          res.type("text/plain").send("Not found");
+          return;
+        }
+        sendMarkdown(res, markdown, canonicalLink(page));
+      },
+    );
+  });
+
+  const readArticles = (): ArticleMeta[] =>
+    JSON.parse(
+      readFileSync(
+        join(browserDistFolder, "assets/articles/all.json"),
+        "utf-8",
+      ),
+    );
+
+  server.get("/llms.txt", (req, res) => {
+    res.type("text/plain").send(llmsTxt(readArticles()));
+  });
+
+  const buildLlmsFull = (req: express.Request): Promise<string> => {
+    const deadline = AbortSignal.timeout(LLMS_FULL_TIMEOUT_MS);
+    return Promise.race([
+      llmsFullTxt(readArticles(), async (url) => {
+        deadline.throwIfAborted();
+        return renderMarkdown(req, null, url, fullTextEntry);
+      }),
+      once(deadline, "abort").then(() => {
+        throw deadline.reason;
+      }),
+    ]);
+  };
+
+  let llmsFull: Promise<string> | null = null;
+
+  server.get("/llms-full.txt", (req, res, next) => {
+    llmsFull ??= buildLlmsFull(req).catch((err) => {
+      llmsFull = null;
+      throw err;
+    });
+    llmsFull
+      .then((content) => res.type("text/plain").send(content))
+      .catch((err) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        next(err);
+      });
+  });
+
+  // All regular routes use the Angular engine
+  server.get("*", (req, res, next) => {
+    renderInSlot(
+      req,
+      res,
+      next,
+      () =>
+        commonEngine.render({
+          ...renderOptions(req, res, req.originalUrl),
+          publicPath: browserDistFolder,
+        }),
+      (html) => res.send(html),
+    );
   });
 
   return server;

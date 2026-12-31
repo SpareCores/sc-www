@@ -92,6 +92,7 @@ describe("Header", () => {
       "API",
       "Workloads",
       "Benchmark Coverage",
+      "AI Agents (llms.txt)",
     ]);
     for (const link of links) {
       expect(link.getAttribute("href")).toMatch(

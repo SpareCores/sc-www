@@ -1,3 +1,36 @@
+## January 2027
+
+New features:
+
+- [`/llms.txt`](https://sparecores.com/llms.txt) for AI agents: an index of the site with
+  links to its pages in Markdown, and `/llms-full.txt` with the text of the homepage, the
+  about pages and all articles in one file, also linked from the notebook icon in the footer
+  (#382)
+- Markdown versions of the pages at their URL plus `.md`, e.g.
+  `/server/aws/m7g.2xlarge.md`: servers, databases, vendors, regions, storage and traffic
+  prices, the listings with their filters, the featured views, curated and custom
+  comparisons, articles, talks, and the about and legal pages (#382)
+- "AI Agents (llms.txt)" item in the Docs menu, which opens the guide on using the site with
+  an AI assistant (#382)
+- Family and Series filters in the Servers and Databases listings, e.g. `m7g` or
+  `General Purpose` (#382)
+
+Improvements:
+
+- FAQs of the Server details page: separate on-demand and spot prices, the number of
+  regions and zones instead of the number of prices, and all other sizes of the series
+  (#382)
+- The Articles page says when no article matches the tag or author in its URL, instead of
+  staying empty (#382)
+- The icons in the footer show their names on hover (#382)
+- The Workloads item of the Docs menu has a gauge icon, as in the documentation (#382)
+
+Fixes:
+
+- The processor and GPU filters of the Servers listing no longer offer options that always
+  end in an error, such as the `ARM` processor family (#382)
+- The SQL queries on the Server Compare Guide work with the current database schema (#382)
+
 ## December 2026
 
 New features:

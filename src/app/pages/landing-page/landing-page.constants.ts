@@ -1,5 +1,8 @@
 import type { QuoteItem } from "../../components/expandable-quote/expandable-quote";
 
+export const LANDING_PAGE_DESCRIPTION =
+  "Compare 4,500+ cloud servers across 9 providers by price, specs, benchmarks and cost efficiency. Rightsize and modernize with open data and a public API.";
+
 export const ADVISOR_QUOTE: QuoteItem = {
   short:
     "At Crayon, we use the Spare Cores Navigator dataset as a core part of our Performance Lab [...] It has become an essential asset in how we evaluate right-sizing opportunities.",

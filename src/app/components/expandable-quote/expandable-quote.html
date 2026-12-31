@@ -9,31 +9,33 @@
   </span>
   <div class="w-full text-left text-sm sm:text-xl">
     @if (item.label) {
-      <div
+      <h3
         class="pb-2 text-xs font-semibold tracking-widest text-gray-400 uppercase sm:text-sm"
       >
         {{ item.label }}
-      </div>
+      </h3>
     }
-    @if (expanded()) {
-      <div #fullText tabindex="-1">
-        @for (paragraph of item.full; track $index) {
-          <p class="pb-4">{{ paragraph }}</p>
-        }
-      </div>
-    } @else if (expandable()) {
-      <button
-        type="button"
-        class="cursor-zoom-in text-left"
-        aria-expanded="false"
-        data-ph-capture-attribute-sc-event="quote expand"
-        (click)="expand()"
-      >
-        {{ item.short }}
-      </button>
-    } @else {
-      <p>{{ item.short }}</p>
-    }
+    <blockquote>
+      @if (expanded()) {
+        <div #fullText tabindex="-1">
+          @for (paragraph of item.full; track $index) {
+            <p class="pb-4">{{ paragraph }}</p>
+          }
+        </div>
+      } @else if (expandable()) {
+        <button
+          type="button"
+          class="cursor-zoom-in text-left"
+          aria-expanded="false"
+          data-ph-capture-attribute-sc-event="quote expand"
+          (click)="expand()"
+        >
+          {{ item.short }}
+        </button>
+      } @else {
+        <p>{{ item.short }}</p>
+      }
+    </blockquote>
     <p
       class="text-sm text-gray-400 sm:text-lg"
       [class.pt-2]="!expanded()"

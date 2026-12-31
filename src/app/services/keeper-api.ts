@@ -12,6 +12,7 @@ import {
   GetDatabasePricesDatabaseVendorDatabasePricesGetData,
   GetDatabasePricesDatabaseVendorDatabasePricesGetParams,
   GetDatabaseWithoutRelationsDatabaseVendorDatabaseGetData,
+  GetServerFaqServerVendorServerFaqGetData,
   HTTPValidationError,
   SearchDatabasesDatabasesGetData,
   SearchDatabasesDatabasesGetParams,
@@ -145,6 +146,19 @@ export class KeeperAPI {
       { vendor, server: id },
       params,
     );
+  }
+
+  public getServerFaq(
+    vendor: string,
+    id: string,
+    params: RequestParams = {},
+  ): Promise<KeeperApiResponse<GetServerFaqServerVendorServerFaqGetData>> {
+    return this.ServerController.getServerFaqServerVendorServerFaqGet(
+      { vendor, server: id },
+      params,
+    ) as unknown as Promise<
+      KeeperApiResponse<GetServerFaqServerVendorServerFaqGetData>
+    >;
   }
 
   public searchServers(

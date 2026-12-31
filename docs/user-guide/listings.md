@@ -50,8 +50,10 @@ parameters, before you select **Confirm**:
 
 ![The Search Prompt dialog with a request for 4 vCPU and 16 GB RAM, the suggested filter parameters below it, and the Confirm button.](navigator-search-prompt.webp)
 
-The **Basics** group also includes **Active only** and **Orderable only**;
-Orderable only is selected by default. The **Performance** group includes the
+The **Basics** group also includes **Family** and **Series**, which take the
+full name of a server family or series, such as `General Purpose` or `m7g`,
+and **Active only** and **Orderable only**; Orderable only is selected by
+default. The **Performance** group includes the
 following filters:
 
 - **Required SCore**

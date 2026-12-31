@@ -1,16 +1,22 @@
 <div class="w-full bg-primary">
   <div class="content pt-4 pb-8 sm:pt-8 lg:pt-16 lg:pb-16">
     <sc-breadcrumbs [segments]="breadcrumbs"></sc-breadcrumbs>
+    <h1 class="sr-only">{{ heading }}</h1>
 
     <div
       class="content-gutter articles_holder flex flex-wrap sm:mt-4 text-white"
+      [attr.role]="articles?.length ? 'list' : null"
     >
       @for (article of articles; track article.title + "_" + article.date) {
         <div
           class="w-full md:w-1/2 lg:w-1/4 flex flex-col gap-4 px-0 sm:px-6 py-4"
+          role="listitem"
         >
           <sc-article-card [article]="article"></sc-article-card>
         </div>
+      }
+      @if (articles?.length === 0) {
+        <p class="py-4 sm:px-6">No articles match this filter.</p>
       }
     </div>
   </div>

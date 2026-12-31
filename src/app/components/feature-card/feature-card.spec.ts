@@ -67,6 +67,7 @@ describe("FeatureCard", () => {
 
     const heading = fixture.nativeElement.querySelector("h3");
     expect(heading.textContent.replace(/\s/g, "")).toBe("<Navigator>");
+    expect(heading.getAttribute("aria-label")).toBe("Navigator");
     expect(
       fixture.nativeElement.querySelector(".rounded-full").textContent,
     ).toContain("Know");

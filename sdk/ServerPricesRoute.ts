@@ -17,11 +17,12 @@ import {
 
 export namespace ServerPrices {
   /**
-   * @description Prices of server types per region, zone and allocation (planned for retirement). **Planned for retirement:** this endpoint will be removed in the future, so do not build new integrations on it. Use `/servers` to search server types with their best price, and `/server/{vendor}/{server}/prices` for the prices of a single server type. Returns one item per server type, zone and allocation (spot or on-demand) combination, so a single server type can have many results. Prices are hourly, converted to the requested `currency` (USD by default), and include the monthly price (`price_monthly`) where available. Key filters: `partial_name_or_id`, `vcpus_min` (1 by default), `memory_min`, `architecture`, `gpu_min`, `allocation`, `price_max`, `green_energy`, `vendor`, `regions`, `vendor_regions`, `countries` and `compliance_framework`. Only active prices are returned by default (`only_active`). Results are ordered by `price` ascending by default. Returns 25 results by default and at most 250 per page: use `limit` and `page` to paginate, and `add_total_count_header=true` to get the number of all matching prices in the `X-Total-Count` response header. Concurrent requests are limited, and a 503 response is returned when the limit is reached.
+   * @description Prices of server types per region, zone and allocation (deprecated). **Deprecated:** this endpoint will be removed, so do not build new integrations on it. Use `/servers` to search server types with their best price, `/server/{vendor}/{server}/prices` for the prices of a single server type, and the `/table/server_prices` dump or the `/snapshot` files (API key required) for all prices. Returns one item per server type, zone and allocation (spot or on-demand) combination, so a single server type can have many results. Prices are hourly, converted to the requested `currency` (USD by default), and include the monthly price (`price_monthly`) where available. Key filters: `partial_name_or_id`, `vcpus_min` (1 by default), `memory_min`, `architecture`, `gpu_min`, `allocation`, `price_max`, `green_energy`, `vendor`, `regions`, `vendor_regions`, `countries` and `compliance_framework`. Only active prices are returned by default (`only_active`). Results are ordered by `price` ascending by default. Returns 25 results by default and at most 250 per page: use `limit` and `page` to paginate, and `add_total_count_header=true` to get the number of all matching prices in the `X-Total-Count` response header. Concurrent requests are limited, and a 503 response is returned when the limit is reached.
    * @tags Query Resources
    * @name SearchServerPricesServerPricesGet
    * @summary Search Server Prices
    * @request GET:/server_prices
+   * @deprecated
    */
   export namespace SearchServerPricesServerPricesGet {
     export type RequestParams = {};
@@ -56,11 +57,9 @@ export namespace ServerPrices {
         | "Ampere"
         | "Apple"
         | "Hygon"
-        | "Intel"
-        | "Microsoft";
+        | "Intel";
       /** Processor family */
       cpu_family?:
-        | "ARM"
         | "ARMv8"
         | "ARMv9"
         | "Altra"
@@ -132,7 +131,8 @@ export namespace ServerPrices {
         | "vultr";
       /**
        * Region
-       * Identifier of the region. Note that region ids are not vendor-specific, so when you select a region, you might get results from multiple vendors. For more precise filtering, use vendor_regions instead.
+       * Deprecated: use vendor_regions instead. Identifier of the region, which is not unique across vendors, so a region might select the regions of several vendors. Kept for backward compatibility.
+       * @deprecated
        */
       regions?:
         | "1000"
@@ -642,12 +642,12 @@ export namespace ServerPrices {
       compliance_framework?: "hipaa" | "iso27001" | "soc2t2";
       /**
        * Required bundled storage size
-       * Required amount of built-in local (SSD, HDD, NVMe) server storage in GBs.
+       * Required amount of storage (SSD, HDD, NVMe) bundled with the server in GBs.
        */
       storage_size?: number | null;
       /**
        * Bundled storage type
-       * Storage type of the server's built-in local storage (e.g. HDD, SSD, NVMe).
+       * Type of the storage bundled with the server (e.g. HDD, SSD, NVMe).
        */
       storage_type?: "hdd" | "ssd" | "nvme ssd";
       /**
@@ -712,7 +712,7 @@ export namespace ServerPrices {
        */
       gpu_memory_total?: number | null;
       /** GPU manufacturer */
-      gpu_manufacturer?: "AMD" | "Annapurna" | "NVIDIA";
+      gpu_manufacturer?: "AMD" | "NVIDIA";
       /** GPU family */
       gpu_family?:
         | "Ada Lovelace"
@@ -749,7 +749,6 @@ export namespace ServerPrices {
         | "Rubin"
         | "T4"
         | "T4G"
-        | "Trainium3"
         | "V100"
         | "V100S"
         | "V620"

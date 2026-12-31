@@ -88,7 +88,7 @@ applications in limited environments without easy control over the dependencies
 The
 <a href="https://pypi.org/project/resource-tracker/" target="_blank">
 `resource-tracker` package
-<img src="https://img.shields.io/pypi/v/resource-tracker?color=%2332C955" alt="resource-tracker package on PyPI" style="display: inline-block; vertical-align: middle;"/>
+<img src="https://img.shields.io/pypi/v/resource-tracker?color=%2332C955" alt="" style="display: inline-block; vertical-align: middle;"/>
 </a>
 is available on PyPI, so you can install it with:
 
@@ -175,7 +175,7 @@ automated cloud resource recommendations, allowing you to focus on your core
 business.
 
 The `resource-tracker` package already provides this Metaflow extension, so
-making use of it is as simple as adding the `@resource_tracker` decorator to
+making use of it is as simple as adding the `@track_resources` decorator to
 your steps:
 
 <pre class="line-numbers" data-line="3,12"><code class="language-python">
@@ -237,28 +237,28 @@ screenshots):
 
 - High-level hardware configuration of the server that executed the step.
 
-<img src="/assets/images/resource_tracker/resource-usage-server.webp" style="padding: 30px 0px 30px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-server.webp" alt="Server section of the Resource Tracker card: 4 vCPUs, 15,788 MiB of memory, 73 GiB of storage, and a Tesla T4 GPU with 15,360 MiB of VRAM." style="padding: 30px 0px 30px 30px;">
 
 - Automated cloud and instance type discovery with the related costs
   (using public cloud pricing data from Spare Cores).
 
-<img src="/assets/images/resource_tracker/resource-usage-cloud.webp" style="padding: 30px 0px 30px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-cloud.webp" alt="Cloud section of the Resource Tracker card: a g4dn.xlarge instance in the us-west-2 region of AWS, with $0.001384 of compute costs." style="padding: 30px 0px 30px 30px;">
 
 - Line charts showing the CPU, memory, GPU, disk, and traffic usage over time.
 
-<img src="/assets/images/resource_tracker/resource-usage-cpu.webp" style="padding: 30px 0px 30px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-cpu.webp" alt="CPU Usage section of the Resource Tracker card: line chart of the CPU usage of the task and the server over 8 seconds, both with a single peak in the middle." style="padding: 30px 0px 30px 30px;">
 
 - Aggregated resource usage analysis of the most recent run, enhanced with
   historical data from the last five successful runs.
 
-<img src="/assets/images/resource_tracker/resource-usage-stats.webp" style="padding: 30px 0px 30px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-stats.webp" alt="Usage Statistics section of the Resource Tracker card: average and peak CPU, memory, GPU, VRAM and disk usage of the current and previous runs." style="padding: 30px 0px 30px 30px;">
 
 - `@resources` recommendation for future runs based on the average CPU usage,
   peak memory reservation, and GPU utilization of the step — accompanied by a
   quick lookup for the cheapest server type across clouds that meets your step's
   resource requirements, and the related forecasted cloud expenses.
 
-<img src="/assets/images/resource_tracker/resource-usage-rec.webp" style="padding: 30px 0px 30px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-rec.webp" alt="Recommendations section of the Resource Tracker card: @resources(cpu=1, memory=1024, gpu=1) for the next run, and g2-standard-4 as the cheapest server, with 72.18% of potential cost savings." style="padding: 30px 0px 30px 30px;">
 
 But again, you better check out the
 <a href="/assets/slides/example-resource-tracker-report-in-metaflow.html" target="_blank">example report 📜</a>
@@ -290,7 +290,7 @@ enterprise features, including:
 
 Here's a preview of the latter, planned code optimization feature:
 
-<img src="/assets/images/resource_tracker/resource-usage-code-optimizer.webp" style="padding: 0px 0px 0px 30px;">
+<img src="/assets/images/resource_tracker/resource-usage-code-optimizer.webp" alt="Code of a Metaflow step with a suggestion: downloading the data barely uses any compute resources, while training the model scales to 16 vCPUs and 42 GB of RAM, so it could run on a ccx43 instance at Hetzner." style="padding: 0px 0px 0px 30px;">
 
 Please find more details and optionally subscribe to our related announcements at
 <a href="/feedback/metaflow-resource-tracker">sparecores.com/feedback/metaflow-resource-tracker</a>.

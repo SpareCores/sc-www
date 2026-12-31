@@ -73,6 +73,7 @@ describe("SectionHeading", () => {
 
     const title = fixture.nativeElement.querySelector("h2");
     expect(title.classList).toContain("sc-header-anchor-host");
+    expect(title.getAttribute("aria-label")).toBe("Sentinel");
     expect(title.querySelector("a.sc-header-anchor")).not.toBeNull();
   });
 });

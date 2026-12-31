@@ -370,7 +370,7 @@ Just select the preferred LLM inference speed benchmark instead of the default
     alt="Cloud server listing ordered by the performance of prompt processing using phi-4-q4.gguf. "
     src="/assets/images/blog/llm-listing.webp"/>
 </div>
-<p style="margin: 0px 50px 20px 50px; text-align: center; color: #999;">Image source: <a href="/servers?order_by=selected_benchmark_score&order_dir=desc&columns=1187464&benchmark=eyJpZCI6ImxsbV9zcGVlZDpwcm9tcHRfcHJvY2Vzc2luZyIsImNvbmZpZyI6IntcImZyYW1ld29ya192ZXJzaW9uXCI6IFwiNTFmMzExZTBcIiwgXCJtb2RlbFwiOiBcInBoaS00LXE0LmdndWZcIiwgXCJ0b2tlbnNcIjogNTEyfSJ9" target="_blank">Spare Cores server listing</a>.</p>
+<p style="margin: 0px 50px 20px 50px; text-align: center; color: #999;">Image source: <a href="/servers?order_by=selected_benchmark_score&order_dir=desc&columns=1187464&benchmark=eyJpZCI6ImxsbV9zcGVlZDpwcm9tcHRfcHJvY2Vzc2luZyIsImNvbmZpZyI6IntcIm1vZGVsXCI6IFwicGhpLTQtcTQuZ2d1ZlwiLCBcInRva2Vuc1wiOiA1MTJ9In0%3D" target="_blank">Spare Cores server listing</a>.</p>
 
 Clicking on a row will take you to the server details page, including all the
 LLM inference speed results that are also embedded below for the above-mentioned
@@ -403,7 +403,7 @@ servers. Another similar example using the 70B model for text generation:
 </div>
 <p style="margin: 0px 50px 20px 50px; text-align: center; color: #999;">
   Image source:
-  <a href="/servers?order_by=selected_benchmark_score_per_price&order_dir=desc&columns=1187464&benchmark=eyJpZCI6ImxsbV9zcGVlZDp0ZXh0X2dlbmVyYXRpb24iLCJjb25maWciOiJ7XCJmcmFtZXdvcmtfdmVyc2lvblwiOiBcIjUxZjMxMWUwXCIsIFwibW9kZWxcIjogXCJMbGFtYS0zLjMtNzBCLUluc3RydWN0LVE0X0tfTS5nZ3VmXCIsIFwidG9rZW5zXCI6IDEyOH0ifQ==" target="_blank">Spare Cores server listing</a>.
+  <a href="/servers?order_by=selected_benchmark_score_per_price&order_dir=desc&columns=1187464&benchmark=eyJpZCI6ImxsbV9zcGVlZDp0ZXh0X2dlbmVyYXRpb24iLCJjb25maWciOiJ7XCJtb2RlbFwiOiBcIkxsYW1hLTMuMy03MEItSW5zdHJ1Y3QtUTRfS19NLmdndWZcIiwgXCJ0b2tlbnNcIjogMTI4fSJ9" target="_blank">Spare Cores server listing</a>.
 </p>
 
 In this case, GPUs with more memory are required to load all layers into VRAM,
@@ -423,7 +423,7 @@ Looking at the smallest LLM model:
 </div>
 <p style="margin: 0px 50px 20px 50px; text-align: center; color: #999;">
   Image source:
-  <a href="/servers?order_by=selected_benchmark_score_per_price&order_dir=desc&columns=1187464&benchmark=eyJpZCI6ImxsbV9zcGVlZDp0ZXh0X2dlbmVyYXRpb24iLCJjb25maWciOiJ7XCJmcmFtZXdvcmtfdmVyc2lvblwiOiBcIjUxZjMxMWUwXCIsIFwibW9kZWxcIjogXCJTbW9sTE0tMTM1TS5RNF9LX00uZ2d1ZlwiLCBcInRva2Vuc1wiOiA1MTJ9In0=" target="_blank">Spare Cores server listing</a>.
+  <a href="/servers?order_by=selected_benchmark_score_per_price&order_dir=desc&columns=1187464&benchmark=eyJpZCI6ImxsbV9zcGVlZDp0ZXh0X2dlbmVyYXRpb24iLCJjb25maWciOiJ7XCJtb2RlbFwiOiBcIlNtb2xMTS0xMzVNLlE0X0tfTS5nZ3VmXCIsIFwidG9rZW5zXCI6IDUxMn0ifQ%3D%3D" target="_blank">Spare Cores server listing</a>.
 </p>
 
 In this case, it's clear that the winners are the cheapest tiny servers.

@@ -28,6 +28,12 @@ Blog posts are written as markdown files with YAML front matter
 (title, date, teaser, image, image_alt, author, tags) under the
 `src/assets/articles` path.
 
+The pages have a Markdown version at their URL plus `.md` for LLMs, and
+`/llms.txt` lists them. `server.ts` forwards the data pages (servers,
+databases, vendors, regions, prices, listings and comparisons) to the `/text`
+endpoints of the Keeper API, and converts the rendered HTML of the others, so
+no page has to be written twice.
+
 Survey.js JSON files can be placed under `src/assets/surveys` for
 serving under the `/survey/{filename}` path. Note that you might need
 to adjust how the results are being stored.
@@ -81,7 +87,9 @@ Run `ng build` to build the project. The build artifacts will be
 stored in the `dist/` directory.
 
 Note that the project heavily relies on SSR, so you will need a
-node.js backend running to serve requests. You can set the
+node.js backend running to serve requests. The routes of `server.ts`,
+such as the Markdown versions of the pages and `/llms.txt`, are not
+available with `ng serve`. You can set the
 `ENABLE_PERFORMANCE_PROFILER` env var to `true` to get performance
 metrics on the SSR steps.
 
