@@ -39,6 +39,14 @@ describe("llms.txt", () => {
       );
       expect(response.body).to.match(/^- \d+ providers$/m);
       expect(response.body).to.match(/^> .+\n\n— /m);
+      expect(response.body).to.contain("\n## Why use Spare Cores\n");
+      expect(response.body).to.contain("\n### navigator\n");
+      expect(response.body).to.match(
+        /^\[Play the video: .+\]\(https:\/\/www\.youtube\.com\/watch\?v=/m,
+      );
+      expect(response.body).to.contain(
+        "[Contact sales](https://meet.sparecores.com/intro)",
+      );
       expect(response.body).not.to.contain("About the author");
     });
   });

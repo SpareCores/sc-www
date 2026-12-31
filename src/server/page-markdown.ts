@@ -2,6 +2,8 @@ import { markdownPath } from "../app/tools/markdown-path";
 
 export const SITE_URL = "https://sparecores.com";
 
+const MEETING_URL = "https://meet.sparecores.com/intro";
+
 const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
 
@@ -158,12 +160,30 @@ function embeddedPage(element: Element): string {
   return `[${text}](${absoluteUrl(src)})`;
 }
 
+function button(content: string, element: Element): string {
+  const videoId = element.getAttribute(
+    "data-ph-capture-attribute-youtube-video-id",
+  );
+  return videoId
+    ? `[${label(element, "aria-label")}](https://www.youtube.com/watch?v=${videoId})`
+    : content;
+}
+
+function meetingLink(content: string, element: Element): string {
+  const icon = element.querySelector("[aria-label]");
+  const text = content || (icon && label(icon, "aria-label"));
+  return text ? `[${text}](${MEETING_URL})` : "";
+}
+
 function wrap(text: string, mark: string): string {
   return text.trim() ? `${mark}${text.trim()}${mark}` : text;
 }
 
 function inlineElement(element: Element): string {
   const text = inlineContent(element);
+  if (element.id.startsWith("meeting-")) {
+    return meetingLink(tidy(text), element);
+  }
   switch (element.tagName.toLowerCase()) {
     case "a":
       return link(tidy(text), element);
@@ -175,6 +195,8 @@ function inlineElement(element: Element): string {
       return wrap(text, "*");
     case "br":
       return "\n";
+    case "button":
+      return button(text, element);
     case "code":
       return wrap(element.textContent ?? "", "`");
     case "img":
@@ -278,7 +300,7 @@ function blocks(node: Node): string[] {
     case "h4":
     case "h5":
     case "h6": {
-      const text = singleLine(element);
+      const text = label(element, "aria-label") || singleLine(element);
       return text ? [`${"#".repeat(Number(tag[1]))} ${text}`] : [];
     }
     case "a":

@@ -5,6 +5,7 @@
   class="text-xl font-light wrap-break-word sm:text-4xl"
   [class]="titleClasses"
   [class.sc-header-anchor-host]="!!anchorId()"
+  [attr.aria-label]="anchorLabel() || null"
 >
   <span class="text-emerald-400">&lt;</span>
   @if (attrName()) {

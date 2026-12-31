@@ -4,10 +4,12 @@
 
     <div
       class="content-gutter articles_holder flex flex-wrap sm:mt-4 text-white"
+      [attr.role]="articles?.length ? 'list' : null"
     >
       @for (article of articles; track article.title + "_" + article.date) {
         <div
           class="w-full md:w-1/2 lg:w-1/4 flex flex-col gap-4 px-0 sm:px-6 py-4"
+          role="listitem"
         >
           <sc-article-card [article]="article"></sc-article-card>
         </div>

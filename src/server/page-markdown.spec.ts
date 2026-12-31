@@ -82,6 +82,22 @@ describe("pageMarkdown", () => {
     );
   });
 
+  it("uses the label of a decorated heading", () => {
+    expect(
+      convert('<h2 aria-label="Advisor">&lt; product id="advisor" &gt;</h2>'),
+    ).toBe("## Advisor");
+  });
+
+  it("links the booking buttons and the videos", () => {
+    expect(
+      convert(
+        '<p><button id="meeting-general-demo"> Book a call </button> or read on.</p><sc-button id="meeting-icon"><button aria-label="Ask about benchmarks"><svg></svg></button></sc-button><button aria-label="Play the video: Intro" data-ph-capture-attribute-youtube-video-id="x1"><img src="/a.webp" alt=""></button><button>Close</button>',
+      ),
+    ).toBe(
+      "[Book a call](https://meet.sparecores.com/intro) or read on.\n\n[Ask about benchmarks](https://meet.sparecores.com/intro) [Play the video: Intro](https://www.youtube.com/watch?v=x1) Close",
+    );
+  });
+
   it("leaves out the badge of a feature card", () => {
     expect(
       convert(

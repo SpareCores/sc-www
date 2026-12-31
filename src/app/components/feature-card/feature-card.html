@@ -10,6 +10,7 @@
     <h3
       class="mb-4 text-center font-mono text-xl text-emerald-400 sm:text-2xl"
       [class]="badge() ? 'mt-13.5 sm:mt-16' : 'mt-2'"
+      [attr.aria-label]="heading()"
     >
       <span>&lt;</span>
       <span class="font-light text-white">{{ heading() }}</span>

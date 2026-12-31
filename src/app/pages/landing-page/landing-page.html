@@ -375,11 +375,11 @@
                   aria-hidden="true"
                 ></svg>
               </div>
-              <div
+              <strong
                 class="text-xl font-bold text-emerald-400 sm:self-end sm:text-3xl"
               >
                 Advisor
-              </div>
+              </strong>
               <div
                 class="col-start-2 text-xl font-light sm:self-start sm:text-2xl"
               >
@@ -419,11 +419,11 @@
                   aria-hidden="true"
                 ></svg>
               </div>
-              <div
+              <strong
                 class="text-xl font-bold text-emerald-400 sm:self-end sm:text-3xl"
               >
                 Server Optimization API
-              </div>
+              </strong>
               <div
                 class="col-start-2 text-xl font-light sm:self-start sm:text-2xl"
               >
@@ -720,10 +720,11 @@
         components, and other project updates from time to time. Find some of
         our featured articles below:
       </sc-section-heading>
-      <div class="articles_holder flex sm:mt-4 flex-wrap">
+      <div class="articles_holder flex sm:mt-4 flex-wrap" role="list">
         @for (article of featuredArticles; track article.title) {
           <div
             class="w-full md:w-1/2 lg:w-1/4 flex flex-col gap-4 px-0 sm:px-6 py-4"
+            role="listitem"
           >
             <sc-article-card [article]="article"></sc-article-card>
           </div>
