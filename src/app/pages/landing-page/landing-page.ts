@@ -101,11 +101,9 @@ export class LandingPage implements OnInit {
       "https://sparecores.com/assets/images/og/landing.png",
     );
 
-    if (isPlatformBrowser(this.platformId)) {
-      this.articles.getArticlesByType("featured").then((articles) => {
-        this.featuredArticles = articles;
-      });
-    }
+    this.articles.getArticlesByType("featured").then((articles) => {
+      this.featuredArticles = articles;
+    });
   }
 
   scrollTo(id: string, event?: Event) {
