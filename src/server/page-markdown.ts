@@ -21,6 +21,7 @@ const SKIPPED_SELECTOR = [
   ".sc-header-anchor",
   "sc-author-avatars",
   "sc-article-card > div > :first-child",
+  "sc-feature-card > div:first-child",
   "sc-slot-machine",
 ].join(",");
 

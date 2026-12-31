@@ -82,6 +82,14 @@ describe("pageMarkdown", () => {
     );
   });
 
+  it("leaves out the badge of a feature card", () => {
+    expect(
+      convert(
+        "<sc-feature-card><div><span>Choose</span></div><h3>Advisor</h3><p>Rightsize.</p><div>Launch</div></sc-feature-card>",
+      ),
+    ).toBe("### Advisor\n\nRightsize.\n\nLaunch");
+  });
+
   it("converts nested and numbered lists", () => {
     expect(
       convert(
