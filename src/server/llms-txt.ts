@@ -150,6 +150,8 @@ export function llmsTxt(articles: ArticleMeta[]): string {
   return (
     [
       HEADER,
+      section("About", ABOUT_PAGES),
+      section("API and documentation", EXTERNAL_LINKS),
       section("Cloud resources", DATA_PAGES),
       section(
         "Curated server lists",
@@ -160,15 +162,13 @@ export function llmsTxt(articles: ArticleMeta[]): string {
         })),
       ),
       section(
-        "Server comparisons",
+        "Featured server comparisons",
         compareLinks("/servers/compare", serverCompares),
       ),
       section(
-        "Database comparisons",
+        "Featured database comparisons",
         compareLinks("/databases/compare", databaseCompares),
       ),
-      section("About", ABOUT_PAGES),
-      section("API and documentation", EXTERNAL_LINKS),
       section(
         "Articles",
         articles.map(({ filename, title, teaser }) => ({

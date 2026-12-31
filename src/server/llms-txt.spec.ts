@@ -26,6 +26,20 @@ describe("llms.txt", () => {
     expect(text).not.toContain("undefined");
   });
 
+  it("starts with the about pages and the API, before the long lists", () => {
+    const sections = llmsTxt(articles).match(/^## .+/gm);
+    expect(sections).toEqual([
+      "## About",
+      "## API and documentation",
+      "## Cloud resources",
+      "## Curated server lists",
+      "## Featured server comparisons",
+      "## Featured database comparisons",
+      "## Articles",
+      "## Optional",
+    ]);
+  });
+
   it("collects the about pages and the articles in the full version", async () => {
     const text = await llmsFullTxt(articles, (url) =>
       Promise.resolve(`page ${url}`),
