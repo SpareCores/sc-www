@@ -25,6 +25,10 @@ Improvements:
 - The icons in the footer show their names on hover (#382)
 - The Workloads item of the Docs menu has a gauge icon, as in the documentation (#382)
 
+Fixes:
+
+- The SQL queries on the Server Compare Guide work with the current database schema (#382)
+
 ## December 2026
 
 New features:

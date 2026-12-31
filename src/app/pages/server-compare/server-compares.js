@@ -11,9 +11,12 @@ const serverCompares = [
   GROUP BY 1, 2
 ),
 benchmarks AS (
-  SELECT vendor_id, server_id, MAX(score) AS score
+  SELECT vendor_id, resource_id AS server_id, MAX(score) AS score
   FROM benchmark_score
-  WHERE benchmark_id = 'stress_ng:bestn' AND status = 'ACTIVE'
+  WHERE
+    resource_type = 'SERVER'
+    AND benchmark_id = 'stress_ng:bestn'
+    AND status = 'ACTIVE'
   GROUP BY 1, 2
 )
 SELECT
@@ -218,9 +221,12 @@ LIMIT 25;`,
   GROUP BY 1, 2
 ),
 benchmarks AS (
-  SELECT vendor_id, server_id, MAX(score) AS score
+  SELECT vendor_id, resource_id AS server_id, MAX(score) AS score
   FROM benchmark_score
-  WHERE benchmark_id = 'stress_ng:best1' AND status = 'ACTIVE'
+  WHERE
+    resource_type = 'SERVER'
+    AND benchmark_id = 'stress_ng:best1'
+    AND status = 'ACTIVE'
   GROUP BY 1, 2
 )
 SELECT
@@ -411,9 +417,12 @@ LIMIT 25;`,
   GROUP BY 1, 2
 ),
 benchmarks AS (
-  SELECT vendor_id, server_id, MAX(score) AS score
+  SELECT vendor_id, resource_id AS server_id, MAX(score) AS score
   FROM benchmark_score
-  WHERE benchmark_id = 'static_web:rps-extrapolated' AND status = 'ACTIVE'
+  WHERE
+    resource_type = 'SERVER'
+    AND benchmark_id = 'static_web:rps-extrapolated'
+    AND status = 'ACTIVE'
   GROUP BY 1, 2
 )
 SELECT
@@ -519,9 +528,12 @@ LIMIT 25;`,
   GROUP BY 1, 2
 ),
 benchmarks AS (
-  SELECT vendor_id, server_id, MAX(score) AS score
+  SELECT vendor_id, resource_id AS server_id, MAX(score) AS score
   FROM benchmark_score
-  WHERE benchmark_id = 'redis:rps-extrapolated' AND status = 'ACTIVE'
+  WHERE
+    resource_type = 'SERVER'
+    AND benchmark_id = 'redis:rps-extrapolated'
+    AND status = 'ACTIVE'
   GROUP BY 1, 2
 )
 SELECT
