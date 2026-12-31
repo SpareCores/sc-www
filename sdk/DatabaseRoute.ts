@@ -45,7 +45,7 @@ export namespace Database {
   }
 
   /**
-   * @description Query the current prices of a single database by its vendor id and database id.
+   * @description Query the prices of a single database by its vendor id and database id. Only the current (active) prices by default; set `only_active` to false to also get the last known prices of a database that is no longer available.
    * @tags Database Details
    * @name GetDatabasePricesDatabaseVendorDatabasePricesGet
    * @summary Get Database Prices
@@ -377,6 +377,12 @@ export namespace Database {
        * @default "USD"
        */
       currency?: string | null;
+      /**
+       * Active only
+       * Filter for active resources only.
+       * @default true
+       */
+      only_active?: boolean | null;
     };
     export type RequestBody = never;
     export type RequestHeaders = {};

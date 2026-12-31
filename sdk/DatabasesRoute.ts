@@ -14,7 +14,7 @@ import { OrderDir, SearchDatabasesDatabasesGetData } from "./data-contracts";
 
 export namespace Databases {
   /**
-   * @description Managed database types matching the filters, with their best price and benchmark scores. Returns one item per database type, with its lowest price (`min_price`) found across the selected regions, along with the on-demand hourly and monthly minimums and a `price_breakdown`. The best price can include the cost of `extra_storage_size`, and prices are converted to the requested `currency` (USD by default). Key filters: `partial_name_or_id`, `engine_version`, `vcpus_min` (1 by default), `memory_min`, `ha`, the backup, monitoring and security feature filters, `vendor`, `regions`, `vendor_regions` and `countries`. Only orderable databases are returned by default (`only_orderable`); set it to false to filter for other statuses via `status`. To filter or sort by a specific benchmark, set `benchmark_id` (and optionally `benchmark_config`, see `/benchmark_configs`). Results are ordered by `min_price` ascending by default, and 25 results are returned by default (see `limit` and `page`).
+   * @description Managed database types matching the filters, with their best price and benchmark scores. Returns one item per database type, with its lowest price (`min_price`) found across the selected regions, along with the on-demand hourly and monthly minimums and a `price_breakdown`. The best price can include the cost of `extra_storage_size`, and prices are converted to the requested `currency` (USD by default). Key filters: `partial_name_or_id`, `engine_version`, `vcpus_min` (1 by default), `memory_min`, `ha`, the backup, monitoring and security feature filters, `vendor`, `family`, `series`, `regions`, `vendor_regions` and `countries`. Only orderable databases are returned by default (`only_orderable`); set it to false to filter for other statuses via `status`. To filter or sort by a specific benchmark, set `benchmark_id` (and optionally `benchmark_config`, see `/benchmark_configs`). Results are ordered by `min_price` ascending by default, and 25 results are returned by default (see `limit` and `page`).
    * @tags Query Resources
    * @name SearchDatabasesDatabasesGet
    * @summary Search Databases
@@ -28,6 +28,16 @@ export namespace Databases {
        * Freetext, case-insensitive search on the database_id, name, api_reference or display_name.
        */
       partial_name_or_id?: string | null;
+      /**
+       * Family
+       * Name of the family in the vendor's own naming, e.g. General Purpose (case-insensitive, full name).
+       */
+      family?: string | null;
+      /**
+       * Series
+       * Name of the series, i.e. the hardware line and generation, e.g. m7g (case-insensitive, full name).
+       */
+      series?: string | null;
       /**
        * Engine version
        * Required major engine version.
@@ -293,7 +303,8 @@ export namespace Databases {
         | "vultr";
       /**
        * Region
-       * Identifier of the region. Note that region ids are not vendor-specific, so when you select a region, you might get results from multiple vendors. For more precise filtering, use vendor_regions instead.
+       * Deprecated: use vendor_regions instead. Identifier of the region, which is not unique across vendors, so a region might select the regions of several vendors. Kept for backward compatibility.
+       * @deprecated
        */
       regions?:
         | "1000"

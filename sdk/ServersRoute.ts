@@ -14,7 +14,7 @@ import { OrderDir, SearchServersServersGetData } from "./data-contracts";
 
 export namespace Servers {
   /**
-   * @description Server types matching the filters, with their best price and benchmark scores. Returns one item per server type, with its lowest price (`min_price`) found across the selected regions, along with the spot and on-demand minimums and a `price_breakdown`. The best price can include the cost of `monthly_inbound_traffic`, `monthly_outbound_traffic` and `extra_storage_size`, and `best_price_allocation` selects spot, on-demand or any allocation. Prices are converted to the requested `currency` (USD by default). Key filters: `vcpus_min` (1 by default), `memory_min`, `architecture`, `gpu_min` and other accelerator filters, `vendor`, `regions`, `vendor_regions`, `countries`, `compliance_framework`, and `price_max`. Only orderable servers are returned by default (`only_orderable`); set it to false to filter for other statuses via `status`. To filter or sort by a specific benchmark, set `benchmark_id` (and optionally `benchmark_config`, see `/benchmark_configs`) together with `benchmark_score_min` or `order_by=selected_benchmark_score`. Results are ordered by `min_price` ascending by default. Returns 25 results by default: use `limit` and `page` to paginate, and `add_total_count_header=true` to get the number of all matching servers in the `X-Total-Count` response header. For the prices of a single server type in each region and zone, use `/server/{vendor}/{server}/prices`.
+   * @description Server types matching the filters, with their best price and benchmark scores. Returns one item per server type, with its lowest price (`min_price`) found across the selected regions, along with the spot and on-demand minimums and a `price_breakdown`. The best price can include the cost of `monthly_inbound_traffic`, `monthly_outbound_traffic` and `extra_storage_size`, and `best_price_allocation` selects spot, on-demand or any allocation. Prices are converted to the requested `currency` (USD by default). Key filters: `vcpus_min` (1 by default), `memory_min`, `architecture`, `gpu_min` and other accelerator filters, `vendor`, `family`, `series`, `regions`, `vendor_regions`, `countries`, `compliance_framework`, and `price_max`. Only orderable servers are returned by default (`only_orderable`); set it to false to filter for other statuses via `status`. To filter or sort by a specific benchmark, set `benchmark_id` (and optionally `benchmark_config`, see `/benchmark_configs`) together with `benchmark_score_min` or `order_by=selected_benchmark_score`. Results are ordered by `min_price` ascending by default. Returns 25 results by default: use `limit` and `page` to paginate, and `add_total_count_header=true` to get the number of all matching servers in the `X-Total-Count` response header. For the prices of a single server type in each region and zone, use `/server/{vendor}/{server}/prices`.
    * @tags Query Resources
    * @name SearchServersServersGet
    * @summary Search Servers
@@ -28,6 +28,16 @@ export namespace Servers {
        * Freetext, case-insensitive search on the server_id, name, api_reference or display_name.
        */
       partial_name_or_id?: string | null;
+      /**
+       * Family
+       * Name of the family in the vendor's own naming, e.g. General Purpose (case-insensitive, full name).
+       */
+      family?: string | null;
+      /**
+       * Series
+       * Name of the series, i.e. the hardware line and generation, e.g. m7g (case-insensitive, full name).
+       */
+      series?: string | null;
       /**
        * Minimum vCPUs
        * Minimum number of virtual CPUs.
@@ -53,11 +63,9 @@ export namespace Servers {
         | "Ampere"
         | "Apple"
         | "Hygon"
-        | "Intel"
-        | "Microsoft";
+        | "Intel";
       /** Processor family */
       cpu_family?:
-        | "ARM"
         | "ARMv8"
         | "ARMv9"
         | "Altra"
@@ -630,7 +638,8 @@ export namespace Servers {
       compliance_framework?: "hipaa" | "iso27001" | "soc2t2";
       /**
        * Region
-       * Identifier of the region. Note that region ids are not vendor-specific, so when you select a region, you might get results from multiple vendors. For more precise filtering, use vendor_regions instead.
+       * Deprecated: use vendor_regions instead. Identifier of the region, which is not unique across vendors, so a region might select the regions of several vendors. Kept for backward compatibility.
+       * @deprecated
        */
       regions?:
         | "1000"
@@ -1181,12 +1190,12 @@ export namespace Servers {
         | "ZA";
       /**
        * Required bundled storage size
-       * Required amount of built-in local (SSD, HDD, NVMe) server storage in GBs.
+       * Required amount of storage (SSD, HDD, NVMe) bundled with the server in GBs.
        */
       storage_size?: number | null;
       /**
        * Bundled storage type
-       * Storage type of the server's built-in local storage (e.g. HDD, SSD, NVMe).
+       * Type of the storage bundled with the server (e.g. HDD, SSD, NVMe).
        */
       storage_type?: "hdd" | "ssd" | "nvme ssd";
       /**
@@ -1254,7 +1263,7 @@ export namespace Servers {
       monthly_outbound_traffic?: number | null;
       /**
        * Required storage size
-       * Total storage needed in GBs, combining local (where applicable) and ondemand network storage. The server's built-in storage is subtracted from this amount, and only the difference is priced as additional external storage. Servers whose built-in storage already meets or exceeds this value incur no extra storage cost.
+       * Total storage needed in GBs, combining bundled (where applicable) and ondemand network storage. The server's bundled storage is subtracted from this amount, and only the difference is priced as additional external storage. Servers whose bundled storage already meets or exceeds this value incur no extra storage cost.
        * @default 0
        */
       extra_storage_size?: number | null;
@@ -1284,7 +1293,7 @@ export namespace Servers {
        */
       gpu_memory_total?: number | null;
       /** GPU manufacturer */
-      gpu_manufacturer?: "AMD" | "Annapurna" | "NVIDIA";
+      gpu_manufacturer?: "AMD" | "NVIDIA";
       /** GPU family */
       gpu_family?:
         | "Ada Lovelace"
@@ -1321,7 +1330,6 @@ export namespace Servers {
         | "Rubin"
         | "T4"
         | "T4G"
-        | "Trainium3"
         | "V100"
         | "V100S"
         | "V620"
@@ -1366,6 +1374,7 @@ export namespace Servers {
         | "Qualcomm AI100"
         | "Trainium"
         | "Trainium2"
+        | "Trainium3"
         | "U30"
         | "Virtex UltraScale+ (VU47P)"
         | "tpu7"

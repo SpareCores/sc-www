@@ -21,12 +21,13 @@ export class Debug<SecurityDataType = unknown> {
   }
 
   /**
-   * @description Return debug information about the availability of benchmark scores for servers. Returns vendor-level statistics (active priced servers split into evaluated vs missing), per-server details, and a list of all benchmark families.
+   * @description Return debug information about the availability of benchmark scores for servers. Returns vendor-level statistics (active priced servers split into evaluated vs missing), per-server details, and a list of all benchmark families. Deprecated: this endpoint will be removed.
    *
    * @tags Administrative Endpoints
    * @name GetDebugInfoDebugGet
    * @summary Get Debug Info
    * @request GET:/debug
+   * @deprecated
    */
   getDebugInfoDebugGet = (params: RequestParams = {}) =>
     this.http.request<GetDebugInfoDebugGetData, any>({
