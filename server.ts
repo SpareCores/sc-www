@@ -489,9 +489,14 @@ export function app(): express.Express {
 
   let activeRenders = 0;
 
-  // All regular routes use the Angular engine
-  server.get("*", (req, res, next) => {
-    const { protocol, originalUrl, baseUrl, headers } = req;
+  const renderInSlot = (
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+    render: () => Promise<string>,
+    send: (content: string) => void,
+  ) => {
+    const { originalUrl } = req;
 
     if (activeRenders >= MAX_CONCURRENT_RENDERS) {
       console.error(
@@ -513,22 +518,11 @@ export function app(): express.Express {
       }
     }, 30000);
 
-    commonEngine
-      .render({
-        bootstrap,
-        documentFilePath: indexHtml,
-        url: `${protocol}://${headers.host}${originalUrl}`,
-        publicPath: browserDistFolder,
-        providers: [
-          { provide: APP_BASE_HREF, useValue: baseUrl },
-          { provide: RESPONSE, useValue: res },
-          { provide: REQUEST, useValue: req },
-        ],
-      })
-      .then((html) => {
+    render()
+      .then((content) => {
         clearTimeout(renderTimeout);
         if (!res.headersSent) {
-          res.send(html);
+          send(content);
         }
       })
       .catch((err) => {
@@ -542,6 +536,36 @@ export function app(): express.Express {
       .finally(() => {
         activeRenders--;
       });
+  };
+
+  const renderOptions = (
+    req: express.Request,
+    res: express.Response,
+    url: string,
+  ) => ({
+    bootstrap,
+    documentFilePath: indexHtml,
+    url: `${req.protocol}://${req.headers.host}${url}`,
+    providers: [
+      { provide: APP_BASE_HREF, useValue: req.baseUrl },
+      { provide: RESPONSE, useValue: res },
+      { provide: REQUEST, useValue: req },
+    ],
+  });
+
+  // All regular routes use the Angular engine
+  server.get("*", (req, res, next) => {
+    renderInSlot(
+      req,
+      res,
+      next,
+      () =>
+        commonEngine.render({
+          ...renderOptions(req, res, req.originalUrl),
+          publicPath: browserDistFolder,
+        }),
+      (html) => res.send(html),
+    );
   });
 
   return server;
