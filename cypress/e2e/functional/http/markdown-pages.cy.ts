@@ -118,6 +118,9 @@ describe("Markdown versions of the pages", () => {
       "/databases.md?order_by=selected_benchmark_score&order_dir=desc",
     ).then((response) => {
       expect(response.body).to.contain("pgbench:heavy_read_only:peak");
+      expect(response.body).to.contain(
+        "- Order: `selected_benchmark_score`, desc",
+      );
     });
   });
 
