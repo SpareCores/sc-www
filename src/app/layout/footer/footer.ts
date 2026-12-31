@@ -2,9 +2,9 @@ import { Component } from "@angular/core";
 import { ThemeText } from "../../components/theme-text/theme-text";
 import {
   LucideBookText,
-  LucideBot,
   LucideDynamicIcon,
   LucideMail,
+  LucideNotebookDot,
 } from "@lucide/angular";
 import { RouterLink } from "@angular/router";
 
@@ -13,9 +13,9 @@ import { RouterLink } from "@angular/router";
   imports: [
     ThemeText,
     LucideBookText,
-    LucideBot,
     LucideDynamicIcon,
     LucideMail,
+    LucideNotebookDot,
     RouterLink,
   ],
   templateUrl: "./footer.html",

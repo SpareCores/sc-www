@@ -48,8 +48,8 @@ Add `.md` to the path of the page, before any `?`, for example:
   you built.
 
 Each of these pages also links to its Markdown version in its HTML code, where
-assistants can find it. [llms.txt](https://sparecores.com/llms.txt), behind the robot icon in the
-site footer, lists the main pages, and
+assistants can find it. [llms.txt](https://sparecores.com/llms.txt), behind the notebook icon in
+the site footer, lists the main pages, and
 [llms-full.txt](https://sparecores.com/llms-full.txt) has the text of the about
 pages and all articles in one file. The Advisor has no Markdown version.
 
