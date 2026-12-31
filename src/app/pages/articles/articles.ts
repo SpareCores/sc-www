@@ -25,7 +25,7 @@ export class Articles implements OnInit, OnDestroy {
     { name: "Articles", url: "/articles" },
   ];
 
-  articles: ArticleMeta[] = [];
+  articles: ArticleMeta[] | null = null;
   private subscription = new Subscription();
 
   ngOnInit() {

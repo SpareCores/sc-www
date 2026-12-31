@@ -18,6 +18,8 @@ Improvements:
 - FAQs of the Server details page: separate on-demand and spot prices, the number of
   regions and zones instead of the number of prices, and all other sizes of the series
   (#382)
+- The Articles page says when no article matches the tag or author in its URL, instead of
+  staying empty (#382)
 - The icons in the footer show their names on hover (#382)
 
 ## December 2026

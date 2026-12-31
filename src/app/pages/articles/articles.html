@@ -12,6 +12,9 @@
           <sc-article-card [article]="article"></sc-article-card>
         </div>
       }
+      @if (articles?.length === 0) {
+        <p class="py-4 sm:px-6">No articles match this filter.</p>
+      }
     </div>
   </div>
 </div>

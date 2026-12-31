@@ -21,4 +21,13 @@ describe("Articles", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+
+  it("says when no article matches the filter", () => {
+    component.articles = [];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      "No articles match this filter.",
+    );
+  });
 });
