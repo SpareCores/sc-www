@@ -1,3 +1,10 @@
+## January 2027
+
+New features:
+
+- Family and Series filters in the Servers and Databases listings, e.g. `m7g` or
+  `General Purpose` (#382)
+
 ## December 2026
 
 New features:
