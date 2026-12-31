@@ -34,6 +34,9 @@ export class Articles implements OnInit, OnDestroy {
       this.route.queryParams.subscribe((params) => {
         const category = params["tag"];
         const author = params["author"];
+        if (!this.articles?.length) {
+          this.articles = null;
+        }
         this.articleHandler
           .getArticlesByType(category, author)
           .then((articles) => {
