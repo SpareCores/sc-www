@@ -1,4 +1,5 @@
 import type { ArticleMeta } from "../app/services/articles-api";
+import { keeperText } from "./keeper-text";
 import { llmsFullTxt, llmsTxt } from "./llms-txt";
 
 describe("llms.txt", () => {
@@ -38,6 +39,15 @@ describe("llms.txt", () => {
       "## Articles",
       "## Optional",
     ]);
+  });
+
+  it("has a working example of a custom comparison", () => {
+    const query = /\/servers\/compare\.md\?(instances=[^`]+)`/.exec(
+      llmsTxt(articles),
+    )?.[1];
+    expect(
+      keeperText("/servers/compare", new URLSearchParams(query))?.path,
+    ).toBe("/servers/compare?server=aws%2Fm7g.large&server=hcloud%2Fcax21");
   });
 
   it("collects the about pages and the articles in the full version", async () => {

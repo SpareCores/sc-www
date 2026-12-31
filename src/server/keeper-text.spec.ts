@@ -1,5 +1,5 @@
 import serverCompares from "../app/pages/server-compare/server-compares.js";
-import { keeperText } from "./keeper-text";
+import { isUnknownComparison, keeperText } from "./keeper-text";
 
 function text(url: string) {
   const [page, query] = url.split("?");
@@ -128,6 +128,26 @@ describe("keeperText", () => {
   ].forEach((url) => {
     it(`has no Keeper text for ${url}`, () => {
       expect(text(url)).toBeNull();
+    });
+  });
+});
+
+describe("isUnknownComparison", () => {
+  (
+    [
+      ["/servers/compare", false],
+      ["/servers/compare/best-multicore-2vcpu", false],
+      ["/servers/compare/no-such-comparison", true],
+      ["/databases/compare/no-such-comparison", true],
+      ["/servers/compare?instances=broken", true],
+      ["/servers/gpu", false],
+    ] as const
+  ).forEach(([url, expected]) => {
+    it(`is ${expected} for ${url}`, () => {
+      const [page, query] = url.split("?");
+      expect(isUnknownComparison(page, new URLSearchParams(query))).toBe(
+        expected,
+      );
     });
   });
 });

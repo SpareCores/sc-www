@@ -151,9 +151,12 @@ describe("Markdown versions of the pages", () => {
     "/advisor.md",
     "/article/no-such-article.md",
     "/database/aws/no-such-database.md",
+    "/databases/compare/no-such-comparison.md",
     "/no-such-page.md",
     "/server/aws/no-such-server.md",
     "/servers/.md",
+    "/servers/compare.md?instances=broken",
+    "/servers/compare/no-such-comparison.md",
     "/servers/no-such-list.md",
     "/vendor/no-such-vendor.md",
   ].forEach((url) => {
@@ -162,6 +165,16 @@ describe("Markdown versions of the pages", () => {
         expect(response.status).to.eq(404);
         expect(response.headers["content-type"]).to.contain("text/plain");
       });
+    });
+  });
+
+  it("redirects the retired lists", () => {
+    cy.request({
+      url: "/servers/k80.md?limit=5",
+      followRedirect: false,
+    }).then((response) => {
+      expect(response.status).to.eq(301);
+      expect(response.headers["location"]).to.eq("/servers/gpu.md?limit=5");
     });
   });
 

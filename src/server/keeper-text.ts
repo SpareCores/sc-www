@@ -30,6 +30,8 @@ const NEEDS_CURRENCY = /price_max|per_price/;
 const FORWARDED_PAGES =
   /^\/(?:(?:server|database)\/[^/]+\/[^/]+|vendor\/[^/]+|vendors|regions)$/;
 
+const COMPARE_PAGE = /^\/(server|database)s\/compare(?:\/(.+))?$/;
+
 const LISTINGS: Record<string, KeeperText["heading"]> = {
   "/servers": {
     title: "Cloud servers",
@@ -165,7 +167,7 @@ export function keeperText(
     return { path: searchText(page, query), heading: LISTINGS[page] };
   }
 
-  const compare = /^\/(server|database)s\/compare(?:\/(.+))?$/.exec(page);
+  const compare = COMPARE_PAGE.exec(page);
   if (compare) {
     const kind = compare[1] as "server" | "database";
     const instances = query.get("instances");
@@ -177,6 +179,18 @@ export function keeperText(
 
   const list = /^\/servers\/([^/]+)$/.exec(page);
   return list ? specialListText(list[1], query) : null;
+}
+
+export function isUnknownComparison(
+  page: string,
+  query: URLSearchParams,
+): boolean {
+  const compare = COMPARE_PAGE.exec(page);
+  return (
+    !!compare &&
+    !!(compare[2] || query.get("instances")) &&
+    !keeperText(page, query)
+  );
 }
 
 export function fetchKeeperText(

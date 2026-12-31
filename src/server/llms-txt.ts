@@ -55,12 +55,13 @@ const DATA_PAGES: PageLink[] = [
     title: "Vendors",
     url: "/vendors",
     notes:
-      "the number of regions, servers and databases per vendor, with links to the vendor pages, which list their server and database families",
+      "the vendor IDs used in the URLs and filters, and the number of regions, servers and databases per vendor, with links to the vendor pages, which list their server and database families",
   },
   {
     title: "Regions",
     url: "/regions",
-    notes: "the regions of all vendors, with links to their servers",
+    notes:
+      "the regions of all vendors, with links to their servers; the links have the value of the `vendor_regions` filter, which is a number at Google Cloud, e.g. `gcp~1300` for europe-west3",
   },
   {
     title: "Storages",
@@ -91,7 +92,8 @@ const EXTERNAL_LINKS: PageLink[] = [
   {
     title: "SQLite database",
     url: "https://docs.sparecores.com/sqlite.md",
-    notes: "download the whole dataset",
+    notes:
+      "download the whole dataset, published under BSL 1.1: commercial production use may need a license, see https://docs.sparecores.com/overview.md#licensing",
   },
 ];
 
@@ -110,6 +112,11 @@ const OPTIONAL_PAGES: PageLink[] = [
   { title: "Legal documents", url: "/legal" },
 ];
 
+const EXAMPLE_COMPARISON = JSON.stringify([
+  { vendor: "aws", server: "m7g.large" },
+  { vendor: "hcloud", server: "cax21" },
+]);
+
 const HEADER = `# Spare Cores
 
 > ${LANDING_PAGE_DESCRIPTION}
@@ -119,8 +126,10 @@ Spare Cores collects the specs and prices of cloud servers and managed databases
 - The pages of ${SITE_URL} linked below are Markdown. Add \`.md\` to the path of most pages, but not of the Advisor, to get their Markdown version, e.g. \`${SITE_URL}/server/aws/m7g.2xlarge.md\` for \`${SITE_URL}/server/aws/m7g.2xlarge\`.
 - Pages per item: \`/server/{vendor}/{api_reference}.md\`, \`/database/{vendor}/{api_reference}.md\` and \`/vendor/{vendor}.md\`.
 - \`/servers.md\` and \`/databases.md\` take filters in the query string, e.g. \`${SITE_URL}/servers.md?vendor=aws&vendor=gcp&vcpus_min=8&memory_min=32\`, with the memory in GiB. All filters are described in the API reference of the [servers](https://docs.sparecores.com/api/reference/search-servers-servers-get.md) and the [databases](https://docs.sparecores.com/api/reference/search-databases-databases-get.md); the curated server lists take them too. Use \`limit\` and \`page\` for more rows, or \`limit=-1\` for all.
+- \`/servers/compare.md\` compares up to 10 servers side by side. Its \`instances\` parameter is the URL-encoded Base64 of a JSON list: \`${SITE_URL}/servers/compare.md?instances=${encodeURIComponent(btoa(EXAMPLE_COMPARISON))}\` for \`${EXAMPLE_COMPARISON}\`. \`/databases/compare.md\` works the same way, with \`database\` instead of \`server\`.
 - Prices are in USD. The lowest price of a server is usually its spot price; add \`best_price_allocation=ONDEMAND_ONLY\` to rank by the on-demand price.
-- SCore is our CPU performance score, measured with stress-ng: higher is better. \`$Core\` is the SCore per USD/hour at the best price.`;
+- SCore is our CPU performance score, measured with stress-ng: higher is better. \`$Core\` is the SCore per USD/hour at the best price.
+- After a 429 or 503 response, wait for the number of seconds in its \`Retry-After\` header.`;
 
 function pageUrl(url: string): string {
   return url.startsWith("/") ? SITE_URL + (markdownPath(url) ?? url) : url;

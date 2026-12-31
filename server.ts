@@ -4,6 +4,7 @@ import { CommonEngine } from "@angular/ssr/node";
 import express from "express";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
+import { setTimeout as setTimeoutPromise } from "node:timers/promises";
 import bootstrap from "./src/main.server";
 import {
   RENDERED_DOCUMENT_HANDLER,
@@ -13,6 +14,7 @@ import {
 import { markdownPath } from "./src/app/tools/markdown-path";
 import {
   fetchKeeperText,
+  isUnknownComparison,
   KeeperText,
   keeperText,
 } from "./src/server/keeper-text";
@@ -47,6 +49,7 @@ const S3_BUCKET_URL = process.env["S3_BUCKET_URL"] || "";
 const RENDER_LIMIT = Number(process.env["MAX_CONCURRENT_RENDERS"]);
 const MAX_CONCURRENT_RENDERS =
   Number.isInteger(RENDER_LIMIT) && RENDER_LIMIT > 0 ? RENDER_LIMIT : 2;
+const LLMS_FULL_TIMEOUT_MS = 60000;
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -376,16 +379,15 @@ export function app(): express.Express {
     return res.redirect(301, "/servers?from=server_prices");
   });
 
-  server.get(
-    ["/servers/k80", "/servers/m60", "/servers/hl-205", "/servers/v520"],
-    (req, res) => {
-      const query = req.originalUrl.indexOf("?");
-      return res.redirect(
-        301,
-        "/servers/gpu" + (query >= 0 ? req.originalUrl.slice(query) : ""),
-      );
-    },
-  );
+  server.get(/^\/servers\/(?:k80|m60|hl-205|v520)(\.md)?\/?$/i, (req, res) => {
+    const query = req.originalUrl.indexOf("?");
+    return res.redirect(
+      301,
+      "/servers/gpu" +
+        (req.params[0] ?? "") +
+        (query >= 0 ? req.originalUrl.slice(query) : ""),
+    );
+  });
 
   // Serve static files
   server.get("*.*", express.static(browserDistFolder));
@@ -659,7 +661,8 @@ export function app(): express.Express {
 
     if (
       markdownPath(page) !== req.path ||
-      new URL(page, SITE_URL).pathname !== page
+      new URL(page, SITE_URL).pathname !== page ||
+      isUnknownComparison(page, query)
     ) {
       res.status(404).type("text/plain").send("Not found");
       return;
@@ -705,9 +708,14 @@ export function app(): express.Express {
   let llmsFull: Promise<string> | null = null;
 
   server.get("/llms-full.txt", (req, res, next) => {
-    llmsFull ??= llmsFullTxt(readArticles(), (url) =>
-      renderMarkdown(req, null, url, fullTextEntry),
-    ).catch((err) => {
+    llmsFull ??= Promise.race([
+      llmsFullTxt(readArticles(), (url) =>
+        renderMarkdown(req, null, url, fullTextEntry),
+      ),
+      setTimeoutPromise(LLMS_FULL_TIMEOUT_MS, null, { ref: false }).then(() => {
+        throw new Error("Building llms-full.txt timed out");
+      }),
+    ]).catch((err) => {
       llmsFull = null;
       throw err;
     });
