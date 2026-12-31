@@ -25,6 +25,7 @@ export class Articles implements OnInit, OnDestroy {
     { name: "Articles", url: "/articles" },
   ];
 
+  heading = "Articles";
   articles: ArticleMeta[] | null = null;
   private subscription = new Subscription();
 
@@ -44,8 +45,8 @@ export class Articles implements OnInit, OnDestroy {
           { name: "Articles", url: "/articles" },
         ];
 
-        const title = category
-          ? category.charAt(0).toUpperCase() + category.slice(1)
+        const topic = category
+          ? `${category.charAt(0).toUpperCase()}${category.slice(1)} `
           : "";
 
         if (category) {
@@ -65,10 +66,11 @@ export class Articles implements OnInit, OnDestroy {
         }
 
         const byAuthor = author ? ` by ${author}` : "";
+        this.heading = `${topic}Articles${byAuthor}`;
 
         this.SEOHandler.updateTitleAndMetaTags(
-          `${title} Articles${byAuthor} - SpareCores`,
-          `View all ${title} articles${byAuthor} on SpareCores.`,
+          `${this.heading} - SpareCores`,
+          `View all ${topic}articles${byAuthor} on SpareCores.`,
           (category?.length ? category + " " : "") +
             `blog posts, articles, guides, tutorials`,
         );

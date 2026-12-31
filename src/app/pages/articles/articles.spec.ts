@@ -22,6 +22,12 @@ describe("Articles", () => {
     expect(component).toBeTruthy();
   });
 
+  it("has a heading for screen readers", () => {
+    expect(fixture.nativeElement.querySelector("h1").textContent).toBe(
+      "Articles",
+    );
+  });
+
   it("says when no article matches the filter", () => {
     component.articles = [];
     fixture.changeDetectorRef.markForCheck();
