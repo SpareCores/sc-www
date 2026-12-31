@@ -36,6 +36,23 @@ benchmark workloads. For other ways to access the data, such as the API or an
 SQLite download, see [Data](https://docs.sparecores.com/data/). The **Docs**
 menu in the site header links to these pages.
 
+## Use the site with an AI assistant
+
+Most pages have a Markdown version that AI assistants can read more easily.
+Add `.md` to the path of the page, before any `?`, for example:
+
+- `https://sparecores.com/server/aws/m7g.2xlarge.md` for a server,
+- `https://sparecores.com/servers.md?vendor=aws&vcpus_min=8` for a search with
+  its filters,
+- `https://sparecores.com/servers/compare.md?instances=...` for a comparison
+  you built.
+
+Each of these pages also links to its Markdown version in its HTML code, where
+assistants can find it. [llms.txt](https://sparecores.com/llms.txt), behind the robot icon in the
+site footer, lists the main pages, and
+[llms-full.txt](https://sparecores.com/llms-full.txt) has the text of the about
+pages and all articles in one file. The Advisor has no Markdown version.
+
 ## Help
 
 For help or feedback, [contact Spare Cores](https://sparecores.com/contact).
