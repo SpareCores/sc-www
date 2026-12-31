@@ -31,8 +31,13 @@ describe("llms.txt", () => {
   it("has a full version with the text of the articles", () => {
     cy.request("/llms-full.txt").then((response) => {
       expect(response.headers["content-type"]).to.contain("text/plain");
-      expect(response.body).to.contain(`url: "${SITE_URL}/about/products"`);
-      expect(response.body).to.contain(`url: "${SITE_URL}/article/pre-seed"`);
+      expect(response.body).to.contain(
+        `# Products\n\nSource: ${SITE_URL}/about/products\n`,
+      );
+      expect(response.body).to.contain(
+        `\n\nSource: ${SITE_URL}/article/pre-seed\n`,
+      );
+      expect(response.body).not.to.contain("About the author");
     });
   });
 });
@@ -48,7 +53,7 @@ describe("Markdown versions of the pages", () => {
     { page: "/about/spare-cores", text: "# Our Mission" },
     { page: "/about/products", text: "## SCarpenter" },
     { page: "/about/partners", text: "# Partners" },
-    { page: "/article/pre-seed", text: "Published on" },
+    { page: "/article/pre-seed", text: "About the author" },
     { page: "/articles", text: `${SITE_URL}/article/pre-seed.md` },
     { page: "/talks", text: "| DATE | CONFERENCE |" },
     { page: "/legal", text: "# Spare Cores Legal Documents" },

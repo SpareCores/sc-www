@@ -19,6 +19,7 @@ import {
 import { llmsFullTxt, llmsTxt } from "./src/server/llms-txt";
 import {
   frontMatter,
+  fullTextEntry,
   pageMarkdown,
   SITE_URL,
 } from "./src/server/page-markdown";
@@ -580,6 +581,7 @@ export function app(): express.Express {
     req: express.Request,
     res: express.Response | null,
     url: string,
+    convert = pageMarkdown,
   ) => {
     let markdown = "";
     const options = renderOptions(req, res, url);
@@ -591,7 +593,7 @@ export function app(): express.Express {
         {
           provide: RENDERED_DOCUMENT_HANDLER,
           useValue: (document: Document) => {
-            markdown = pageMarkdown(document, SITE_URL + url);
+            markdown = convert(document, SITE_URL + url);
           },
         },
       ],
@@ -704,7 +706,7 @@ export function app(): express.Express {
 
   server.get("/llms-full.txt", (req, res, next) => {
     llmsFull ??= llmsFullTxt(readArticles(), (url) =>
-      renderMarkdown(req, null, url),
+      renderMarkdown(req, null, url, fullTextEntry),
     ).catch((err) => {
       llmsFull = null;
       throw err;

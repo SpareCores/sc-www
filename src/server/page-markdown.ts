@@ -336,10 +336,16 @@ export function frontMatter(
   ].join("\n");
 }
 
-export function pageMarkdown(document: Document, url: string): string {
+function pageBlocks(document: Document): string[] {
   const main = document.querySelector("main");
-  const content = main ? childBlocks(main) : [];
-  if (!content.length || document.querySelector("sc-not-found-message")) {
+  return main && !document.querySelector("sc-not-found-message")
+    ? childBlocks(main)
+    : [];
+}
+
+export function pageMarkdown(document: Document, url: string): string {
+  const content = pageBlocks(document);
+  if (!content.length) {
     return "";
   }
   const header = frontMatter({
@@ -351,4 +357,10 @@ export function pageMarkdown(document: Document, url: string): string {
     url,
   });
   return [header, ...content].join("\n\n") + "\n";
+}
+
+export function fullTextEntry(document: Document, url: string): string {
+  document.querySelector("#authors + section")?.remove();
+  const [title, ...content] = pageBlocks(document);
+  return title ? [title, `Source: ${url}`, ...content].join("\n\n") : "";
 }

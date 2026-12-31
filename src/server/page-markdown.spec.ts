@@ -1,4 +1,4 @@
-import { pageMarkdown } from "./page-markdown";
+import { fullTextEntry, pageMarkdown } from "./page-markdown";
 
 function convert(html: string): string {
   const document = new DOMParser().parseFromString(
@@ -162,5 +162,29 @@ describe("pageMarkdown", () => {
         '<nav>Home</nav><p class="lg:hidden">Phone</p><p class="hidden lg:block">Desktop</p><p class="hidden">Closed</p><h2>Data <a class="sc-header-anchor" href="/test#data">#</a></h2><script>alert(1)</script><svg><title>Icon</title></svg>',
       ),
     ).toBe("Desktop\n\n## Data");
+  });
+});
+
+describe("fullTextEntry", () => {
+  const parse = (html: string) =>
+    new DOMParser().parseFromString(html, "text/html");
+
+  it("names the source under the title and leaves out the authors", () => {
+    expect(
+      fullTextEntry(
+        parse(
+          '<title>Test page</title><main><h1>Hi</h1><p>By Jo.</p><section>Text</section><div id="authors"></div><section><hr><div>About the author</div></section></main>',
+        ),
+        "https://sparecores.com/article/test",
+      ),
+    ).toBe(
+      "# Hi\n\nSource: https://sparecores.com/article/test\n\nBy Jo.\n\nText",
+    );
+  });
+
+  it("is empty when the page has no content", () => {
+    expect(
+      fullTextEntry(parse("<main></main>"), "https://sparecores.com/test"),
+    ).toBe("");
   });
 });

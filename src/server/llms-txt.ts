@@ -194,5 +194,5 @@ export async function llmsFullTxt(
   for (const url of urls) {
     pages.push(await renderMarkdown(url));
   }
-  return [HEADER, ...pages].join("\n\n");
+  return [HEADER, ...pages].join("\n\n") + "\n";
 }
