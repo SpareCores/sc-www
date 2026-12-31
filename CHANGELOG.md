@@ -10,6 +10,8 @@ New features:
   `/server/aws/m7g.2xlarge.md`: servers, databases, vendors, regions, storage and traffic
   prices, the listings with their filters, the featured views, curated and custom
   comparisons, articles, talks, and the about and legal pages (#382)
+- "AI Agents (llms.txt)" item in the Docs menu, which opens the guide on using the site with
+  an AI assistant (#382)
 - Family and Series filters in the Servers and Databases listings, e.g. `m7g` or
   `General Purpose` (#382)
 
