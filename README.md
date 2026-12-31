@@ -87,7 +87,9 @@ Run `ng build` to build the project. The build artifacts will be
 stored in the `dist/` directory.
 
 Note that the project heavily relies on SSR, so you will need a
-node.js backend running to serve requests. You can set the
+node.js backend running to serve requests. The routes of `server.ts`,
+such as the Markdown versions of the pages and `/llms.txt`, are not
+available with `ng serve`. You can set the
 `ENABLE_PERFORMANCE_PROFILER` env var to `true` to get performance
 metrics on the SSR steps.
 
