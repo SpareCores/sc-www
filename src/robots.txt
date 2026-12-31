@@ -12,6 +12,7 @@ Allow: /
 Disallow: /servers?
 Allow: /servers?from=server_prices$
 Disallow: /servers/*?
+Allow: /servers/*.md?
 Disallow: /advisor?
 Disallow: /navigator/benchmark-coverage?
 Disallow: /databases?

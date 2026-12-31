@@ -5,7 +5,22 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import bootstrap from "./src/main.server";
-import { REQUEST, RESPONSE } from "./src/express.tokens";
+import {
+  RENDERED_DOCUMENT_HANDLER,
+  REQUEST,
+  RESPONSE,
+} from "./src/express.tokens";
+import { markdownPath } from "./src/app/tools/markdown-path";
+import {
+  fetchKeeperText,
+  KeeperText,
+  keeperText,
+} from "./src/server/keeper-text";
+import {
+  frontMatter,
+  pageMarkdown,
+  SITE_URL,
+} from "./src/server/page-markdown";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import handlebars from "handlebars";
@@ -540,7 +555,7 @@ export function app(): express.Express {
 
   const renderOptions = (
     req: express.Request,
-    res: express.Response,
+    res: express.Response | null,
     url: string,
   ) => ({
     bootstrap,
@@ -551,6 +566,118 @@ export function app(): express.Express {
       { provide: RESPONSE, useValue: res },
       { provide: REQUEST, useValue: req },
     ],
+  });
+
+  const renderMarkdown = async (
+    req: express.Request,
+    res: express.Response | null,
+    url: string,
+  ) => {
+    let markdown = "";
+    const options = renderOptions(req, res, url);
+    await commonEngine.render({
+      ...options,
+      inlineCriticalCss: false,
+      providers: [
+        ...options.providers,
+        {
+          provide: RENDERED_DOCUMENT_HANDLER,
+          useValue: (document: Document) => {
+            markdown = pageMarkdown(document, SITE_URL + url);
+          },
+        },
+      ],
+    });
+    if (!markdown && res?.statusCode !== 404) {
+      throw new Error(`No content rendered for ${url}`);
+    }
+    return markdown;
+  };
+
+  const sendMarkdown = (
+    res: express.Response,
+    markdown: string,
+    canonicalLink: string,
+  ) => {
+    res.setHeader("Link", canonicalLink);
+    res.type("text/markdown").send(markdown);
+  };
+
+  const canonicalLink = (path: string) =>
+    `<${SITE_URL}${path}>; rel="canonical"`;
+
+  const sendKeeperText = async (
+    req: express.Request,
+    res: express.Response,
+    url: string,
+    text: KeeperText,
+  ) => {
+    const response = await fetchKeeperText(text, req);
+    const body = await response.text();
+
+    if (!response.ok) {
+      if (response.status === 429 || response.status >= 500) {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.setHeader(
+          "Retry-After",
+          response.headers.get("Retry-After") ?? "30",
+        );
+      }
+      res.status(response.status).type("text/plain").send(body);
+      return;
+    }
+
+    const { heading } = text;
+    sendMarkdown(
+      res,
+      heading
+        ? [
+            frontMatter({ ...heading, url: SITE_URL + url }),
+            `# ${heading.title}`,
+            heading.description,
+            body,
+          ].join("\n\n")
+        : body,
+      response.headers.get("Link") ?? canonicalLink(url.split("?")[0]),
+    );
+  };
+
+  server.get(/\.md$/, (req, res, next) => {
+    const page = req.path.replace(/(?:^\/index)?\.md$/, "") || "/";
+    const query = new URLSearchParams(req.originalUrl.split(/\?(.*)/s)[1]);
+    const url = page + (query.size ? `?${query}` : "");
+
+    if (
+      markdownPath(page) !== req.path ||
+      new URL(page, SITE_URL).pathname !== page
+    ) {
+      res.status(404).type("text/plain").send("Not found");
+      return;
+    }
+
+    const text = keeperText(page, query);
+    if (text) {
+      sendKeeperText(req, res, url, text).catch((err) => {
+        console.error(`Keeper text error for ${req.originalUrl}:`, err);
+        res.setHeader("Cache-Control", "private, no-store");
+        res.status(502).type("text/plain").send("Data API error");
+      });
+      return;
+    }
+
+    renderInSlot(
+      req,
+      res,
+      next,
+      () => renderMarkdown(req, res, url),
+      (markdown) => {
+        if (res.statusCode === 404) {
+          res.type("text/plain").send("Not found");
+          return;
+        }
+        sendMarkdown(res, markdown, canonicalLink(page));
+      },
+    );
   });
 
   // All regular routes use the Angular engine
